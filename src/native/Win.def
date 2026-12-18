@@ -1,0 +1,14 @@
+LIBRARY KERNEL32.dll
+EXPORTS
+GetStdHandle@4
+GetModuleHandleA@4
+GetModuleHandleW@4
+GetModuleHandleExW@12
+GetModuleFileNameW@12
+CreateFileW@28
+ReadFile@20
+CloseHandle@4
+GetProcAddress@8
+ExitProcess@4
+VirtualQuery@12
+VirtualProtect@16

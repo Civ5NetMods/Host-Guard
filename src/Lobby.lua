@@ -1,0 +1,417 @@
+local request=PopupPriority["__Civ5ModLoader_12b7b28e_4384_4337_bdca_855387c8b75e_attach"]
+if not request or request.kind~="Lobby" then return end
+local function initialize()
+    request.stage="controls"
+    Controls.HGShade:SetHide(true)
+    Controls.HGOverlay:SetHide(true)
+local function hgEntry() return request.entry end
+local function hgModule()
+    local entry=hgEntry()
+    local g=entry and entry.state=="ready" and entry.module
+    if type(g)=="table" and type(g.HostGuardNetwork)=="function" then
+        local valid,state=pcall(g.HostGuardNetwork)
+        if valid and state==6 then return g end
+    end
+end
+local function hgCancelPending()
+    local g=hgModule()
+    if g and g.pending then
+        local token=g.pending
+        g.pending=nil
+        g.HostGuardEnd(token)
+    end
+end
+local function hgLeave()
+    hgCancelPending()
+    local g=hgModule()
+    if g and g.lobby then
+        local token=g.lobby
+        g.lobby=nil
+        g.HostGuardEnd(token)
+    end
+end
+-- Host Guard. The UI stores SteamID64 as text to preserve every digit.
+local HG = {}
+local rows,action,actions,playerAt={},{},nil,nil
+-- IconFrame32CheckOff has a tick in the art itself. The BNW icon
+-- frame is a single, empty image. Use a base-game disc without BNW.
+local function hasEmptyFrame()
+    if not ContentManager or not ContentManager.IsActive or not ContentType then return false end
+    local ok,active=pcall(ContentManager.IsActive,"6DA07636-4123-4018-B643-6575B4EC336B",ContentType.GAMEPLAY)
+    return ok and active
+end
+local function attach(stack,slots,resolve)
+    if not actions then
+        ContextPtr:BuildInstanceForControl("HGActionButton",action,stack)
+        assert(action.HGOpen and action.HGTitle,"action button")
+        actions=stack
+    end
+    playerAt=resolve
+    if HG.useFrame==nil then HG.useFrame=hasEmptyFrame() end
+    for i,slot in ipairs(slots) do
+        if slot.Root and not rows[slot.Root] then
+            local row={}
+            ContextPtr:BuildInstanceForControl("HGBanButton",row,slot.Root)
+            assert(row.HGBan and row.HGBanText,"row button")
+            row.HGBan:SetVoid1(i)
+            row.HGBan:RegisterCallback(Mouse.eLClick,HG.click)
+            row.HGBan:SetToolTipString("Исключить игрока и запретить повторный вход по SteamID")
+            row.HGInfo:SetToolTipString("Профиль Steam и другие ники")
+            if HG.useFrame then row.HGInfoFrame:SetTexture("IconFrame_32.dds") end
+            row.HGInfo:RegisterCallback(Mouse.eMouseEnter,function() row.HGInfoGlow:SetHide(false) end)
+            row.HGInfo:RegisterCallback(Mouse.eMouseExit,function() row.HGInfoGlow:SetHide(true) end)
+            row.HGInfo:SetVoid1(i)
+            row.HGInfo:RegisterCallback(Mouse.eLClick,HG.profile)
+            rows[slot.Root]=row
+        end
+    end
+end
+
+
+do
+  -- @include Policy.lua
+  local authorError="Ошибка. Вы пытаетесь забанить автора данного мода."
+  local db, failed, entries, recent, page, pending, tab
+  local list, visible = {}, {}
+  local function hosting()
+    return Matchmaking.IsHost() and PreGame.IsInternetGame() and not PreGame.IsHotSeatGame()
+      and not PreGame.GameStarted() and not Network.IsDedicatedServer()
+  end
+  local session,finish,provider
+  local function available()
+    local g=hgModule()
+    return g and type(g.HostGuardSlot)=="function" and type(Steam.GetPlayerSteamID)=="function"
+  end
+  local function ready()
+    return session and provider and provider==hgModule() and provider.HostGuardReady(session)==1
+  end
+  local function enabled()
+    return hosting() and available() and ready()
+  end
+  local function account(id)
+    if type(id)~="string" or #id~=17 or not id:match("^%d+$") then return end
+    local n=(tonumber(id:sub(1,9))-765611979)*100000000 + tonumber(id:sub(10))-60265728
+    if n<1 or n>4294967295 then return end
+    if n>=2147483648 then n=n-4294967296 end
+    return n
+  end
+  local function clean(name)
+    return (tostring(name or ""):gsub("[%[%]%c]"," "):gsub("^%s+",""):gsub("%s+$",""))
+  end
+  local function player(pid)
+    if not pid or pid<0 or pid==Matchmaking.GetLocalID() or
+       not Network.IsPlayerConnected(pid) then return end
+    local info=Steam.GetPlayerSteamID(pid)
+    if type(info)=="table" and account(info.ID) then
+      return {id=info.ID, name=clean(info.PlayerName), rawName=info.PlayerName, pid=pid}
+    end
+  end
+  local function key(i) return "Ban"..i end
+  local function native(i,n)
+    return provider.HostGuardSlot(n,i-1,session)==i-1
+  end
+  local function load()
+    if entries then return true end
+    provider=hgModule()
+    if not provider then return false end
+    local pending=provider.pending
+    provider.pending=nil
+    if pending and provider.HostGuardReady(pending)==1 then
+      session=pending
+    else
+      session=provider.HostGuardBegin()
+    end
+    if type(session)~="number" or session<1 then return false end
+    finish=provider.HostGuardEnd
+    provider.lobby=session
+    db=Modding.OpenUserData("Civ5HostGuard",1)
+    if not db then return false end
+    local fresh={}
+    for i=1,BAN_CAPACITY do
+      local row=db.GetValue(key(i))
+      if row and row~="" and not authorRow(row) then
+        local id,name=tostring(row):match("^(%d+) (.*)$")
+        if not account(id) then return false end
+        fresh[i]={id=id,name=clean(name)}
+      end
+    end
+    for i=1,BAN_CAPACITY do
+      if not native(i,fresh[i] and account(fresh[i].id) or 0) then return false end
+    end
+    if not ready() then return false end
+    entries=fresh
+    print("HG_AUTO lobby=list-ready")
+    return true
+  end
+  local function lookup(id)
+    for i,v in pairs(entries) do if v.id==id then return i end end
+  end
+  local function safe(f,...)
+    if pcall then
+      local ok,result=pcall(f,...)
+      if not ok then print("HostGuard: "..tostring(result)); return nil end
+      return result
+    end
+    return f(...)
+  end
+  -- @include Aliases.lua
+  -- @include NameHistory.lua
+  -- @include Profile.lua
+  local function hide()
+    closeProfile()
+    pending=nil
+    Controls.HGShade:SetHide(true)
+    Controls.HGOverlay:SetHide(true)
+    Controls.HGDialog:SetHide(true)
+    Controls.HGPanel:SetHide(true)
+  end
+  local function release()
+    clearVisits()
+    resetNameCache()
+    if finish then safe(finish,session) end
+    if provider and provider.lobby==session then provider.lobby=nil end
+    session=nil
+    finish=nil
+    provider=nil
+  end
+  function HG.reset()
+    release()
+    hide()
+    recent={}
+    entries=nil
+    db=nil
+    failed=false
+  end
+  function HG.suspend()
+    hide()
+    if session and not hosting() then HG.reset() end
+  end
+  function HG.escape()
+    if Controls.HGOverlay:IsHidden() then return false end
+    hide()
+    return true
+  end
+  function HG.refresh()
+    local entry=hgEntry()
+    local on=hosting() and not (entry and entry.state=="off")
+    local g=hgModule()
+    if g and g.pending and g.pending~=session then HG.reset() end
+    action.HGOpen:SetHide(not on)
+    if not on then HG.reset(); return end
+    action.HGOpen:SetDisabled(not available())
+    if not available() then
+      HG.reset()
+      action.HGTitle:SetText("Баны отключены")
+      action.HGOpen:SetToolTipString("Host Guard • Модуль не подключён. Баны отключены.")
+      return
+    end
+    if entries and not ready() then
+      hide()
+      release()
+      entries=nil
+      failed=true
+    end
+    if not failed and not entries then
+      failed=not safe(load)
+      if failed then release() end
+    end
+    if entries then safe(reconcile) end
+    action.HGOpen:SetDisabled(failed)
+    action.HGOpen:SetToolTipString(failed and "Host Guard 0.1.0 • Ошибка загрузки списка" or "Host Guard • Фильтр подключён. Бан автора мода недоступен.")
+    action.HGTitle:SetText(failed and "Баны недоступны" or "Чёрный список")
+  end
+  function HG.slot(slot,pid)
+    local who=entries and enabled() and safe(player,pid)
+    slot.HGBan:SetHide(not who)
+    slot.HGInfo:SetHide(not who)
+    if not who then slot.HGInfoGlow:SetHide(true) end
+    if not who then return end
+    remember(who.id,who.rawName)
+    slot.HGBanText:SetText("Забанить")
+    if not recent then recent={} end
+    for _,v in ipairs(recent) do if v.id==who.id then v.name=who.name;return end end
+    table.insert(recent,1,who)
+    if #recent>48 then table.remove(recent) end
+  end
+  local panelNote
+  local function panel(mode,n,note)
+    if not enabled() then hide(); return end
+    tab=mode
+    pending=nil
+    Controls.HGDialog:SetHide(true)
+    Controls.HGPanel:SetHide(false)
+    Controls.HGCloseText:SetText("Закрыть")
+    Controls.HGToggleText:SetText(mode=="bans" and "Недавние игроки" or "Чёрный список")
+    list={}
+    if entries then
+      if mode=="bans" then
+        for i=1,BAN_CAPACITY do if entries[i] then table.insert(list,entries[i]) end end
+      else
+        for _,v in ipairs(recent or {}) do if not lookup(v.id) then table.insert(list,v) end end
+      end
+    end
+    Controls.HGHeading:SetText((mode=="bans" and "Чёрный список" or "Недавние игроки").."  ·  "..#list)
+    local pages=math.max(1,math.ceil(#list/6))
+    page=math.max(1,math.min(pages,n or 1))
+    Controls.HGPage:SetText(page.." / "..pages)
+    Controls.HGPrev:SetDisabled(page==1)
+    Controls.HGNext:SetDisabled(page==pages)
+    panelNote=note or (not entries and "Не удалось загрузить список. Баны отключены." or
+      (#list==0 and (mode=="bans" and "Заблокированных игроков пока нет." or "Новых игроков в этом лобби пока нет.") or
+      (mode=="bans" and "Блокировки сохраняются между партиями." or "Здесь можно забанить даже тех, кто уже вышел.")))
+    Controls.HGNote:SetText(panelNote)
+    for i=1,6 do
+      local v=list[(page-1)*6+i]
+      visible[i]=v
+      Controls["HGRow"..i]:SetHide(not v)
+      if v then
+        Controls["HGName"..i]:SetText(v.name~="" and v.name or "Игрок")
+        setSteamLink(Controls["HGID"..i],Controls["HGIDLink"..i],Controls["HGIDLine"..i],v.id)
+        Controls["HGActionText"..i]:SetText(mode=="bans" and "Разбанить" or "Забанить")
+      end
+    end
+    Controls.HGShade:SetHide(false)
+    Controls.HGOverlay:SetHide(false)
+  end
+  local function ask(v,remove,back)
+    if not v or not entries or not enabled() then hide(); return end
+    local blocked=not remove and v.id==AUTHOR_ID
+    pending={id=v.id,name=v.name,remove=remove,back=back}
+    Controls.HGNo:SetHide(blocked)
+    -- The same dialog is reused for subsequent bans and unbans.
+    Controls.HGYes:SetOffsetVal(blocked and (Controls.HGDialog:GetSizeX()-Controls.HGYes:GetSizeX())/2 or 280,200)
+    Controls.HGPanel:SetHide(true)
+    Controls.HGQuestion:SetText(blocked and "Блокировка недоступна" or remove and "Снять блокировку?" or "Забанить игрока?")
+    Controls.HGWho:SetText(v.name~="" and v.name or "Игрок")
+    Controls.HGSteam:SetText("SteamID  "..v.id)
+    Controls.HGExplanation:SetText(blocked and authorError or remove and "Игрок снова сможет подключаться к вашим партиям." or
+      "Если игрок ещё в лобби, он будет исключён. Повторный вход будет закрыт.")
+    Controls.HGYesText:SetText(blocked and "Закрыть" or remove and "Разбанить" or "Забанить")
+    Controls.HGDialog:SetHide(false)
+    Controls.HGShade:SetHide(false)
+    Controls.HGOverlay:SetHide(false)
+  end
+  function HG.profile(selection)
+    if not enabled() or not entries then return end
+    local v=safe(player,playerAt(selection))
+    hide()
+    if not v then return end
+    local ok,err=pcall(beginProfile,v)
+    if not ok then
+      hide()
+      print("HG_AUTO profile=unavailable "..tostring(err))
+    end
+  end
+  function HG.click(selection)
+    if not enabled() or not entries then return end
+    local v=safe(player,playerAt(selection))
+    if v then ask(v,false,false) else panel("recent",1,"Игрок уже вышел. Проверьте список недавних.") end
+  end
+  local function commit(v)
+    if v.id==AUTHOR_ID then return "author" end
+    local i=lookup(v.id)
+    if v.remove and not i then return false end
+    if not i then for k=1,BAN_CAPACITY do if not entries[k] then i=k;break end end end
+    if not i then return "full" end
+    local nextValue=v.remove and "" or v.id.." "..v.name
+    local previous=db.GetValue(key(i)) or ""
+    db.SetValue(key(i),nextValue)
+    if (db.GetValue(key(i)) or "")~=nextValue or not safe(native,i,v.remove and 0 or account(v.id)) then
+      db.SetValue(key(i),previous)
+      return false
+    end
+    if v.remove then entries[i]=nil else entries[i]={id=v.id,name=v.name} end
+    return true
+  end
+  local function confirm()
+    local v=pending
+    if not v or not enabled() or not entries or Matchmaking.IsLaunchingGame() then hide();return end
+    hide()
+    if v.id==AUTHOR_ID then
+      if v.back then panel(tab,page) end
+      return
+    end
+    local result=safe(commit,v)
+    if result~=true then
+      panel("bans",1,result=="full" and ("Чёрный список заполнен. Лимит — "..BAN_CAPACITY..".") or "Не удалось сохранить изменение. Игрок не исключён.")
+      return
+    end
+    -- Resolve the account again after saving. Never kick the current occupant
+    -- of a stale row. A player who left needs no kick at all.
+    if not v.remove and enabled() then
+      for _,info in ipairs(Matchmaking.GetPlayerList() or {}) do
+        local current=safe(player,info.playerID)
+        if current and current.id==v.id and enabled() then
+          Matchmaking.KickPlayer(current.pid)
+          break
+        end
+      end
+    end
+    if v.back then panel(tab,page,v.remove and "Блокировка снята." or "Игрок добавлен в чёрный список.") end
+  end
+  function HG.bind()
+    action.HGOpen:RegisterCallback(Mouse.eLClick,function() print("HG_AUTO documents=open"); panel("bans",1) end)
+  end
+  request.stage="callbacks"
+  Controls.HGToggle:RegisterCallback(Mouse.eLClick,function() panel(tab=="bans" and "recent" or "bans",1) end)
+  Controls.HGPrev:RegisterCallback(Mouse.eLClick,function() panel(tab,page-1) end)
+  Controls.HGNext:RegisterCallback(Mouse.eLClick,function() panel(tab,page+1) end)
+  Controls.HGClose:RegisterCallback(Mouse.eLClick,hide)
+  Controls.HGProfileClose:RegisterCallback(Mouse.eLClick,hide)
+  Controls.HGProfileLink:RegisterCallback(Mouse.eLClick,openSteam)
+  Controls.HGNo:RegisterCallback(Mouse.eLClick,function()
+    if pending and pending.back then panel(tab,page) else hide() end
+  end)
+  Controls.HGYes:RegisterCallback(Mouse.eLClick,confirm)
+  for i=1,6 do
+    local row=i
+    Controls["HGIDLink"..row]:RegisterCallback(Mouse.eLClick,function()
+      -- Read the current page, including players who have already left.
+      local v=visible[row]
+      if not v or Controls.HGPanel:IsHidden() or not enabled() then return end
+      Controls.HGNote:SetText(requestOverlay(v.id) or panelNote)
+    end)
+    Controls["HGAction"..row]:RegisterCallback(Mouse.eLClick,function()
+      ask(visible[row],tab=="bans",true)
+    end)
+  end
+  HG.reset()
+end
+
+local bound=false
+local function refresh(stack,slots,resolve)
+    attach(stack,slots,resolve)
+    if not bound then
+        HG.bind()
+        bound=true
+        print("HG_AUTO documents=attached rows="..tostring(#slots))
+    end
+    HG.refresh()
+    actions:CalculateSize()
+    actions:ReprocessAnchoring()
+end
+return {
+    refresh=refresh, reset=HG.reset, suspend=HG.suspend,
+    leave=function() HG.reset();hgLeave() end,
+    slot=function(slot,pid)
+        local row=rows[slot.Root]
+        if row then HG.slot(row,pid) end
+    end,
+    input=function(msg,key)
+        if Controls.HGOverlay:IsHidden() then return false end
+        if msg==KeyEvents.KeyDown and key==Keys.VK_ESCAPE then HG.escape() end
+        return true
+    end
+}
+
+end
+local ok,events=pcall(initialize)
+if ok then
+    request.events=events
+    request.stage="ready"
+    print("HG_AUTO lobby=callbacks-ready")
+else
+    request.problem=tostring(events)
+    print("HG_AUTO lobby=init-failed "..tostring(request.stage).." "..request.problem)
+    pcall(function() ContextPtr:SetHide(true) end)
+end

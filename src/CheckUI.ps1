@@ -1,0 +1,39 @@
+param([string]$Source)
+if(!$Source){$Source=$PSScriptRoot}
+$ErrorActionPreference='Stop'
+# Reject untranslated inline Cyrillic. Some Civ V contexts silently leave
+# XML literals blank. Use a named control and set its text in Lua instead.
+foreach($file in Get-ChildItem -LiteralPath $Source -File -Filter '*.xml'){
+ $xml=[xml][IO.File]::ReadAllText($file.FullName)
+ foreach($a in $xml.SelectNodes('//@String|//@ToolTip')){
+  if($a.Value -match '[\u0400-\u04FF]'){throw "$($file.Name) inline Cyrillic on $($a.OwnerElement.ID). Use SetText or SetToolTipString from Lua."}
+ }
+}
+$xml=[xml][IO.File]::ReadAllText("$Source\Lobby.xml")
+$lua=[IO.File]::ReadAllText("$Source\Profile.lua")
+$ids=@($xml.SelectNodes('//*[@ID]') | ForEach-Object {$_.GetAttribute('ID')})
+if(($ids | Sort-Object -Unique).Count -ne $ids.Count){throw 'Duplicate UI control ID'}
+foreach($id in 'HGProfileCloseText','HGProfileOtherText'){
+ if($ids -cnotcontains $id -or !$lua.Contains("Controls.$id"+':SetText(')){throw "Missing Lua label $id"}
+}
+if(!$xml.SelectSingleNode('//GridButton[@ID="HGProfileClose"]/Label[@ID="HGProfileCloseText"]')){throw 'Missing close label'}
+if(!$xml.SelectSingleNode('//Button[@ID="HGProfileLink" and not(@String)]') -or !$xml.SelectSingleNode('//Box[@ID="HGProfileLine"]')){throw 'Expected underlined profile link'}
+$header=$xml.SelectSingleNode('//Stack[@ID="HGProfileHeader" and @StackGrowth="Right"]')
+if(!$header -or !$header.SelectSingleNode('./*[1][@ID="HGProfileName"]') -or !$header.SelectSingleNode('./*[2][@ID="HGProfileDash" and @String="-"]') -or !$header.SelectSingleNode('./*[3]/Button[@ID="HGProfileLink"]')){throw 'Expected nickname - clickable SteamID'}
+$group=$xml.SelectSingleNode('//Instance[@Name="HGBanButton"]/Container')
+$ban=$group.SelectSingleNode('./GridButton[@ID="HGBan"]')
+$info=$group.SelectSingleNode('./Button[@ID="HGInfo" and not(@Texture)]')
+if(!$ban -or !$info -or $ban.Anchor -ne 'L,T' -or $info.Anchor -ne 'L,T' -or $group.Offset -ne '0,0'){throw 'Invalid row anchor'}
+if($ban.Offset -ne '230,5' -or $ban.Size -ne '130,32'){throw 'Expected original ban button'}
+if($info.Offset -ne '128,5' -or $info.Size -ne '32,32' -or !$info.SelectSingleNode('./Label[@ID="HGInfoMark" and @String="i" and @FontStyle="Stroke" and @Color0=@Color1 and @Anchor="C,C" and @Offset="0,-4" and @ConsumeMouse="0"]')){throw 'Expected lowercase information symbol'}
+if(!$info.SelectSingleNode('./Image[@ID="HGInfoFrame" and @Texture="CityStateMeterBlack32.dds" and @ConsumeMouse="0"]') -or
+   !$info.SelectSingleNode('./Image[@ID="HGInfoGlow" and @Texture="CityStateMeterBlue32.dds" and @Hidden="1" and @ConsumeMouse="0"]')){throw 'Missing empty disc or hover highlight'}
+if(!$lua.Contains('setSteamLink(Controls.HGProfileID,Controls.HGProfileLink,Controls.HGProfileLine,p.id)')){throw 'Missing SteamID link'}
+foreach($i in 1..6){
+ $row=$xml.SelectSingleNode("//Grid[@ID='HGRow$i']")
+ if(!$row.SelectSingleNode("./Label[@ID='HGID$i' and not(@FontStyle)]") -or
+    !$row.SelectSingleNode("./Button[@ID='HGIDLink$i' and @ConsumeMouse='1']") -or
+    !$row.SelectSingleNode("./Box[@ID='HGIDLine$i' and @ConsumeMouse='0']")){throw "Missing SteamID link on row $i"}
+}
+if(!$header.SelectSingleNode('./*[3]/Label[@ID="HGProfileID" and not(@FontStyle) and not(@MouseOverStyle)]')){throw 'Expected plain SteamID label'}
+'PASS UI placement, runtime captions and SteamID link'

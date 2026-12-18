@@ -1,0 +1,23 @@
+LIBRARY lua51_Win32.dll
+EXPORTS
+lua_gettop
+lua_createtable
+lua_settop
+lua_type
+lua_tointeger
+lua_tonumber
+lua_tocfunction
+lua_pushinteger
+lua_pushstring
+lua_pushcclosure
+lua_rawget
+lua_rawset
+lua_pushvalue
+lua_newuserdata
+lua_setmetatable
+lua_pushlightuserdata
+luaL_newstate
+luaL_openlibs
+lua_close
+luaL_loadbuffer
+lua_pcall

@@ -1,0 +1,42 @@
+param([string]$Loader)
+if(!$Loader){$Loader=Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'civ5-mod-loader'}
+$ErrorActionPreference='Stop'
+$dest=Join-Path (Split-Path $PSScriptRoot) 'out\package\Host Guard'
+$xml=[xml][IO.File]::ReadAllText("$PSScriptRoot\HostGuard.modinfo")
+$version=[int]$xml.Mod.version
+if($version -lt 1 -or $xml.Mod.Properties.Name -cne 'Host Guard'){throw 'Invalid Host Guard metadata'}
+$utf=[Text.UTF8Encoding]::new($false)
+[void][IO.Directory]::CreateDirectory($dest)
+& "$PSScriptRoot\CheckUI.ps1"
+& "$PSScriptRoot\Native.ps1" -Destination $dest
+[IO.File]::Copy("$PSScriptRoot\Lobby.xml","$dest\C5MLHostGuardLobby.xml",$true)
+[IO.File]::Copy("$PSScriptRoot\Session.xml","$dest\C5MLHostGuardSession.xml",$true)
+$policy=[IO.File]::ReadAllText("$PSScriptRoot\Policy.lua")
+foreach($n in 'Session','Lobby'){
+ $body=[IO.File]::ReadAllText("$PSScriptRoot\$n.lua")
+ if($n -eq 'Lobby'){
+  foreach($name in 'Aliases','NameHistory','Profile'){
+    $marker="-- @include $name.lua"
+    if(!$body.Contains($marker)){throw $marker}
+    $body=$body.Replace($marker,[IO.File]::ReadAllText("$PSScriptRoot\$name.lua"))
+  }
+ }
+ $marker='-- @include Policy.lua'
+ if($body.IndexOf($marker) -lt 0 -or $body.IndexOf($marker) -ne $body.LastIndexOf($marker)){throw "Policy include in $n"}
+ [IO.File]::WriteAllText("$dest\C5MLHostGuard$n.lua",$body.Replace($marker,$policy),$utf)
+}
+. "$Loader\src\Sign.ps1"
+Write-ModuleRecord -Path $dest -Id HostGuard -Name $xml.Mod.Properties.Name -Version $version -Method HostGuardNetwork -Expected 6
+$id=[regex]::Match($policy,'AUTHOR_ID = "([0-9]{17})"').Groups[1].Value
+if(!$id -or !$xml.Mod.Properties.Description.Contains($id)){throw 'Author ID and mod description disagree'}
+foreach($file in $xml.Mod.Files.File){
+ $file.SetAttribute('md5',(Get-FileHash -LiteralPath (Join-Path $dest $file.InnerText) -Algorithm MD5).Hash)
+}
+[IO.File]::WriteAllText("$dest\HostGuard.modinfo",$xml.OuterXml,$utf)
+$record=[IO.File]::ReadAllBytes("$dest\C5ML.module")
+$key=Open-LabSigner
+try{
+ if($record.Length -ne 372 -or [BitConverter]::ToInt32($record,4) -ne $version -or !$key.VerifyData([byte[]]$record[0..307],[byte[]]$record[308..371])){throw 'Signature verification failed'}
+}finally{$key.Dispose()}
+if(@(Get-ChildItem -LiteralPath $dest -Force).Count -ne 7){throw 'Unexpected files'}
+"Verified Host Guard v$version in $dest"

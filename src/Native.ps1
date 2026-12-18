@@ -1,0 +1,41 @@
+param([Parameter(Mandatory=$true)][string]$Destination,
+ [string]$LLVM=$env:CIV5_LLVM)
+$ErrorActionPreference='Stop'
+if(!$LLVM){$LLVM=Split-Path (Get-Command llvm-dlltool.exe -ErrorAction Stop).Source}
+$root=Split-Path $PSScriptRoot
+$policy=[IO.File]::ReadAllText("$PSScriptRoot\Policy.lua")
+$limits=[regex]::Matches($policy,'(?m)^local BAN_CAPACITY = ([1-9][0-9]*)\r?$')
+if($limits.Count -ne 1){throw 'Expected one BAN_CAPACITY in Policy.lua'}
+$capacity=[int]$limits[0].Groups[1].Value
+$base="$PSScriptRoot\native"
+$dir="$root\out\native"
+[void][IO.Directory]::CreateDirectory($dir)
+if((Get-FileHash "$base\Gate.c").Hash -ne 'EC3C351AFD0A82AA6288A102F32B36C1D1D3462ED1A46BD8ACB4027F5AF34266'){throw 'Verify Gate.c before building'}
+Push-Location -LiteralPath $dir
+try{
+ (Get-Content "$base\Lua.def")+@('lua_tolstring','lua_pushlstring') | Set-Content Lua.def -Encoding ASCII
+ (Get-Content "$base\Win.def")+@('GetTickCount@0','CreateThread@24','FreeLibrary@4','FreeLibraryAndExitThread@8') | Set-Content Win.def -Encoding ASCII
+ @('LIBRARY winhttp.dll','EXPORTS','WinHttpOpen@20','WinHttpConnect@16','WinHttpOpenRequest@28','WinHttpSetTimeouts@20','WinHttpSetOption@16','WinHttpSendRequest@28','WinHttpReceiveResponse@8','WinHttpQueryHeaders@24','WinHttpReadData@16','WinHttpCloseHandle@4')|Set-Content Http.def -Encoding ASCII
+ [IO.File]::Copy("$base\Hash.def","$dir\Hash.def",$true)
+ foreach($lib in 'Win','Lua','Http','Hash'){
+  & "$LLVM\llvm-dlltool.exe" -m i386 -k -d "$lib.def" -l "$lib.lib"
+  if($LASTEXITCODE){throw $lib}
+ }
+ function Compile-HostGuardSource([string]$File,[string]$Object,[string[]]$Flags=@()){
+  & "$LLVM\clang.exe" --target=i686-pc-windows-msvc -std=c11 -O2 -ffreestanding -Wall -Wextra -Werror @Flags -I $base -c $File -o $Object
+  if($LASTEXITCODE){throw $File}
+ }
+ Compile-HostGuardSource "$root\tests\LinkTest.c" LinkTest.o @('-ffunction-sections')
+ & "$LLVM\ld.lld.exe" -flavor link /subsystem:console /machine:x86 /nodefaultlib /opt:ref /entry:mainCRTStartup /out:LinkTest.exe LinkTest.o Win.lib Lua.lib Http.lib
+ if($LASTEXITCODE){throw 'Link test build failed'}
+ & "$dir\LinkTest.exe"
+ if($LASTEXITCODE){throw 'Profile link test failed'}
+ 'PASS Steam overlay dispatch, exact SteamID64, disabled overlay, invalid ID rejection'
+ Compile-HostGuardSource "$base\HostGuard.c" Guard.o @('-Dluaopen_Civ5HostGuard=BaseGuardTable')
+ Compile-HostGuardSource "$base\Gate.c" Gate.o
+ Compile-HostGuardSource "$base\Filter.c" Filter.o @("-DHG_BAN_CAPACITY=$capacity")
+ Compile-HostGuardSource "$PSScriptRoot\Aliases.c" Aliases.o
+ & "$LLVM\ld.lld.exe" -flavor link /dll /machine:x86 /nodefaultlib /dynamicbase /nxcompat /Brepro /entry:DllMain@12 "/out:$dir\Civ5HostGuard.dll" Gate.o Filter.o Guard.o Aliases.o Win.lib Lua.lib Http.lib Hash.lib
+ if($LASTEXITCODE){throw 'DLL link failed'}
+ [IO.File]::Copy("$dir\Civ5HostGuard.dll","$Destination\Civ5HostGuard.dll",$true)
+}finally{Pop-Location}
