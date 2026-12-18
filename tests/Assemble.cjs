@@ -19,7 +19,7 @@ function value(n,s){
 const fill=s=>s.replaceAll('@REG@','test').replaceAll('@CATALOG@',catalogPath);
 value('key',key);value('helper',helper);value('catalogPath',catalogPath);
 value('action',fill(items.action));
-value('main',fill(items.menuUpdate)+get(path.join(game,'Assets/UI/FrontEnd/MainMenu.lua')).replace(/^\uFEFF/,''));
+value('main',fill(items['MainMenu.lua'])+get(path.join(game,'Assets/UI/FrontEnd/MainMenu.lua')).replace(/^\uFEFF/,''));
 value('testdir',path.join(lab,'MODS')+path.sep);
 value('sample',get(path.join(lab,'MODS/Sample-10/C5MLSampleSession.lua')));
 value('dll',path.join(lab,'MODS/First package - renamed/Civ5HostGuard.dll'));

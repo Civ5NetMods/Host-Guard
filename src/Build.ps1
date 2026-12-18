@@ -1,7 +1,12 @@
-param([string]$Loader)
-if(!$Loader){$Loader=Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'civ5-mod-loader'}
+param([string]$Loader,[switch]$Release)
+if(!$Loader){
+ $parent=Split-Path (Split-Path $PSScriptRoot)
+ $Loader=Join-Path $parent 'Net-Mod-Loader'
+ if(!(Test-Path -LiteralPath $Loader)){$Loader=Join-Path $parent 'civ5-mod-loader'}
+}
 $ErrorActionPreference='Stop'
-$dest=Join-Path (Split-Path $PSScriptRoot) 'out\package\Host Guard'
+$root=Split-Path $PSScriptRoot
+$dest=if($Release){"$root\out\official\package\Host Guard"}else{"$root\out\package\Host Guard"}
 $xml=[xml][IO.File]::ReadAllText("$PSScriptRoot\HostGuard.modinfo")
 $version=[int]$xml.Mod.version
 if($version -lt 1 -or $xml.Mod.Properties.Name -cne 'Host Guard'){throw 'Invalid Host Guard metadata'}
@@ -26,7 +31,7 @@ foreach($n in 'Session','Lobby'){
  [IO.File]::WriteAllText("$dest\C5MLHostGuard$n.lua",$body.Replace($marker,$policy),$utf)
 }
 . "$Loader\src\Sign.ps1"
-Write-ModuleRecord -Path $dest -Id HostGuard -Name $xml.Mod.Properties.Name -Version $version -Method HostGuardNetwork -Expected 6
+Write-ModuleRecord -Path $dest -Id HostGuard -Name $xml.Mod.Properties.Name -Version $version -Method HostGuardNetwork -Expected 6 -Release:$Release
 $id=[regex]::Match($policy,'AUTHOR_ID = "([0-9]{17})"').Groups[1].Value
 if(!$id -or !$xml.Mod.Properties.Description.Contains($id)){throw 'Author ID and mod description disagree'}
 foreach($file in $xml.Mod.Files.File){
@@ -34,7 +39,7 @@ foreach($file in $xml.Mod.Files.File){
 }
 [IO.File]::WriteAllText("$dest\HostGuard.modinfo",$xml.OuterXml,$utf)
 $record=[IO.File]::ReadAllBytes("$dest\C5ML.module")
-$key=Open-LabSigner
+$key=if($Release){Open-ReleaseSigner Modules}else{Open-LabSigner}
 try{
  if($record.Length -ne 372 -or [BitConverter]::ToInt32($record,4) -ne $version -or !$key.VerifyData([byte[]]$record[0..307],[byte[]]$record[308..371])){throw 'Signature verification failed'}
 }finally{$key.Dispose()}

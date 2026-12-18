@@ -1,5 +1,9 @@
 param([Parameter(Mandatory=$true)][string]$Game,[string]$Loader)
-if(!$Loader){$Loader=Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'civ5-mod-loader'}
+if(!$Loader){
+ $parent=Split-Path (Split-Path $PSScriptRoot)
+ $Loader=Join-Path $parent 'Net-Mod-Loader'
+ if(!(Test-Path -LiteralPath $Loader)){$Loader=Join-Path $parent 'civ5-mod-loader'}
+}
 $ErrorActionPreference='Stop'
 $hgRoot=$PSScriptRoot
 $hgPath=Join-Path (Split-Path $hgRoot) 'out\package\Host Guard'

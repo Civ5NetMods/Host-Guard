@@ -1,7 +1,11 @@
 param([Parameter(Mandatory=$true)][string]$Game,[string]$Loader)
 $ErrorActionPreference='Stop'
 $source=$PSScriptRoot
-if(!$Loader){$Loader=Join-Path (Split-Path (Split-Path $source)) 'civ5-mod-loader'}
+if(!$Loader){
+ $parent=Split-Path (Split-Path $PSScriptRoot)
+ $Loader=Join-Path $parent 'Net-Mod-Loader'
+ if(!(Test-Path -LiteralPath $Loader)){$Loader=Join-Path $parent 'civ5-mod-loader'}
+}
 . "$Loader\tests\LuaVM.ps1" -Game $Game
 $module=[IO.File]::ReadAllText("$source\..\src\NameHistory.lua")
 $common=@"
