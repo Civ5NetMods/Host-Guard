@@ -9,6 +9,8 @@ $root=Split-Path $PSScriptRoot
 $dest=if($Release){"$root\out\official\package\Host Guard"}else{"$root\out\package\Host Guard"}
 $xml=[xml][IO.File]::ReadAllText("$PSScriptRoot\HostGuard.modinfo")
 $version=[int]$xml.Mod.version
+$releaseVersion=$xml.Mod.Properties.ReleaseVersion
+if($releaseVersion -cnotmatch '\A(0|[1-9][0-9]{0,3})(\.(0|[1-9][0-9]{0,3})){2}\z'){throw 'Invalid release version'}
 if($version -lt 1 -or $xml.Mod.Properties.Name -cne 'Host Guard'){throw 'Invalid Host Guard metadata'}
 $utf=[Text.UTF8Encoding]::new($false)
 [void][IO.Directory]::CreateDirectory($dest)
@@ -44,4 +46,4 @@ try{
  if($record.Length -ne 372 -or [BitConverter]::ToInt32($record,4) -ne $version -or !$key.VerifyData([byte[]]$record[0..307],[byte[]]$record[308..371])){throw 'Signature verification failed'}
 }finally{$key.Dispose()}
 if(@(Get-ChildItem -LiteralPath $dest -Force).Count -ne 7){throw 'Unexpected files'}
-"Verified Host Guard v$version in $dest"
+"Verified Host Guard v$releaseVersion in $dest"

@@ -4,9 +4,9 @@
 
 ## Установка
 
-1. Закройте игру. Установите Net Mod Loader. Используйте сборки загрузчика и Host Guard с совместимыми подписями.
+1. Закройте игру. Установите [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.2/NetModLoaderSetup.exe). Используйте сборки загрузчика и Host Guard с совместимыми подписями.
 2. Убедитесь, что в MODS нет дубликатов Host Guard.
-3. Распакуйте `Host Guard.zip` в папку `Документы\My Games\Sid Meier's Civilization 5\MODS`. Путь к файлу модуля должен заканчиваться на `MODS\Host Guard\C5ML.module`.
+3. Распакуйте [HostGuard.zip](https://github.com/Civ5NetMods/Host-Guard/releases/download/v1.0.0/HostGuard.zip) в папку `Документы\My Games\Sid Meier's Civilization 5\MODS`. Путь к файлу модуля должен заканчиваться на `MODS\Host Guard\C5ML.module`.
 4. Запустите игру и откройте «Сетевые модификации». Рядом с названием Host Guard показан номер установленной версии. В штатном меню «Модификации» галочка не требуется.
 
 ## Управление модом

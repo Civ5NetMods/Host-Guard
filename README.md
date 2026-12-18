@@ -1,16 +1,26 @@
 # Host Guard
 
+[**Скачать / Download Host Guard v1.0.0 (ZIP)**](https://github.com/Civ5NetMods/Host-Guard/releases/download/v1.0.0/HostGuard.zip)
+
+Закройте игру, установите [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.2/NetModLoaderSetup.exe) и распакуйте `HostGuard.zip` в папку MODS. Проверьте, что файл `Host Guard\C5ML.module` находится прямо в ней.
+
+Close the game, install [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.2/NetModLoaderSetup.exe) and extract `HostGuard.zip` into MODS. You should see `Host Guard\C5ML.module` under MODS.
+
+```text
+Documents\My Games\Sid Meier's Civilization 5\MODS\Host Guard\C5ML.module
+```
+
 A host-side lobby module for Civilization V multiplayer on Windows with Brave New World. Requires [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader). Guests can use the regular game.
 
 **Host controls and privacy.** Host Guard records player names locally by SteamID. Opening a profile requests public aliases from Steam Community. The author's SteamID is exempt from Host Guard bans, including manually entered bans. The standard game kick remains available.
 
-Host Guard v1 позволяет хосту блокировать повторные подключения по SteamID, просматривать недавних игроков и открывать их профили через оверлей Steam. Чёрный список вмещает 1024 записи.
+Host Guard v1.0.0 позволяет хосту блокировать повторные подключения по SteamID, просматривать недавних игроков и открывать их профили через оверлей Steam. Чёрный список вмещает 1024 записи.
 
 **Ограничение.** Автор мода исключён из блокировок Host Guard. Это исключение распространяется и на записи, добавленные вручную. История ников хранится локально. При открытии карточки мод может запрашивать публичные ники у Steam Community.
 
 [Установка, блокировки и история ников](docs/INSTALL.ru.md)
 
-## Сборка
+## Сборка для разработчиков
 
 Используйте Windows PowerShell 5.1, .NET Framework 4.8, Node.js 24 и LLVM с поддержкой x86 под Windows. В каталоге LLVM должны быть `clang.exe`, `llvm-dlltool.exe` и `ld.lld.exe`. Добавьте его в PATH или задайте переменную среды `CIV5_LLVM`. Для тестов укажите в переменной `$Game` полный путь к вашей копии Civilization V с Brave New World. Игра для тестов не запускается.
 
@@ -41,7 +51,9 @@ if ($LASTEXITCODE) { throw 'VerifyCatalog' }
 .\src\Release.ps1 -Release -Notes 'Changes in this release' -NotesRu 'Изменения в этой версии'
 ~~~
 
-С описаниями на двух языках команда готовит `releases\official\HostGuard\vN\HostGuard.zip` и автоматически обновляет `versions.json` в корне соседнего проекта Net Mod Loader. Сначала опубликуйте этот ZIP в выпуске Host Guard с тегом `vN`, затем обновите `versions.json` в ветке `main` загрузчика. Скрипт ничего не отправляет на GitHub.
+В `src/HostGuard.modinfo` поле `ReleaseVersion` задаёт версию релиза, а атрибут `version` задаёт целый номер пакета Civilization V. При следующем выпуске увеличьте оба значения. Папка мода всегда называется `Host Guard`.
+
+С описаниями на двух языках команда готовит `releases\official\HostGuard\v1.0.0\HostGuard.zip` и автоматически обновляет `versions.json` в корне соседнего проекта Net Mod Loader. Сначала опубликуйте этот ZIP в выпуске Host Guard с тегом `v1.0.0`, затем обновите `versions.json` в ветке `main` загрузчика. Скрипт ничего не отправляет на GitHub.
 
 Для проверки упаковки можно выполнить `Release.ps1 -Release` без описаний. В этом случае создаётся только `releases\official\Host Guard.zip`, каталог остаётся без изменений. Если оба проекта также собраны в тестовом режиме, запустите VerifyCatalog.ps1 с **-CrossCheck** и затем с **-CrossCheck -Release**. Каждый чужой пакет должен быть отклонён.
 

@@ -28,7 +28,8 @@ foreach($file in 'Civ5HostGuard.dll','C5MLHostGuardSession.lua','C5MLHostGuardSe
  if([BitConverter]::ToString($record,$offset,32).Replace('-','') -cne (Get-FileHash -LiteralPath "$source\$file" -Algorithm SHA256).Hash){throw "Signed hash mismatch: $file"}
  $offset+=32
 }
-if($mod.Mod.version -ne $metadata.Mod.version -or $mod.Mod.id -ne $metadata.Mod.id -or
+$releaseVersion=$metadata.Mod.Properties.ReleaseVersion
+if(!$releaseVersion -or $mod.Mod.Properties.ReleaseVersion -cne $releaseVersion -or $mod.Mod.version -ne $metadata.Mod.version -or $mod.Mod.id -ne $metadata.Mod.id -or
    $mod.Mod.Properties.Name -cne 'Host Guard' -or [BitConverter]::ToInt32($record,4) -ne [int]$mod.Mod.version){throw 'Unexpected package version'}
 if(@(Get-ChildItem -LiteralPath $source -Force).Count -ne 7){throw 'Unexpected package files'}
 foreach($file in $mod.Mod.Files.File){
@@ -56,9 +57,9 @@ if(Test-Path -LiteralPath $archive){
  [IO.File]::Replace($tmp,$archive,$previous)
 }else{[IO.File]::Move($tmp,$archive)}
 [IO.File]::WriteAllText("$archive.sha256",((Get-FileHash -LiteralPath $archive).Hash+'  Host Guard.zip'+[Environment]::NewLine),[Text.Encoding]::ASCII)
-"Verified $archive (Host Guard v$($mod.Mod.version), 7 files)"
+"Verified $archive (Host Guard v$releaseVersion, 7 files)"
 if($stage){
- & "$Loader\installer\StageModule.ps1" -Archive $archive -Id HostGuard -Release -Notes $Notes -NotesRu $NotesRu
+ & "$Loader\installer\StageModule.ps1" -Archive $archive -Id HostGuard -Release -ReleaseVersion $releaseVersion -Notes $Notes -NotesRu $NotesRu
 }elseif($Release){
  Write-Warning 'ZIP only. No release staged. To prepare Host Guard and update versions.json, supply -Release -Notes and -NotesRu.'
 }
