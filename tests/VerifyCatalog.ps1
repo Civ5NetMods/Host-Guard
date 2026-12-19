@@ -33,6 +33,7 @@ local catalog=assert(package.loadlib([==[$fixture\Fixture.dll]==],"luaopen_C5MLC
 local t=catalog()
 assert(t.ok==1 and t.rejected==0 and #t.items==1)
 local m=t.items[1]
+assert(m.managed==$([int](([IO.File]::ReadAllBytes("$moduleRoot\Host Guard\C5ML.module")[12] -band 16) -ne 0)))
 assert(m.id=="HostGuard" and m.name=="Host Guard" and m.version==$expectedVersion and m.api==1 and m.native==1 and m.Lobby~=0 and m.Session~=0)
 assert(not m.problem and m.base and m.check=="HostGuardNetwork" and m.expected==6)
 return "PASS catalog verified Host Guard v$expectedVersion"

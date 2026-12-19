@@ -1,5 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$Destination,
- [string]$LLVM=$env:CIV5_LLVM)
+ [string]$LLVM=$env:CIV5_LLVM,[string]$Loader,[switch]$Managed)
 $ErrorActionPreference='Stop'
 if(!$LLVM){$LLVM=Split-Path (Get-Command llvm-dlltool.exe -ErrorAction Stop).Source}
 $root=Split-Path $PSScriptRoot
@@ -31,11 +31,19 @@ try{
  & "$dir\LinkTest.exe"
  if($LASTEXITCODE){throw 'Profile link test failed'}
  'PASS Steam overlay dispatch, exact SteamID64, disabled overlay, invalid ID rejection'
- Compile-HostGuardSource "$base\HostGuard.c" Guard.o @('-Dluaopen_Civ5HostGuard=BaseGuardTable')
- Compile-HostGuardSource "$base\Gate.c" Gate.o
+ $options=@('-Dluaopen_Civ5HostGuard=BaseGuardTable')
+ $provider='Gate.o'
+ if($Managed){
+    $provider='Managed.o'
+    $options+='-DHG_MANAGED'
+    Compile-HostGuardSource "$base\Managed.c" Managed.o @('-I',"$Loader\src")
+ }else{
+    Compile-HostGuardSource "$base\Gate.c" Gate.o
+ }
+ Compile-HostGuardSource "$base\HostGuard.c" Guard.o $options
  Compile-HostGuardSource "$base\Filter.c" Filter.o @("-DHG_BAN_CAPACITY=$capacity")
  Compile-HostGuardSource "$PSScriptRoot\Aliases.c" Aliases.o
- & "$LLVM\ld.lld.exe" -flavor link /dll /machine:x86 /nodefaultlib /dynamicbase /nxcompat /Brepro /entry:DllMain@12 "/out:$dir\Civ5HostGuard.dll" Gate.o Filter.o Guard.o Aliases.o Win.lib Lua.lib Http.lib Hash.lib
+ & "$LLVM\ld.lld.exe" -flavor link /dll /machine:x86 /nodefaultlib /dynamicbase /nxcompat /Brepro /entry:DllMain@12 "/out:$dir\Civ5HostGuard.dll" $provider Filter.o Guard.o Aliases.o Win.lib Lua.lib Http.lib Hash.lib
  if($LASTEXITCODE){throw 'DLL link failed'}
  [IO.File]::Copy("$dir\Civ5HostGuard.dll","$Destination\Civ5HostGuard.dll",$true)
 }finally{Pop-Location}

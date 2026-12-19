@@ -182,6 +182,23 @@ do
     db=nil
     failed=false
   end
+  -- Civ V can reuse this screen. A disabled module receives no subsequent
+  -- refresh, so release all of its visible controls while leaving the room.
+  function HG.leave()
+    HG.reset()
+    hgLeave()
+    playerAt=nil
+    if action.HGOpen then action.HGOpen:SetHide(true) end
+    for _,row in pairs(rows) do
+      row.HGBan:SetHide(true)
+      row.HGInfo:SetHide(true)
+      row.HGInfoGlow:SetHide(true)
+    end
+    if actions then
+      actions:CalculateSize()
+      actions:ReprocessAnchoring()
+    end
+  end
   function HG.suspend()
     hide()
     if session and not hosting() then HG.reset() end
@@ -392,7 +409,7 @@ local function refresh(stack,slots,resolve)
 end
 return {
     refresh=refresh, reset=HG.reset, suspend=HG.suspend,
-    leave=function() HG.reset();hgLeave() end,
+    leave=HG.leave,
     slot=function(slot,pid)
         local row=rows[slot.Root]
         if row then HG.slot(row,pid) end

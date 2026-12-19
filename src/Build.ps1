@@ -1,4 +1,4 @@
-param([string]$Loader,[switch]$Release)
+param([string]$Loader,[switch]$Release,[switch]$Managed)
 if(!$Loader){
  $parent=Split-Path (Split-Path $PSScriptRoot)
  $Loader=Join-Path $parent 'Net-Mod-Loader'
@@ -15,7 +15,8 @@ if($xml.Mod.version -cne '1' -or $version -lt 1 -or $xml.Mod.Properties.ModuleVe
 $utf=[Text.UTF8Encoding]::new($false)
 [void][IO.Directory]::CreateDirectory($dest)
 & "$PSScriptRoot\CheckUI.ps1"
-& "$PSScriptRoot\Native.ps1" -Destination $dest
+$managedBuild=$Release -or $Managed
+& "$PSScriptRoot\Native.ps1" -Destination $dest -Loader $Loader -Managed:$managedBuild
 [IO.File]::Copy("$PSScriptRoot\Lobby.xml","$dest\C5MLHostGuardLobby.xml",$true)
 [IO.File]::Copy("$PSScriptRoot\Session.xml","$dest\C5MLHostGuardSession.xml",$true)
 $policy=[IO.File]::ReadAllText("$PSScriptRoot\Policy.lua")
@@ -33,7 +34,7 @@ foreach($n in 'Session','Lobby'){
  [IO.File]::WriteAllText("$dest\C5MLHostGuard$n.lua",$body.Replace($marker,$policy),$utf)
 }
 . "$Loader\src\Sign.ps1"
-Write-ModuleRecord -Path $dest -Id HostGuard -Name $xml.Mod.Properties.Name -Version $version -Method HostGuardNetwork -Expected 6 -Release:$Release
+Write-ModuleRecord -Path $dest -Id HostGuard -Name $xml.Mod.Properties.Name -Version $version -Method HostGuardNetwork -Expected 6 -Release:$Release -Managed:$managedBuild
 $id=[regex]::Match($policy,'AUTHOR_ID = "([0-9]{17})"').Groups[1].Value
 if(!$id -or !$xml.Mod.Properties.Description.Contains($id)){throw 'Author ID and mod description disagree'}
 foreach($file in $xml.Mod.Files.File){

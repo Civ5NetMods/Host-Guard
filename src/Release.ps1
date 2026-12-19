@@ -62,7 +62,7 @@ if(Test-Path -LiteralPath $archive){
 [IO.File]::WriteAllText("$archive.sha256",((Get-FileHash -LiteralPath $archive).Hash+'  Host Guard.zip'+[Environment]::NewLine),[Text.Encoding]::ASCII)
 "Verified $archive (Host Guard v$releaseVersion, 7 files)"
 if($stage){
- & "$Loader\installer\StageModule.ps1" -Archive $archive -Id HostGuard -Release -ReleaseVersion $releaseVersion -Notes $Notes -NotesRu $NotesRu
+ & "$Loader\installer\StageModule.ps1" -Archive $archive -Id HostGuard -WorkshopId 3858250185 -Release -ReleaseVersion $releaseVersion -Notes $Notes -NotesRu $NotesRu
 }elseif($Release){
  Write-Warning 'ZIP only. No release staged. To prepare Host Guard and update versions.json, supply -Release -Notes and -NotesRu.'
 }

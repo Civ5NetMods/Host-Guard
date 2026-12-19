@@ -57,9 +57,20 @@ static int owns(lua_State *L,int i) {
     int id;
     return owner && exact(L,i,&id) && (HG_U32)id==owner;
 }
+#ifdef HG_MANAGED
+// The loader's serial is unique even when Windows reuses a DLL address.
+extern int HG_AssignRoom(void);
+void HG_AbandonSession(void) {
+    HG_EndLobby();
+    owner=0;
+}
+#endif
 static int begin(lua_State *L) {
     if (lua_gettop(L)!=0) return 0;
     HG_BeginLobby();
+#ifdef HG_MANAGED
+    if(!HG_AssignRoom()){HG_AbandonSession();return 0;}
+#endif
     if (++sessionCounter>0x7fffffffu) sessionCounter=1;
     owner=sessionCounter;
     return result(L,(int)owner);
@@ -69,6 +80,11 @@ static int finish(lua_State *L) {
     HG_EndLobby();
     owner=0;
     return result(L,1);
+}
+// The menu can pause dispatch only between sessions. A partial list also
+// belongs to a live session, even though HG_Ready() is still false.
+static int canToggle(lua_State *L) {
+    return result(L,lua_gettop(L)==0 && !owner && !HG_Ready());
 }
 static int ready(lua_State *L) {
     return result(L,lua_gettop(L)==1 && owns(L,1) && HG_Ready());
@@ -97,8 +113,11 @@ static void publish(lua_State *L) {
 // engine pointers. A second open must not reset an existing session.
 int __cdecl luaopen_Civ5HostGuard(lua_State *L) {
     if (!L) return 0;
-    lua_createtable(L,0,(int)(sizeof api/sizeof api[0]));
+    lua_createtable(L,0,1+(int)(sizeof api/sizeof api[0]));
     publish(L);
+    lua_pushstring(L,"C5MLCanToggle");
+    lua_pushcclosure(L,canToggle,0);
+    lua_rawset(L,-3);
     return 1;
 }
 

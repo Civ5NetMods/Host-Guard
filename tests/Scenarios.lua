@@ -1,7 +1,7 @@
 local function noop() end
 local function control()
     return {SetHide=function(c,v)c.hidden=v end,SetText=function(c,v)c.text=v end,
-        SetDisabled=function(c,v)c.disabled=v end,SetOffsetX=function(c,v)c.x=v end,SetToolTipString=noop,SetTexture=noop,
+        SetDisabled=function(c,v)c.disabled=v end,SetOffsetVal=function(c,x,y)c.x=x;c.y=y end,SetOffsetX=function(c,v)c.x=v end,SetToolTipString=noop,SetTexture=noop,
         UnloadTexture=noop,RegisterCallback=function(c,_,f)c.click=f end}
 end
 local function run(opt)
@@ -26,7 +26,7 @@ local function run(opt)
     }
     local env={
         PopupPriority=priority,Controls=ui,Mouse={eLClick=1,eRClick=2,eMouseEnter=3,eMouseExit=4}, ContentType={GAMEPLAY=1},ContentManager={IsActive=function(id,t)return not opt.noBNW and id=="6DA07636-4123-4018-B643-6575B4EC336B" and t==1 end},
-        ContextPtr={IsHotLoad=function()return opt.hot end,SetInputHandler=function(_,cb)r.input=cb end,SetShowHideHandler=noop},
+        ContextPtr={SetUpdate=opt.menuTick and function(_,cb)r.menuTick=cb end,IsHotLoad=function()return opt.hot end,SetInputHandler=function(_,cb)r.input=cb end,SetShowHideHandler=noop},
         KeyEvents={KeyDown=1},Keys={VK_ESCAPE=27},Locale={GetCurrentLanguage=function()return {Type=opt.lang or "ru_RU"}end},
         Network={IsDedicatedServer=function()return opt.server end,IsPlayerConnected=function()return true end},
         UI={GetVersionInfo=function()return "1.0.3.279 "..mode end,IsTouchScreenEnabled=function()return touch end,CheckForCommandLineInvitation=noop},
@@ -121,9 +121,14 @@ if id=="HGInfo" then instance[id].RegisterCallback=function(c,e,f) if e==3 then 
                 return function()
                     local scan=readCatalog()
                     if opt.all then return scan end
-                    local t={ok=1,rejected=0,items={}}
+                    local t={ok=1,rejected=0,items={},update=opt.query}
                     for _,m in ipairs(scan.items) do
-                        if m.id=="HostGuard" and not opt.none then t.items[1]=m end
+                        if m.id=="HostGuard" and not opt.none then
+                            m.reopen=opt.reopen
+                            m.target=opt.target or m.target
+                            m.version=opt.revision or m.version
+                            t.items[1]=m
+                        end
                     end
                     return t
                 end
@@ -166,10 +171,13 @@ if id=="HGInfo" then instance[id].RegisterCallback=function(c,e,f) if e==3 then 
     assert(priority.MainMenu==0 and priority.LegalScreen==1 and ui.C5MLOpen.click)
     return r
 end
+local lifetimeTest=...
+if lifetimeTest then return lifetimeTest(run,hostCode,panelCode,action,main) end
 -- @test AuthorTest.lua
 -- @test BanCapacityTest.lua
 -- @test ProfileTest.lua
 -- @test NameHistoryTest.lua
+-- @test ResidentLobbyTest.lua
 local a=run()
 local c=a.ui
 assert(a.slot.items.HostGuard.state=="ready" and a.loads==1 and a.cleanups==1)

@@ -40,11 +40,17 @@ public static class BanTableCheck {
 [BanTableCheck]::Run()
 $test=@"
 local g=assert(package.loadlib([==[$Dll]==],"luaopen_Civ5HostGuard"))()
+assert(g.C5MLCanToggle()==1)
 local t=g.HostGuardBegin()
+assert(g.C5MLCanToggle()==0)
 for i=0,1022 do assert(g.HostGuardSlot(0,i,t)==i) end
 assert(g.HostGuardReady(t)==0 and g.HostGuardSlot(1,1024,t)==-1)
 assert(g.HostGuardSlot(-1,1023,t)==1023 and g.HostGuardReady(t)==1)
-assert(g.HostGuardEnd(t)==1)
+assert(g.C5MLCanToggle()==0)
+assert(g.HostGuardEnd(t)==1 and g.C5MLCanToggle()==1)
+local nextToken=g.HostGuardBegin()
+assert(g.HostGuardEnd(t)==0 and g.C5MLCanToggle()==0)
+assert(g.HostGuardEnd(nextToken)==1 and g.C5MLCanToggle()==1)
 return "PASS capacity native filter and Lua bridge, all 1024 slots"
 "@
 [PathVM]::Check($test)
