@@ -41,9 +41,18 @@ static Reply cache[COUNT];
 static U cursor,lock,blockedAt;
 static int limited;
 static Reply *pending;
+static int number(VM *,int);
+static int valid(const char *,U);
+#include "SteamLookup.h"
 static int fetch(Reply *r){
-    W url[]=L"/profiles/00000000000000000/ajaxaliases/?l=english";
-    for(U i=0;i<17;i++)url[10+i]=(W)r->id[i];
+    int search=r==&profile;
+    W aliasPath[]=L"/profiles/00000000000000000/ajaxaliases/?l=english";
+    W searchPath[80];
+    W *url=search?searchPath:aliasPath;
+    if(search)profilePath(searchPath);
+    else for(U i=0;i<17;i++)aliasPath[10+i]=(W)r->id[i];
+    char *body=search?profileBody:r->body;
+    U capacity=search?sizeof(profileBody):sizeof(r->body);
     int status=ERROR;
     U start=GetTickCount(),code=0,size=sizeof code,features=1|2|4;
     H server=0,request=0;
@@ -52,11 +61,11 @@ static int fetch(Reply *r){
     if(!WinHttpSetTimeouts(client,3000,3500,3500,4500))goto done;
     server=WinHttpConnect(client,L"steamcommunity.com",443,0);
     if(!server)goto done;
-    request=WinHttpOpenRequest(server,L"POST",url,0,0,0,0x00800000u);
+    request=WinHttpOpenRequest(server,search?L"GET":L"POST",url,0,0,0,0x00800000u);
     if(!request)goto done;
     // No cookies, automatic redirects or authentication. Use normal TLS checks.
     if(!WinHttpSetOption(request,63,&features,sizeof features))goto done;
-    if(!WinHttpSendRequest(request,L"Content-Type: application/x-www-form-urlencoded\r\nAccept: application/json\r\n",
+    if(!WinHttpSendRequest(request,search?L"Accept: application/xml\r\n":L"Content-Type: application/x-www-form-urlencoded\r\nAccept: application/json\r\n",
                           (U)-1,0,0,0,0) || !WinHttpReceiveResponse(request,0))goto done;
     if(!WinHttpQueryHeaders(request,19|0x20000000u,0,&code,&size,0))goto done;
     if(code==429){status=LIMIT;goto done;}
@@ -64,10 +73,10 @@ static int fetch(Reply *r){
     r->length=0;
     while(GetTickCount()-start<11500u){
         U n=0;
-        if(!WinHttpReadData(request,r->body+r->length,CAP+1-r->length,&n))goto done;
+        if(!WinHttpReadData(request,body+r->length,capacity-r->length,&n))goto done;
         if(!n){if(r->length)status=OK;break;}
         r->length+=n;
-        if(r->length>CAP)goto done;
+        if(r->length>=capacity)goto done;
     }
 done:
     if(request)WinHttpCloseHandle(request);
@@ -93,6 +102,46 @@ static int valid(const char *id,U n){
         if(!hi)hi=id[i]-"76561202255233023"[i];
     }
     return lo>=0 && hi<=0;
+}
+// Caller owns lock. On success the worker releases it.
+static int startRequest(Reply *r){
+    pending=r;
+    H module=0;
+    if(!GetModuleHandleExW(4,&cache,&module))return 0;
+    H thread=CreateThread(0,0,worker,module,0,0);
+    if(thread){CloseHandle(thread);return 1;}
+    FreeLibrary(module);
+    return 0;
+}
+static int findProfile(VM *L){
+    U n=0;
+    if(lua_type(L,1)!=4)return number(L,BAD_ID);
+    const char *input=lua_tolstring(L,1,&n);
+    ProfileTarget wanted;
+    if(!parseTarget(input,n,&wanted))return number(L,BAD_ID);
+    if(__atomic_exchange_n(&lock,1,__ATOMIC_ACQUIRE))return number(L,WAIT);
+    U now=GetTickCount();
+    if(sameTarget(&wanted) && now-profile.stamp<5000u){
+        int result=profile.result;
+        // Only the UI thread starts another request. The worker has finished.
+        __atomic_store_n(&lock,0,__ATOMIC_RELEASE);
+        if(result!=OK)return number(L,result);
+        lua_pushinteger(L,OK);
+        lua_pushlstring(L,profileBody,profile.length);
+        if(wanted.vanity)return 2;
+        lua_pushlstring(L,wanted.key,wanted.length);
+        return 3;
+    }
+    if(limited && now-blockedAt<60000u){
+        __atomic_store_n(&lock,0,__ATOMIC_RELEASE);
+        return number(L,LIMIT);
+    }
+    limited=0;
+    parseTarget(input,n,&target);
+    if(startRequest(&profile))return number(L,WAIT);
+    target.length=0;
+    __atomic_store_n(&lock,0,__ATOMIC_RELEASE);
+    return number(L,ERROR);
 }
 static int lookup(VM *L,int allowRequest){
     U n=0;
@@ -128,14 +177,7 @@ static int lookup(VM *L,int allowRequest){
     limited=0;
     Reply *r=cache+(cursor++%COUNT);
     for(U i=0;i<17;i++)r->id[i]=id[i];
-    pending=r;
-    // Keep this DLL mapped while the request finishes, including during Lua teardown.
-    H module=0;
-    if(GetModuleHandleExW(4,&cache,&module)){
-        H thread=CreateThread(0,0,worker,module,0,0);
-        if(thread){CloseHandle(thread);return number(L,WAIT);}
-        FreeLibrary(module);
-    }
+    if(startRequest(r))return number(L,WAIT);
     r->id[0]=0;
     __atomic_store_n(&lock,0,__ATOMIC_RELEASE);
     return number(L,ERROR);
@@ -211,6 +253,12 @@ static int openProfile(VM *L){
 extern int BaseGuardTable(VM *);
 int OpenGuardTable(VM *L){
     if(!BaseGuardTable(L))return 0;
+    lua_pushstring(L,"HostGuardFindProfile");
+    lua_pushcclosure(L,findProfile,0);
+    lua_rawset(L,-3);
+    lua_pushstring(L,"HostGuardPasteProfile");
+    lua_pushcclosure(L,pasteProfile,0);
+    lua_rawset(L,-3);
     lua_pushstring(L,"HostGuardOpenProfile");
     lua_pushcclosure(L,openProfile,0);
     lua_rawset(L,-3);

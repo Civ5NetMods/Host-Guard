@@ -27,10 +27,10 @@ local function run(opt)
     local env={
         PopupPriority=priority,Controls=ui,Mouse={eLClick=1,eRClick=2,eMouseEnter=3,eMouseExit=4}, ContentType={GAMEPLAY=1},ContentManager={IsActive=function(id,t)return not opt.noBNW and id=="6DA07636-4123-4018-B643-6575B4EC336B" and t==1 end},
         ContextPtr={SetUpdate=opt.menuTick and function(_,cb)r.menuTick=cb end,IsHotLoad=function()return opt.hot end,SetInputHandler=function(_,cb)r.input=cb end,SetShowHideHandler=noop},
-        KeyEvents={KeyDown=1},Keys={VK_ESCAPE=27},Locale={GetCurrentLanguage=function()return {Type=opt.lang or "ru_RU"}end},
+        KeyEvents={KeyDown=1},Keys={VK_ESCAPE=27,V=86,VK_RETURN=13},Locale={GetCurrentLanguage=function()return {Type=opt.lang or "ru_RU"}end},
         Network={IsDedicatedServer=function()return opt.server end,IsPlayerConnected=function()return true end},
         UI={GetVersionInfo=function()return "1.0.3.279 "..mode end,IsTouchScreenEnabled=function()return touch end,CheckForCommandLineInvitation=noop},
-        UIManager={SetUICursor=noop},Events={MultiplayerGamePlayerDisconnected={Add=function(f)r.disconnected=f end},MultiplayerGameLaunched={Add=noop},SystemUpdateUI={Add=noop}},
+        UIManager={SetUICursor=noop,GetControl=function()return opt.ctrl end},Events={MultiplayerGamePlayerDisconnected={Add=function(f)r.disconnected=f end},MultiplayerGameLaunched={Add=noop},SystemUpdateUI={Add=noop}},
         PreGame={IsHotSeatGame=function()return false end,IsInternetGame=function()return true end,GameStarted=function()return false end},
         Matchmaking={IsHost=function()return true end,GetLocalID=function()return 0 end,
             GetPlayerList=function()return opt.roster or {{playerID=1}} end,IsLaunchingGame=function()return false end,
@@ -82,6 +82,12 @@ if kind=="Lobby" then
     child.Controls.HGDialog.GetSizeX=function()return 520 end
     child.Controls.HGYes.GetSizeX=function()return 190 end
     child.Controls.HGYes.SetOffsetVal=function(c,x,y)c.x=x;c.y=y end
+    child.Controls.HGSearchEdit.GetText=function(c)return c.text end
+    child.Controls.HGSearchEdit.TakeFocus=function(c)c.focus=true end
+    child.Controls.HGSearchEdit.RegisterCallback=function(c,f)c.changed=f end
+    child.Controls.HGResultID.GetSizeX=function()return 150 end
+    child.Controls.HGResultLine.SetSizeX=function(c,w)c.width=w end
+    child.Controls.HGResultLink.SetSizeX=function(c,w)c.width=w end
     child.Controls.HGProfileHeader.CalculateSize=noop
     child.Controls.HGProfileHeader.ReprocessAnchoring=noop
     child.Controls.HGProfileID.GetSizeX=function()return 167 end
@@ -173,6 +179,8 @@ if id=="HGInfo" then instance[id].RegisterCallback=function(c,e,f) if e==3 then 
 end
 local lifetimeTest=...
 if lifetimeTest then return lifetimeTest(run,hostCode,panelCode,action,main) end
+-- @test PlayerSearchTest.lua
+-- @test LanguageTest.lua
 -- @test AuthorTest.lua
 -- @test BanCapacityTest.lua
 -- @test ProfileTest.lua

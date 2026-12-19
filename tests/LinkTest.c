@@ -46,5 +46,15 @@ void mainCRTStartup(void){
     }
     if(openProfileId("76561198157546799",17)!=1 || calls!=1 || last!=76561198157546799ULL)ExitProcess(3);
     if(openProfileId("76561198157546798",17)!=1 || calls!=2 || last!=76561198157546798ULL)ExitProcess(4);
+    ProfileTarget selected;
+#define ACCEPT(s) parseClipboard(L##s,sizeof(L##s),&selected)
+    if(!ACCEPT(" 76561197968575517\r\n") || selected.vanity || !same(selected.key,"76561197968575517"))ExitProcess(5);
+    if(!ACCEPT("https://steamcommunity.com/profiles/76561197968575517/?l=russian") ||
+       selected.vanity || !same(selected.key,"76561197968575517"))ExitProcess(6);
+    if(!ACCEPT("steamcommunity.com/id/ChetFaliszek") || !selected.vanity || !same(selected.key,"ChetFaliszek"))ExitProcess(7);
+    if(ACCEPT("https://steamcommunity.com.evil/id/test") || ACCEPT("https://steamcommunity.com/id/../foo") ||
+       ACCEPT("private text") || ACCEPT("76561197960265728") || ACCEPT("76561202255233024") ||
+       ACCEPT("https://steamcommunity.com/id/") || ACCEPT("abc76561197968575517") ||
+       parseClipboard(L"76561197968575517",34,&selected))ExitProcess(8);
     ExitProcess(0);
 }

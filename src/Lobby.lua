@@ -1,6 +1,7 @@
 local request=PopupPriority["__Civ5ModLoader_12b7b28e_4384_4337_bdca_855387c8b75e_attach"]
 if not request or request.kind~="Lobby" then return end
 local function initialize()
+    -- @include Strings.lua
     request.stage="controls"
     Controls.HGShade:SetHide(true)
     Controls.HGOverlay:SetHide(true)
@@ -55,8 +56,8 @@ local function attach(stack,slots,resolve)
             assert(row.HGBan and row.HGBanText,"row button")
             row.HGBan:SetVoid1(i)
             row.HGBan:RegisterCallback(Mouse.eLClick,HG.click)
-            row.HGBan:SetToolTipString("Исключить игрока и запретить повторный вход по SteamID")
-            row.HGInfo:SetToolTipString("Профиль Steam и другие ники")
+            row.HGBan:SetToolTipString(uiText.banTip)
+            row.HGInfo:SetToolTipString(uiText.infoTip)
             if HG.useFrame then row.HGInfoFrame:SetTexture("IconFrame_32.dds") end
             row.HGInfo:RegisterCallback(Mouse.eMouseEnter,function() row.HGInfoGlow:SetHide(false) end)
             row.HGInfo:RegisterCallback(Mouse.eMouseExit,function() row.HGInfoGlow:SetHide(true) end)
@@ -70,7 +71,7 @@ end
 
 do
   -- @include Policy.lua
-  local authorError="Ошибка. Вы пытаетесь забанить автора данного мода."
+  local authorError=uiText.authorError
   local db, failed, entries, recent, page, pending, tab
   local list, visible = {}, {}
   local function hosting()
@@ -156,8 +157,10 @@ do
   end
   -- @include Aliases.lua
   -- @include NameHistory.lua
+  local closeSearch,searchTick
   -- @include Profile.lua
   local function hide()
+    closeSearch()
     closeProfile()
     pending=nil
     Controls.HGShade:SetHide(true)
@@ -218,8 +221,8 @@ do
     action.HGOpen:SetDisabled(not available())
     if not available() then
       HG.reset()
-      action.HGTitle:SetText("Баны отключены")
-      action.HGOpen:SetToolTipString("Host Guard • Модуль не подключён. Баны отключены.")
+      action.HGTitle:SetText(uiText.bansOff)
+      action.HGOpen:SetToolTipString(uiText.filterMissing)
       return
     end
     if entries and not ready() then
@@ -234,8 +237,8 @@ do
     end
     if entries then safe(reconcile) end
     action.HGOpen:SetDisabled(failed)
-    action.HGOpen:SetToolTipString(failed and "Host Guard 0.1.0 • Ошибка загрузки списка" or "Host Guard • Фильтр подключён.")
-    action.HGTitle:SetText(failed and "Баны недоступны" or "Чёрный список")
+    action.HGOpen:SetToolTipString(failed and uiText.listError or uiText.filterReady)
+    action.HGTitle:SetText(failed and uiText.unavailable or uiText.banList)
   end
   function HG.slot(slot,pid)
     local who=entries and enabled() and safe(player,pid)
@@ -244,7 +247,7 @@ do
     if not who then slot.HGInfoGlow:SetHide(true) end
     if not who then return end
     remember(who.id,who.rawName)
-    slot.HGBanText:SetText("Забанить")
+    slot.HGBanText:SetText(uiText.ban)
     if not recent then recent={} end
     for _,v in ipairs(recent) do if v.id==who.id then v.name=who.name;return end end
     table.insert(recent,1,who)
@@ -253,12 +256,15 @@ do
   local panelNote
   local function panel(mode,n,note)
     if not enabled() then hide(); return end
+    closeSearch()
     tab=mode
     pending=nil
     Controls.HGDialog:SetHide(true)
     Controls.HGPanel:SetHide(false)
-    Controls.HGCloseText:SetText("Закрыть")
-    Controls.HGToggleText:SetText(mode=="bans" and "Недавние игроки" or "Чёрный список")
+    Controls.HGCloseText:SetText(uiText.close)
+    Controls.HGAdd:SetHide(mode~="bans")
+    Controls.HGAddText:SetText(uiText.add)
+    Controls.HGToggleText:SetText(mode=="bans" and uiText.recent or uiText.banList)
     list={}
     if entries then
       if mode=="bans" then
@@ -267,24 +273,24 @@ do
         for _,v in ipairs(recent or {}) do if not lookup(v.id) then table.insert(list,v) end end
       end
     end
-    Controls.HGHeading:SetText((mode=="bans" and "Чёрный список" or "Недавние игроки").."  ·  "..#list)
+    Controls.HGHeading:SetText((mode=="bans" and uiText.banList or uiText.recent).."  ·  "..#list)
     local pages=math.max(1,math.ceil(#list/6))
     page=math.max(1,math.min(pages,n or 1))
     Controls.HGPage:SetText(page.." / "..pages)
     Controls.HGPrev:SetDisabled(page==1)
     Controls.HGNext:SetDisabled(page==pages)
-    panelNote=note or (not entries and "Не удалось загрузить список. Баны отключены." or
-      (#list==0 and (mode=="bans" and "Заблокированных игроков пока нет." or "Новых игроков в этом лобби пока нет.") or
-      (mode=="bans" and "Блокировки сохраняются между партиями." or "Здесь можно забанить даже тех, кто уже вышел.")))
+    panelNote=note or (not entries and uiText.loadFailed or
+      (#list==0 and (mode=="bans" and uiText.noBans or uiText.noRecent) or
+      (mode=="bans" and uiText.savedBans or uiText.recentTip)))
     Controls.HGNote:SetText(panelNote)
     for i=1,6 do
       local v=list[(page-1)*6+i]
       visible[i]=v
       Controls["HGRow"..i]:SetHide(not v)
       if v then
-        Controls["HGName"..i]:SetText(v.name~="" and v.name or "Игрок")
+        Controls["HGName"..i]:SetText(v.name~="" and v.name or uiText.player)
         setSteamLink(Controls["HGID"..i],Controls["HGIDLink"..i],Controls["HGIDLine"..i],v.id)
-        Controls["HGActionText"..i]:SetText(mode=="bans" and "Разбанить" or "Забанить")
+        Controls["HGActionText"..i]:SetText(mode=="bans" and uiText.unban or uiText.ban)
       end
     end
     Controls.HGShade:SetHide(false)
@@ -294,16 +300,17 @@ do
     if not v or not entries or not enabled() then hide(); return end
     local blocked=not remove and v.id==AUTHOR_ID
     pending={id=v.id,name=v.name,remove=remove,back=back}
+    Controls.HGNoText:SetText(uiText.cancel)
     Controls.HGNo:SetHide(blocked)
     -- The same dialog is reused for subsequent bans and unbans.
     Controls.HGYes:SetOffsetVal(blocked and (Controls.HGDialog:GetSizeX()-Controls.HGYes:GetSizeX())/2 or 280,200)
     Controls.HGPanel:SetHide(true)
-    Controls.HGQuestion:SetText(blocked and "Блокировка недоступна" or remove and "Снять блокировку?" or "Забанить игрока?")
-    Controls.HGWho:SetText(v.name~="" and v.name or "Игрок")
+    Controls.HGQuestion:SetText(blocked and uiText.cannotBan or remove and uiText.confirmUnban or uiText.confirmBan)
+    Controls.HGWho:SetText(v.name~="" and v.name or uiText.player)
     Controls.HGSteam:SetText("SteamID  "..v.id)
-    Controls.HGExplanation:SetText(blocked and authorError or remove and "Игрок снова сможет подключаться к вашим партиям." or
-      "Если игрок ещё в лобби, он будет исключён. Повторный вход будет закрыт.")
-    Controls.HGYesText:SetText(blocked and "Закрыть" or remove and "Разбанить" or "Забанить")
+    Controls.HGExplanation:SetText(blocked and authorError or remove and uiText.unbanEffect or
+      uiText.banEffect)
+    Controls.HGYesText:SetText(blocked and uiText.close or remove and uiText.unban or uiText.ban)
     Controls.HGDialog:SetHide(false)
     Controls.HGShade:SetHide(false)
     Controls.HGOverlay:SetHide(false)
@@ -322,7 +329,7 @@ do
   function HG.click(selection)
     if not enabled() or not entries then return end
     local v=safe(player,playerAt(selection))
-    if v then ask(v,false,false) else panel("recent",1,"Игрок уже вышел. Проверьте список недавних.") end
+    if v then ask(v,false,false) else panel("recent",1,uiText.left) end
   end
   local function commit(v)
     if v.id==AUTHOR_ID then return "author" end
@@ -350,7 +357,7 @@ do
     end
     local result=safe(commit,v)
     if result~=true then
-      panel("bans",1,result=="full" and ("Чёрный список заполнен. Лимит — "..BAN_CAPACITY..".") or "Не удалось сохранить изменение. Игрок не исключён.")
+      panel("bans",1,result=="full" and (uiText.full..BAN_CAPACITY..".") or uiText.saveFailed)
       return
     end
     -- Resolve the account again after saving. Never kick the current occupant
@@ -364,9 +371,21 @@ do
         end
       end
     end
-    if v.back then panel(tab,page,v.remove and "Блокировка снята." or "Игрок добавлен в чёрный список.") end
+    if v.manual then
+      -- A freed slot can place the new entry on any page.
+      local position=0
+      for i=1,BAN_CAPACITY do
+        if entries[i] then
+          position=position+1
+          if entries[i].id==v.id then break end
+        end
+      end
+      panel("bans",math.ceil(position/6),uiText.banned)
+    elseif v.back then panel(tab,page,v.remove and uiText.unbanned or uiText.banned) end
   end
+  -- @include PlayerSearch.lua
   function HG.bind()
+    bindSearch()
     action.HGOpen:RegisterCallback(Mouse.eLClick,function() print("HG_AUTO documents=open"); panel("bans",1) end)
   end
   request.stage="callbacks"
@@ -416,6 +435,7 @@ return {
     end,
     input=function(msg,key)
         if Controls.HGOverlay:IsHidden() then return false end
+        if HG.searchInput(msg,key) then return true end
         if msg==KeyEvents.KeyDown and key==Keys.VK_ESCAPE then HG.escape() end
         return true
     end

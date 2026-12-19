@@ -14,10 +14,11 @@ if((Get-FileHash "$base\Gate.c").Hash -ne 'EC3C351AFD0A82AA6288A102F32B36C1D1D34
 Push-Location -LiteralPath $dir
 try{
  (Get-Content "$base\Lua.def")+@('lua_tolstring','lua_pushlstring') | Set-Content Lua.def -Encoding ASCII
- (Get-Content "$base\Win.def")+@('GetTickCount@0','CreateThread@24','FreeLibrary@4','FreeLibraryAndExitThread@8') | Set-Content Win.def -Encoding ASCII
+ (Get-Content "$base\Win.def")+@('GetTickCount@0','CreateThread@24','FreeLibrary@4','FreeLibraryAndExitThread@8','GlobalLock@4','GlobalUnlock@4','GlobalSize@4') | Set-Content Win.def -Encoding ASCII
+ @('LIBRARY user32.dll','EXPORTS','OpenClipboard@4','GetClipboardData@4','CloseClipboard@0')|Set-Content User.def -Encoding ASCII
  @('LIBRARY winhttp.dll','EXPORTS','WinHttpOpen@20','WinHttpConnect@16','WinHttpOpenRequest@28','WinHttpSetTimeouts@20','WinHttpSetOption@16','WinHttpSendRequest@28','WinHttpReceiveResponse@8','WinHttpQueryHeaders@24','WinHttpReadData@16','WinHttpCloseHandle@4')|Set-Content Http.def -Encoding ASCII
  [IO.File]::Copy("$base\Hash.def","$dir\Hash.def",$true)
- foreach($lib in 'Win','Lua','Http','Hash'){
+ foreach($lib in 'Win','User','Lua','Http','Hash'){
   & "$LLVM\llvm-dlltool.exe" -m i386 -k -d "$lib.def" -l "$lib.lib"
   if($LASTEXITCODE){throw $lib}
  }
@@ -26,11 +27,11 @@ try{
   if($LASTEXITCODE){throw $File}
  }
  Compile-HostGuardSource "$root\tests\LinkTest.c" LinkTest.o @('-ffunction-sections')
- & "$LLVM\ld.lld.exe" -flavor link /subsystem:console /machine:x86 /nodefaultlib /opt:ref /entry:mainCRTStartup /out:LinkTest.exe LinkTest.o Win.lib Lua.lib Http.lib
+ & "$LLVM\ld.lld.exe" -flavor link /subsystem:console /machine:x86 /nodefaultlib /opt:ref /entry:mainCRTStartup /out:LinkTest.exe LinkTest.o Win.lib User.lib Lua.lib Http.lib
  if($LASTEXITCODE){throw 'Link test build failed'}
  & "$dir\LinkTest.exe"
  if($LASTEXITCODE){throw 'Profile link test failed'}
- 'PASS Steam overlay dispatch, exact SteamID64, disabled overlay, invalid ID rejection'
+ 'PASS Steam overlay dispatch, exact SteamID64, disabled overlay, profile URLs and clipboard validation'
  $options=@('-Dluaopen_Civ5HostGuard=BaseGuardTable')
  $provider='Gate.o'
  if($Managed){
@@ -43,7 +44,7 @@ try{
  Compile-HostGuardSource "$base\HostGuard.c" Guard.o $options
  Compile-HostGuardSource "$base\Filter.c" Filter.o @("-DHG_BAN_CAPACITY=$capacity")
  Compile-HostGuardSource "$PSScriptRoot\Aliases.c" Aliases.o
- & "$LLVM\ld.lld.exe" -flavor link /dll /machine:x86 /nodefaultlib /dynamicbase /nxcompat /Brepro /entry:DllMain@12 "/out:$dir\Civ5HostGuard.dll" $provider Filter.o Guard.o Aliases.o Win.lib Lua.lib Http.lib Hash.lib
+ & "$LLVM\ld.lld.exe" -flavor link /dll /machine:x86 /nodefaultlib /dynamicbase /nxcompat /Brepro /entry:DllMain@12 "/out:$dir\Civ5HostGuard.dll" $provider Filter.o Guard.o Aliases.o Win.lib User.lib Lua.lib Http.lib Hash.lib
  if($LASTEXITCODE){throw 'DLL link failed'}
  [IO.File]::Copy("$dir\Civ5HostGuard.dll","$Destination\Civ5HostGuard.dll",$true)
 }finally{Pop-Location}

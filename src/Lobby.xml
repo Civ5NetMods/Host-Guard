@@ -18,7 +18,8 @@
     <Grid Style="Grid9Frame" Anchor="C,C" Size="640,446" />
     <GridButton Style="SmallButton" Anchor="L,T" Offset="16,14" Size="168,32" ID="HGToggle" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGToggleText"  String="" /></GridButton>
     <Label Anchor="C,T" Offset="0,18" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGHeading" TruncateWidth="258" String="" />
-    <GridButton Style="SmallButton" Anchor="R,T" Offset="16,14" Size="100,32" ID="HGClose" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGCloseText"  String="" /></GridButton>
+    <GridButton Style="SmallButton" Anchor="R,T" Offset="16,14" Size="146,32" ID="HGAdd" Hidden="1"><Label ID="HGAddText" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" /></GridButton>
+    <GridButton Style="SmallButton" Anchor="R,T" Offset="16,396" Size="146,32" ID="HGClose" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGCloseText"  String="" /></GridButton>
     <Label Anchor="C,T" Offset="0,56" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGNote" TruncateWidth="590" String="" />
     <Grid ID="HGRow1" Anchor="L,T" Offset="22,88" Size="596,46" Style="GridBlackIndent8" Hidden="1">
     <Label Anchor="L,T" Offset="14,3" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGName1" TruncateWidth="390" String="" />
@@ -90,6 +91,26 @@
       <DownButton Style="ScrollBarDown" Offset="0,0" Anchor="R,B" AnchorSide="O,I" />
     </ScrollPanel>
   </Box>
+  <Box ID="HGSearch" Anchor="C,C" Size="640,320" Color="13,25,38,255" Hidden="1" ConsumeMouse="1">
+    <Grid Style="Grid9Frame" Anchor="C,C" Size="640,320" />
+    <Label ID="HGSearchTitle" Anchor="C,T" Offset="0,19" Font="TwCenMT24" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" />
+    <Image Anchor="C,T" Offset="0,52" Texture="HorizontalTrim.dds" Size="588,5" />
+    <Label ID="HGSearchHint" Anchor="L,T" Offset="26,68" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" />
+    <Grid Style="GridBlackIndent8" Anchor="L,T" Offset="24,94" Size="358,38">
+      <EditBox ID="HGSearchEdit" Anchor="L,C" Offset="10,0" Size="338,26" Font="TwCenMT18" Color0="Beige" FontStyle="Shadow" EditMode="1" CallOnChar="1" MaxLength="256" FocusStop="0" />
+    </Grid>
+    <GridButton Style="SmallButton" Anchor="L,T" Offset="390,97" Size="110,32" ID="HGPaste"><Label ID="HGPasteText" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" /></GridButton>
+    <GridButton Style="SmallButton" Anchor="L,T" Offset="506,97" Size="110,32" ID="HGFind"><Label ID="HGFindText" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" /></GridButton>
+    <Label ID="HGSearchStatus" Anchor="C,T" Offset="0,148" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" WrapWidth="578" String="" />
+    <Container ID="HGResult" Anchor="C,T" Offset="0,181" Size="568,70" Hidden="1">
+      <Label ID="HGResultName" Anchor="C,T" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="540" String="" />
+      <Label ID="HGResultID" Anchor="C,T" Offset="0,31" Font="TwCenMT18" Color="149,216,240,255" String="" ConsumeMouse="0" />
+      <Box ID="HGResultLine" Anchor="C,T" Offset="0,53" Size="156,1" Color="149,216,240,235" ConsumeMouse="0" />
+      <Button ID="HGResultLink" Anchor="C,T" Offset="0,30" Size="156,26" ConsumeMouse="1" />
+    </Container>
+    <GridButton Style="SmallButton" Anchor="L,T" Offset="225,264" Size="190,32" ID="HGSearchCancel"><Label ID="HGSearchCancelText" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" /></GridButton>
+    <GridButton Style="SmallButton" Anchor="L,T" Offset="338,264" Size="190,32" ID="HGSearchBan" Hidden="1"><Label ID="HGSearchBanText" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" /></GridButton>
+  </Box>
   <Box ID="HGDialog" Anchor="C,C" Size="520,256" Color="13,25,38,255" Hidden="1">
     <Grid Style="Grid9Frame" Anchor="C,C" Size="520,256" />
     <Label Anchor="C,T" Offset="0,21" Font="TwCenMT24" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGQuestion"  String="" />
@@ -97,7 +118,7 @@
     <Label Anchor="C,T" Offset="0,69" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGWho" TruncateWidth="445" String="" />
     <Label Anchor="C,T" Offset="0,99" Font="TwCenMT16" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGSteam"  String="" />
     <Label Anchor="C,T" ID="HGExplanation" Offset="0,132" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" WrapWidth="444" />
-    <GridButton Style="SmallButton" Anchor="L,T" Offset="50,200" Size="190,32" ID="HGNo" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow"   String="TXT_KEY_CANCEL_BUTTON" /></GridButton>
+    <GridButton Style="SmallButton" Anchor="L,T" Offset="50,200" Size="190,32" ID="HGNo" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow"   ID="HGNoText" String="" /></GridButton>
     <GridButton Style="SmallButton" Anchor="L,T" Offset="280,200" Size="190,32" ID="HGYes" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGYesText"  String="" /></GridButton>
   </Box>
 </Container>

@@ -15,6 +15,7 @@ if($xml.Mod.version -cne '1' -or $version -lt 1 -or $xml.Mod.Properties.ModuleVe
 $utf=[Text.UTF8Encoding]::new($false)
 [void][IO.Directory]::CreateDirectory($dest)
 & "$PSScriptRoot\CheckUI.ps1"
+& "$Loader\src\CheckTranslations.ps1" -Source $PSScriptRoot
 $managedBuild=$Release -or $Managed
 & "$PSScriptRoot\Native.ps1" -Destination $dest -Loader $Loader -Managed:$managedBuild
 [IO.File]::Copy("$PSScriptRoot\Lobby.xml","$dest\C5MLHostGuardLobby.xml",$true)
@@ -23,7 +24,7 @@ $policy=[IO.File]::ReadAllText("$PSScriptRoot\Policy.lua")
 foreach($n in 'Session','Lobby'){
  $body=[IO.File]::ReadAllText("$PSScriptRoot\$n.lua")
  if($n -eq 'Lobby'){
-  foreach($name in 'Aliases','NameHistory','Profile'){
+  foreach($name in 'Strings','Aliases','NameHistory','Profile','PlayerSearch'){
     $marker="-- @include $name.lua"
     if(!$body.Contains($marker)){throw $marker}
     $body=$body.Replace($marker,[IO.File]::ReadAllText("$PSScriptRoot\$name.lua"))

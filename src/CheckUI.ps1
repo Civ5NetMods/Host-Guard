@@ -36,4 +36,10 @@ foreach($i in 1..6){
     !$row.SelectSingleNode("./Box[@ID='HGIDLine$i' and @ConsumeMouse='0']")){throw "Missing SteamID link on row $i"}
 }
 if(!$header.SelectSingleNode('./*[3]/Label[@ID="HGProfileID" and not(@FontStyle) and not(@MouseOverStyle)]')){throw 'Expected plain SteamID label'}
-'PASS UI placement, runtime captions and SteamID link'
+$search=[IO.File]::ReadAllText("$Source\PlayerSearch.lua")
+foreach($id in 'HGPaste','HGFind','HGSearchCancel','HGSearchBan'){
+ if(!$xml.SelectSingleNode("//GridButton[@ID='$id']/Label[@ID='$($id)Text']") -or
+    !$search.Contains("Controls.$($id)Text:SetText(") -or !$search.Contains("Controls.$id"+':RegisterCallback(')){throw "Search control missing $id"}
+}
+if(!$xml.SelectSingleNode("//EditBox[@ID='HGSearchEdit' and @CallOnChar='1' and @MaxLength='256']")){throw 'Missing Steam profile input'}
+'PASS UI placement, search, runtime captions and SteamID link'

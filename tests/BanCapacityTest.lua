@@ -39,6 +39,15 @@ do
     assert(full.writes==1 and full.kicks==1 and not full.bans.Ban1025)
     assert(not ui.HGPanel.hidden and ui.HGNote.text:find("1024",1,true))
     assert(ui.HGPage.text=="1 / 171")
+    full.g.HostGuardFindProfile=function()
+        return 1,"<profile><steamID64>"..id(1026).."</steamID64><steamID><![CDATA[Other]]></steamID></profile>",id(1026)
+    end
+    ui.HGAdd.click()
+    ui.HGSearchEdit:SetText(id(1026))
+    ui.HGFind.click()
+    assert(ui.HGSearchBan.hidden and ui.HGSearchStatus.text:find("1024",1,true))
+    ui.HGSearchCancel.click()
+    assert(full.writes==1 and full.kicks==1)
     for p=2,171 do ui.HGNext.click() end
     assert(ui.HGPage.text=="171 / 171" and ui.HGNext.disabled and ui.HGRow5.hidden)
     assert(ui.HGID4.text==id(1024))

@@ -21,7 +21,7 @@ try{
         & "$LLVM\clang.exe" @opts -c $source -o "$part.o"
         if($LASTEXITCODE){throw "Compile $part"}
     }
-    & "$LLVM\ld.lld.exe" -flavor link /dll /machine:x86 /nodefaultlib /dynamicbase /nxcompat /Brepro /entry:DllMain@12 /out:Civ5HostGuard.dll Managed.o Filter.o HostGuard.o Aliases.o "$libs\Win.lib" "$libs\Lua.lib" "$libs\Http.lib"
+    & "$LLVM\ld.lld.exe" -flavor link /dll /machine:x86 /nodefaultlib /dynamicbase /nxcompat /Brepro /entry:DllMain@12 /out:Civ5HostGuard.dll Managed.o Filter.o HostGuard.o Aliases.o "$libs\Win.lib" "$libs\User.lib" "$libs\Lua.lib" "$libs\Http.lib"
     if($LASTEXITCODE){throw 'Link detachable Host Guard'}
     $imports=(& "$LLVM\llvm-readobj.exe" --coff-imports --coff-exports Civ5HostGuard.dll) -join [char]10
     if($LASTEXITCODE -or $imports -match 'VirtualProtect' -or $imports -notmatch 'Name: C5MLBindAdmission\b' -or

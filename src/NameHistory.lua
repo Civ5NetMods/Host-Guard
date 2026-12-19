@@ -69,5 +69,5 @@
     -- Preserve Steam's order, then add names that only this host remembers.
     for _,name in ipairs(names or {}) do append(name) end
     for _,name in ipairs(rec.list) do append(name) end
-    return #shown>0 and table.concat(shown,", ") or "Отсутствуют",rec.writable
+    return #shown>0 and table.concat(shown,", ") or uiText.noAliases,rec.writable
   end

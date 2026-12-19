@@ -61,7 +61,7 @@
   local function showNames(p,names,notice)
     local text,writable=previousNames(p,names)
     history(text)
-    p.notice=notice or (not writable and "История только в памяти." or "")
+    p.notice=notice or (not writable and uiText.memoryOnly or "")
     Controls.HGProfileTip:SetText(p.overlayError or p.notice)
   end
   local function poll(id,v)
@@ -80,15 +80,15 @@
       end
     end
     if p then
-      showNames(p,nil,status==-2 and "Лимит Steam. Повторите через минуту." or
-        "Нет ответа Steam. Локальная история.")
+      showNames(p,nil,status==-2 and uiText.rateLimit or
+        uiText.offline)
     end
     return true
   end
   local function step(id,v)
     local ok,done=pcall(poll,id,v)
     if not ok and profile and profile.visit==v then
-      showNames(profile,nil,"Нет ответа Steam. Локальная история.")
+      showNames(profile,nil,uiText.offline)
     end
     if not ok or done then v.wait=nil end
   end
@@ -105,7 +105,7 @@
           v.wait=v.wait+elapsed
           if v.wait>16 then
             v.wait=nil
-            if profile and profile.visit==v then showNames(profile,nil,"Steam не ответил вовремя. Локальная история.") end
+            if profile and profile.visit==v then showNames(profile,nil,uiText.timeout) end
           else
             step(id,v)
             if v.wait then pending=true end
@@ -113,6 +113,8 @@
           if not v.wait and v.departed then visits[id]=nil end
         end
       end
+      -- One update callback serves both the alias history and manual ban lookup.
+      if searchTick(elapsed) then pending=true end
       elapsed=0
       if not pending then stopProfile() end
     end
@@ -121,7 +123,7 @@
   end
   local function setSteamLink(label,link,line,id)
     label:SetText(id)
-    link:SetToolTipString("Открыть профиль в оверлее Steam")
+    link:SetToolTipString(uiText.profileTip)
     local width=label:GetSizeX()
     if width and width>0 then
       width=math.min(width,208)
@@ -138,11 +140,11 @@
     p.visit=v
     profile=p
     -- All local controls are populated before any access to WinHTTP.
-    Controls.HGProfileName:SetText(p.name~="" and p.name or "Игрок")
+    Controls.HGProfileName:SetText(p.name~="" and p.name or uiText.player)
     Controls.HGProfileName:SetToolTipString(p.name)
     -- Civ V can leave Cyrillic XML literals blank. Assign all captions in Lua.
-    Controls.HGProfileCloseText:SetText("Закрыть")
-    Controls.HGProfileOtherText:SetText("Предыдущие ники")
+    Controls.HGProfileCloseText:SetText(uiText.close)
+    Controls.HGProfileOtherText:SetText(uiText.previousNames)
     Controls.HGProfileOtherText:SetHide(false)
     setSteamLink(Controls.HGProfileID,Controls.HGProfileLink,Controls.HGProfileLine,p.id)
     Controls.HGProfileTip:SetText("")
@@ -152,7 +154,7 @@
     Controls.HGShade:SetHide(false)
     Controls.HGOverlay:SetHide(false)
     if v.names then showNames(p,v.names);return end
-    history("Загружаем ники из Steam…")
+    history(uiText.loadingNames)
     if v.wait then return end
     v.wait=0
     step(p.id,v)
@@ -165,8 +167,8 @@
       return nil
     end
     print("HG_AUTO profile-overlay unavailable "..tostring(result))
-    return ok and result==-2 and "Оверлей Steam выключен. Проверьте Shift+Tab." or
-      "Не удалось вызвать оверлей Steam."
+    return ok and result==-2 and uiText.overlayOff or
+      uiText.overlayFailed
   end
   local function openSteam()
     if not profile or not provider then return end
