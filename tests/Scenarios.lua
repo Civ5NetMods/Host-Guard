@@ -1,7 +1,7 @@
 local function noop() end
 local function control()
     return {SetHide=function(c,v)c.hidden=v end,SetText=function(c,v)c.text=v end,
-        SetDisabled=function(c,v)c.disabled=v end,SetToolTipString=noop,SetTexture=noop,
+        SetDisabled=function(c,v)c.disabled=v end,SetOffsetX=function(c,v)c.x=v end,SetToolTipString=noop,SetTexture=noop,
         UnloadTexture=noop,RegisterCallback=function(c,_,f)c.click=f end}
 end
 local function run(opt)
@@ -187,14 +187,14 @@ assert(c.C5MLFooter.text=="Перезапустите игру, чтобы пр�
 c.C5MLToggle1.click()
 assert(c.C5MLFooter.text=="")
 print("PASS restart reminder only for pending changes, cleared on undo")
-assert(c.C5MLTitle.text=="Сетевые модификации - Net Mod Loader")
+assert(c.C5MLTitle.text=="Сетевые модификации от Civ5NetMods")
 assert(c.C5MLCloseLabel.text=="Назад" and c.C5MLPage.hidden)
 c.C5MLClose.click()
 assert(c.C5MLOverlay.hidden)
 c.C5MLOpen.click()
 assert(not c.C5MLOverlay.hidden and c.C5MLState1.text=="Работает" and c.C5MLCurrent.text=="Статус" and c.C5MLAfter.text=="Управление")
 c.C5MLToggle1.click()
-assert(a.prefs.Enabled_HostGuard=="0" and a.slot.items.HostGuard.enabled and c.C5MLValue1.text=="Выкл.")
+assert(a.prefs.Enabled_HostGuard=="0" and a.slot.items.HostGuard.enabled and c.C5MLOn1.hidden and not c.C5MLOff1.hidden)
 assert(a.input(1,27) and c.C5MLOverlay.hidden)
 print("PASS first launch, duplicate calls, menu, Escape and deferred switch")
 local off=run({prefs=a.prefs,lang="en_US"})
@@ -205,7 +205,7 @@ assert(off.loads==0 and off.activations==1 and off.children==0 and off.hosts==1 
 off.ui.C5MLOpen.click()
 assert(off.ui.C5MLState1.text=="Off" and off.ui.C5MLFooter.text=="")
 assert(off.ui.C5MLOpen.text=="Multiplayer Mods" and off.ui.C5MLCloseLabel.text=="Back")
-assert(off.ui.C5MLTitle.text=="Multiplayer Mods - Net Mod Loader")
+assert(off.ui.C5MLTitle.text=="Multiplayer Mods by Civ5NetMods")
 off.ui.C5MLToggle1.click()
 assert(run({prefs=a.prefs}).loads==1)
 print("PASS disabled module hidden, normal hosting and re-enable on restart")

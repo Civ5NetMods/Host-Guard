@@ -9,12 +9,12 @@ $hgRoot=$PSScriptRoot
 $hgPath=Join-Path (Split-Path $hgRoot) 'out\package\Host Guard'
 $xml=[xml][IO.File]::ReadAllText("$hgPath\HostGuard.modinfo")
 $sourceMod=[xml][IO.File]::ReadAllText("$hgRoot\..\src\HostGuard.modinfo")
-if($xml.Mod.version -ne $sourceMod.Mod.version -or $xml.Mod.Properties.Name -cne 'Host Guard'){throw 'Wrong version or name'}
+if($xml.Mod.version -cne '1' -or $xml.Mod.Properties.ModuleVersion -cne $sourceMod.Mod.Properties.ModuleVersion -or $xml.Mod.Properties.Name -cne 'Host Guard'){throw 'Wrong version or name'}
 foreach($row in $xml.Mod.Files.File){
  if($row.md5 -ne (Get-FileHash -Algorithm MD5 -LiteralPath (Join-Path $hgPath $row.InnerText)).Hash){throw $row.InnerText}
 }
 $record=[IO.File]::ReadAllBytes("$hgPath\C5ML.module")
-if([BitConverter]::ToInt32($record,4) -ne [int]$xml.Mod.version){throw 'Inconsistent module versions'}
+if([BitConverter]::ToInt32($record,4) -ne [int]$xml.Mod.Properties.ModuleVersion){throw 'Inconsistent module versions'}
 $i=148
 foreach($name in 'Civ5HostGuard.dll','C5MLHostGuardSession.lua','C5MLHostGuardSession.xml','C5MLHostGuardLobby.lua','C5MLHostGuardLobby.xml'){
  if([BitConverter]::ToString($record,$i,32).Replace('-','') -ne (Get-FileHash -LiteralPath "$hgPath\$name").Hash){throw $name}
@@ -38,5 +38,5 @@ foreach($mode in 'DX9','DX11','Tablet'){
   throw $tail
  }
  if($res -notlike 'PASS catalogue*'){throw $res}
- "Host Guard v$($sourceMod.Mod.version) $mode PASS persistent history, profile, visit cache, reconnect, ban/unban, loader integration"
+ "Host Guard v$($sourceMod.Mod.Properties.ReleaseVersion) $mode PASS persistent history, profile, visit cache, reconnect, ban/unban, loader integration"
 }

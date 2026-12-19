@@ -29,17 +29,20 @@ foreach($file in 'Civ5HostGuard.dll','C5MLHostGuardSession.lua','C5MLHostGuardSe
  $offset+=32
 }
 $releaseVersion=$metadata.Mod.Properties.ReleaseVersion
+$moduleVersion=[int]$metadata.Mod.Properties.ModuleVersion
+if($metadata.Mod.version -cne '1' -or $moduleVersion -lt 1 -or $mod.Mod.Properties.ModuleVersion -cne [string]$moduleVersion){throw 'Invalid Workshop or module version'}
 if(!$releaseVersion -or $mod.Mod.Properties.ReleaseVersion -cne $releaseVersion -or $mod.Mod.version -ne $metadata.Mod.version -or $mod.Mod.id -ne $metadata.Mod.id -or
-   $mod.Mod.Properties.Name -cne 'Host Guard' -or [BitConverter]::ToInt32($record,4) -ne [int]$mod.Mod.version){throw 'Unexpected package version'}
+   $mod.Mod.Properties.Name -cne 'Host Guard' -or [BitConverter]::ToInt32($record,4) -ne $moduleVersion){throw 'Unexpected package version'}
 if(@(Get-ChildItem -LiteralPath $source -Force).Count -ne 7){throw 'Unexpected package files'}
 foreach($file in $mod.Mod.Files.File){
  if($file.InnerText -cnotin $names -or (Get-FileHash -LiteralPath (Join-Path $source $file.InnerText) -Algorithm MD5).Hash -ne $file.md5){throw 'File mismatch'}
 }
+$folder='Host Guard (v 1)'
 $tmp=Join-Path $target ([Guid]::NewGuid().ToString('N')+'.zip')
 $zip=[IO.Compression.ZipFile]::Open($tmp,'Create')
 try{
  foreach($name in $names){
-   [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $source $name),"Host Guard/$name")
+   [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $source $name),"$folder/$name")
  }
 }finally{$zip.Dispose()}
 $zip=[IO.Compression.ZipFile]::OpenRead($tmp)
@@ -47,7 +50,7 @@ $sha=[Security.Cryptography.SHA256]::Create()
 try{
  if($zip.Entries.Count -ne $names.Count){throw 'Unexpected archive contents'}
  foreach($name in $names){
-  $stream=$zip.GetEntry("Host Guard/$name").Open()
+  $stream=$zip.GetEntry("$folder/$name").Open()
   try{$digest=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','')}finally{$stream.Dispose()}
   if($digest -ne (Get-FileHash -LiteralPath (Join-Path $source $name)).Hash){throw "Archive mismatch $name"}
  }

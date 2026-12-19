@@ -8,10 +8,10 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $dest=if($Release){"$root\out\official\package\Host Guard"}else{"$root\out\package\Host Guard"}
 $xml=[xml][IO.File]::ReadAllText("$PSScriptRoot\HostGuard.modinfo")
-$version=[int]$xml.Mod.version
+$version=[int]$xml.Mod.Properties.ModuleVersion
 $releaseVersion=$xml.Mod.Properties.ReleaseVersion
 if($releaseVersion -cnotmatch '\A(0|[1-9][0-9]{0,3})(\.(0|[1-9][0-9]{0,3})){2}\z'){throw 'Invalid release version'}
-if($version -lt 1 -or $xml.Mod.Properties.Name -cne 'Host Guard'){throw 'Invalid Host Guard metadata'}
+if($xml.Mod.version -cne '1' -or $version -lt 1 -or $xml.Mod.Properties.ModuleVersion -cne [string]$version -or $xml.Mod.Properties.Name -cne 'Host Guard'){throw 'Invalid Host Guard metadata'}
 $utf=[Text.UTF8Encoding]::new($false)
 [void][IO.Directory]::CreateDirectory($dest)
 & "$PSScriptRoot\CheckUI.ps1"

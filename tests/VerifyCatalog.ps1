@@ -3,7 +3,7 @@ param([Parameter(Mandatory=$true)][string]$Game,[string]$Loader,
 $ErrorActionPreference='Stop'
 if(!$LLVM){$LLVM=Split-Path (Get-Command llvm-dlltool.exe -ErrorAction Stop).Source}
 $metadata=[xml][IO.File]::ReadAllText("$PSScriptRoot\..\src\HostGuard.modinfo")
-$expectedVersion=[int]$metadata.Mod.version
+$expectedVersion=[int]$metadata.Mod.Properties.ModuleVersion
 if(!$Loader){
  $parent=Split-Path (Split-Path $PSScriptRoot)
  $Loader=Join-Path $parent 'Net-Mod-Loader'

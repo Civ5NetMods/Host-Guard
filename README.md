@@ -2,12 +2,12 @@
 
 [**Скачать / Download Host Guard v1.0.0 (ZIP)**](https://github.com/Civ5NetMods/Host-Guard/releases/download/v1.0.0/HostGuard.zip)
 
-Закройте игру, установите [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.2/NetModLoaderSetup.exe) и распакуйте `HostGuard.zip` в папку MODS. Проверьте, что файл `Host Guard\C5ML.module` находится прямо в ней.
+Закройте игру, установите [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.3/NetModLoaderSetup.exe). Если Host Guard уже установлен через мастерскую Steam, второй экземпляр не нужен. Для ручной установки распакуйте `HostGuard.zip` и поместите папку с `C5ML.module` в MODS под именем `Host Guard (v 1)`.
 
-Close the game, install [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.2/NetModLoaderSetup.exe) and extract `HostGuard.zip` into MODS. You should see `Host Guard\C5ML.module` under MODS.
+Close the game, install [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.3/NetModLoaderSetup.exe). Skip manual installation if Steam Workshop already installed Host Guard. Otherwise, extract `HostGuard.zip` and place the folder containing `C5ML.module` in MODS as `Host Guard (v 1)`.
 
 ```text
-Documents\My Games\Sid Meier's Civilization 5\MODS\Host Guard\C5ML.module
+Documents\My Games\Sid Meier's Civilization 5\MODS\Host Guard (v 1)\C5ML.module
 ```
 
 A host-side lobby module for Civilization V multiplayer on Windows with Brave New World. Requires [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader). Guests can use the regular game.
@@ -38,6 +38,7 @@ foreach ($test in 'Test','VerifyCatalog','TestStorage') {
     if ($LASTEXITCODE) { throw $test }
 }
 .\src\Release.ps1
+.\tests\TestVersioning.ps1
 ~~~
 
 ## Подпись выпуска
@@ -51,7 +52,15 @@ if ($LASTEXITCODE) { throw 'VerifyCatalog' }
 .\src\Release.ps1 -Release -Notes 'Changes in this release' -NotesRu 'Изменения в этой версии'
 ~~~
 
-В `src/HostGuard.modinfo` поле `ReleaseVersion` задаёт версию релиза, а атрибут `version` задаёт целый номер пакета Civilization V. При следующем выпуске увеличьте оба значения. Папка мода всегда называется `Host Guard`.
+В `src/HostGuard.modinfo` хранятся три номера.
+
+| Поле | Назначение | При выпуске |
+|---|---|---|
+| `Mod version="1"` | Версия пакета Civ V и мастерской | Всегда оставлять 1, папка в ZIP и MODS — `Host Guard (v 1)` |
+| `ModuleVersion` | Целый номер в подписанном `C5ML.module` и поле `version` в каталоге | Увеличить |
+| `ReleaseVersion` | Версия для игроков, тега GitHub и поля `releaseVersion` в каталоге | Увеличить |
+
+Перед первым выпуском с `ModuleVersion` больше 1 выпустите Net Mod Loader с поддержкой раздельных версий. При одновременном обновлении игроку со старой сборкой сначала нужно обновить загрузчик.
 
 С описаниями на двух языках команда готовит `releases\official\HostGuard\v1.0.0\HostGuard.zip` и автоматически обновляет `versions.json` в корне соседнего проекта Net Mod Loader. Сначала опубликуйте этот ZIP в выпуске Host Guard с тегом `v1.0.0`, затем обновите `versions.json` в ветке `main` загрузчика. Скрипт ничего не отправляет на GitHub.
 
