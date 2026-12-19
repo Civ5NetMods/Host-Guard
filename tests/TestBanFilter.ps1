@@ -39,7 +39,7 @@ public static class BanTableCheck {
 "@
 [BanTableCheck]::Run()
 $test=@"
-local g=assert(package.loadlib([==[$Dll]==],"luaopen_Civ5HostGuard"))()
+local g=assert(package.loadlib([==[$Dll]==],"BaseGuardTable"))()
 assert(g.C5MLCanToggle()==1)
 local t=g.HostGuardBegin()
 assert(g.C5MLCanToggle()==0)

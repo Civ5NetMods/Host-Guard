@@ -16,7 +16,7 @@ $utf=[Text.UTF8Encoding]::new($false)
 [void][IO.Directory]::CreateDirectory($dest)
 & "$PSScriptRoot\CheckUI.ps1"
 & "$Loader\src\CheckTranslations.ps1" -Source $PSScriptRoot
-$managedBuild=$Release -or $Managed
+$managedBuild=$true
 & "$PSScriptRoot\Native.ps1" -Destination $dest -Loader $Loader -Managed:$managedBuild
 [IO.File]::Copy("$PSScriptRoot\Lobby.xml","$dest\C5MLHostGuardLobby.xml",$true)
 [IO.File]::Copy("$PSScriptRoot\Session.xml","$dest\C5MLHostGuardSession.xml",$true)

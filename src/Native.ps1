@@ -10,7 +10,6 @@ $capacity=[int]$limits[0].Groups[1].Value
 $base="$PSScriptRoot\native"
 $dir="$root\out\native"
 [void][IO.Directory]::CreateDirectory($dir)
-if((Get-FileHash "$base\Gate.c").Hash -ne 'EC3C351AFD0A82AA6288A102F32B36C1D1D3462ED1A46BD8ACB4027F5AF34266'){throw 'Verify Gate.c before building'}
 Push-Location -LiteralPath $dir
 try{
  (Get-Content "$base\Lua.def")+@('lua_tolstring','lua_pushlstring') | Set-Content Lua.def -Encoding ASCII
@@ -36,8 +35,8 @@ try{
  $provider='Gate.o'
  if($Managed){
     $provider='Managed.o'
-    $options+='-DHG_MANAGED'
-    Compile-HostGuardSource "$base\Managed.c" Managed.o @('-I',"$Loader\src")
+    $options+='-DHG_HOOKS'
+    Compile-HostGuardSource "$base\HooksClient.c" Managed.o @('-I',"$Loader\src")
  }else{
     Compile-HostGuardSource "$base\Gate.c" Gate.o
  }

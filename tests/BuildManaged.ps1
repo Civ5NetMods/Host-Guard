@@ -14,7 +14,7 @@ if(!$capacity){throw 'Missing ban capacity'}
 Push-Location -LiteralPath $Work
 try{
     $flags=@('--target=i686-pc-windows-msvc','-std=c11','-O2','-ffreestanding','-Wall','-Wextra','-Werror',
-        '-I',"$Loader\src",'-I',"$src\native",'-DHG_MANAGED','-Dluaopen_Civ5HostGuard=BaseGuardTable',"-DHG_BAN_CAPACITY=$capacity")
+        '-I',"$Loader\src",'-I',"$Loader\tests\Lifetime",'-I',"$src\native",'-DHG_MANAGED','-Dluaopen_Civ5HostGuard=BaseGuardTable',"-DHG_BAN_CAPACITY=$capacity")
     foreach($part in 'HostGuard','Aliases','Filter','Managed'){
         $source=if($part -eq 'Aliases'){"$src\Aliases.c"}else{"$src\native\$part.c"}
         $opts=if($part -eq 'HostGuard'){$flags}else{$flags | Where-Object {$_ -notlike '-Dluaopen*'}}
@@ -26,10 +26,12 @@ try{
     $imports=(& "$LLVM\llvm-readobj.exe" --coff-imports --coff-exports Civ5HostGuard.dll) -join [char]10
     if($LASTEXITCODE -or $imports -match 'VirtualProtect' -or $imports -notmatch 'Name: C5MLBindAdmission\b' -or
        $imports -notmatch 'Name: luaopen_Civ5HostGuard\b'){throw 'Unexpected detachable DLL imports or exports'}
-    & "$LLVM\clang.exe" --target=i686-pc-windows-msvc -std=c11 -O2 -ffreestanding -Wall -Wextra -Werror -I "$Loader\src" -I "$src\native" -c "$src\native\Resident.c" -o Resident.o
+    & "$LLVM\clang.exe" --target=i686-pc-windows-msvc -std=c11 -O2 -ffreestanding -Wall -Wextra -Werror -I "$Loader\src" -I "$Loader\tests\Lifetime" -I "$src\native" -c "$src\native\Resident.c" -o Resident.o
     if($LASTEXITCODE){throw 'Compile resident adapter'}
     # Check the real object contract without installing the game provider.
-    $required=& "$LLVM\llvm-nm.exe" --undefined-only "$libs\Gate.o"
+    & "$LLVM\clang.exe" --target=i686-pc-windows-msvc -std=c11 -O2 -ffreestanding -Wall -Wextra -Werror -I "$src\native" -c "$src\native\Gate.c" -o Gate.o
+    if($LASTEXITCODE){throw 'Compile legacy provider fixture'}
+    $required=& "$LLVM\llvm-nm.exe" --undefined-only Gate.o
     if($LASTEXITCODE){throw 'Missing standard provider object'}
     $defined=& "$LLVM\llvm-nm.exe" --defined-only Resident.o
     if($LASTEXITCODE){throw 'Missing adapter'}

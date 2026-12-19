@@ -57,9 +57,8 @@ static int owns(lua_State *L,int i) {
     int id;
     return owner && exact(L,i,&id) && (HG_U32)id==owner;
 }
-#ifdef HG_MANAGED
-// The loader's serial is unique even when Windows reuses a DLL address.
-extern int HG_AssignRoom(void);
+#if defined(HG_MANAGED) || defined(HG_HOOKS)
+
 void HG_AbandonSession(void) {
     HG_EndLobby();
     owner=0;
@@ -69,6 +68,7 @@ static int begin(lua_State *L) {
     if (lua_gettop(L)!=0) return 0;
     HG_BeginLobby();
 #ifdef HG_MANAGED
+    extern int HG_AssignRoom(void);
     if(!HG_AssignRoom()){HG_AbandonSession();return 0;}
 #endif
     if (++sessionCounter>0x7fffffffu) sessionCounter=1;
