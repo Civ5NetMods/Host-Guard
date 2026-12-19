@@ -14,6 +14,7 @@ do
         local rows={{Root={}}}
         dispatch("refresh",stack,rows,function(i)return i end)
         dispatch("slot",rows[1],1)
+        assert(stack.created.HGOpen.tip=="Host Guard • Фильтр подключён.",stack.created.HGOpen.tip)
         local ui=r.overlay
         local btn=rows[1].Root.created.HGBan
         local function unchanged()

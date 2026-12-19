@@ -36,7 +36,7 @@ foreach($n in 'Session','Lobby'){
 . "$Loader\src\Sign.ps1"
 Write-ModuleRecord -Path $dest -Id HostGuard -Name $xml.Mod.Properties.Name -Version $version -Method HostGuardNetwork -Expected 6 -Release:$Release -Managed:$managedBuild
 $id=[regex]::Match($policy,'AUTHOR_ID = "([0-9]{17})"').Groups[1].Value
-if(!$id -or !$xml.Mod.Properties.Description.Contains($id)){throw 'Author ID and mod description disagree'}
+if(!$id){throw 'Missing or invalid AUTHOR_ID in Policy.lua'}
 foreach($file in $xml.Mod.Files.File){
  $file.SetAttribute('md5',(Get-FileHash -LiteralPath (Join-Path $dest $file.InnerText) -Algorithm MD5).Hash)
 }

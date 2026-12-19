@@ -1,7 +1,7 @@
 local function noop() end
 local function control()
     return {SetHide=function(c,v)c.hidden=v end,SetText=function(c,v)c.text=v end,
-        SetDisabled=function(c,v)c.disabled=v end,SetOffsetVal=function(c,x,y)c.x=x;c.y=y end,SetOffsetX=function(c,v)c.x=v end,SetToolTipString=noop,SetTexture=noop,
+        SetDisabled=function(c,v)c.disabled=v end,SetOffsetVal=function(c,x,y)c.x=x;c.y=y end,SetOffsetX=function(c,v)c.x=v end,SetToolTipString=function(c,v)c.tip=v end,SetColorByName=function(c,v)c.color=v end,SetTexture=noop,
         UnloadTexture=noop,RegisterCallback=function(c,_,f)c.click=f end}
 end
 local function run(opt)

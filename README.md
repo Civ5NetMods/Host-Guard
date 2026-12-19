@@ -1,10 +1,10 @@
 # Host Guard
 
-[**Скачать / Download Host Guard v1.0.1 (ZIP)**](https://github.com/Civ5NetMods/Host-Guard/releases/download/v1.0.1/HostGuard.zip)
+[**Скачать / Download Host Guard v1.0.2 (ZIP)**](https://github.com/Civ5NetMods/Host-Guard/releases/download/v1.0.2/HostGuard.zip)
 
-Закройте игру, установите [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.5/NetModLoaderSetup.exe). Если Host Guard уже установлен через мастерскую Steam, второй экземпляр не нужен. Для ручной установки распакуйте `HostGuard.zip` и поместите папку с `C5ML.module` в MODS под именем `Host Guard (v 1)`.
+Закройте игру, установите [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.6/NetModLoaderSetup.exe). Если Host Guard уже установлен через мастерскую Steam, второй экземпляр не нужен. Для ручной установки распакуйте `HostGuard.zip` и поместите папку с `C5ML.module` в MODS под именем `Host Guard (v 1)`.
 
-Close the game and install [Net Mod Loader v0.9.5](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.5/NetModLoaderSetup.exe). Skip manual installation if Steam Workshop already installed Host Guard. Otherwise, extract `HostGuard.zip` and place the folder containing `C5ML.module` in MODS as `Host Guard (v 1)`.
+Close the game and install [Net Mod Loader v0.9.6](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.6/NetModLoaderSetup.exe). Skip manual installation if Steam Workshop already installed Host Guard. Otherwise, extract `HostGuard.zip` and place the folder containing `C5ML.module` in MODS as `Host Guard (v 1)`.
 
 ```text
 Documents\My Games\Sid Meier's Civilization 5\MODS\Host Guard (v 1)\C5ML.module
@@ -14,9 +14,9 @@ A host-side lobby module for Civilization V multiplayer on Windows with Brave Ne
 
 **Host controls and privacy.** Host Guard records player names locally by SteamID. Opening a profile requests public aliases from Steam Community. The author's SteamID is exempt from Host Guard bans, including manually entered bans. The standard game kick remains available.
 
-Для Host Guard v1.0.1 нужен Net Mod Loader v0.9.5 или новее. Сначала обновите загрузчик.
+Для Host Guard v1.0.2 нужен Net Mod Loader v0.9.5 или новее. Сначала обновите загрузчик.
 
-Host Guard v1.0.1 позволяет хосту блокировать повторные подключения по SteamID, просматривать недавних игроков и открывать их профили через оверлей Steam. Чёрный список вмещает 1024 записи.
+Host Guard v1.0.2 позволяет хосту блокировать повторные подключения по SteamID, просматривать недавних игроков и открывать их профили через оверлей Steam. Чёрный список вмещает 1024 записи.
 
 **Ограничение.** Автор мода исключён из блокировок Host Guard. Это исключение распространяется и на записи, добавленные вручную. История ников хранится локально. При открытии карточки мод может запрашивать публичные ники у Steam Community.
 
@@ -67,7 +67,7 @@ if ($LASTEXITCODE) { throw 'VerifyCatalog' }
 
 Перед первым выпуском с `ModuleVersion` больше 1 выпустите Net Mod Loader с поддержкой раздельных версий. При одновременном обновлении игроку со старой сборкой сначала нужно обновить загрузчик.
 
-С описаниями на двух языках команда готовит `releases\official\HostGuard\v1.0.1\HostGuard.zip` и автоматически обновляет `versions.json` в корне соседнего проекта Net Mod Loader. Сначала опубликуйте этот ZIP в выпуске Host Guard с тегом `v1.0.1`, затем обновите `versions.json` в ветке `main` загрузчика. Скрипт ничего не отправляет на GitHub.
+С описаниями на двух языках команда готовит `releases\official\HostGuard\v1.0.2\HostGuard.zip` и автоматически обновляет `versions.json` в корне соседнего проекта Net Mod Loader. Сначала опубликуйте этот ZIP в выпуске Host Guard с тегом `v1.0.2`, затем обновите `versions.json` в ветке `main` загрузчика. Скрипт ничего не отправляет на GitHub.
 
 Для проверки упаковки можно выполнить `Release.ps1 -Release` без описаний. В этом случае создаётся только `releases\official\Host Guard.zip`, каталог остаётся без изменений. Если оба проекта также собраны в тестовом режиме, запустите VerifyCatalog.ps1 с **-CrossCheck** и затем с **-CrossCheck -Release**. Каждый чужой пакет должен быть отклонён.
 

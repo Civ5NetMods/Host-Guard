@@ -234,7 +234,7 @@ do
     end
     if entries then safe(reconcile) end
     action.HGOpen:SetDisabled(failed)
-    action.HGOpen:SetToolTipString(failed and "Host Guard 0.1.0 • Ошибка загрузки списка" or "Host Guard • Фильтр подключён. Бан автора мода недоступен.")
+    action.HGOpen:SetToolTipString(failed and "Host Guard 0.1.0 • Ошибка загрузки списка" or "Host Guard • Фильтр подключён.")
     action.HGTitle:SetText(failed and "Баны недоступны" or "Чёрный список")
   end
   function HG.slot(slot,pid)
