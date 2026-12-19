@@ -48,6 +48,19 @@ static int parseTarget(const char *s,U n,ProfileTarget *out){
     return 1;
 }
 
+// Check only Ctrl+V on the game's UI thread. A focused EditBox can consume
+// KeyDown before it reaches the lobby. VK_V is the same on RU and EN layouts.
+API H __stdcall GetActiveWindow(void);
+API H __stdcall GetForegroundWindow(void);
+API short __stdcall GetKeyState(int);
+static int pasteChord(H active,H foreground,short ctrl,short v){
+    return active && active==foreground && ctrl<0 && v<0;
+}
+static int pasteDown(VM *L){
+    return number(L,pasteChord(GetActiveWindow(),GetForegroundWindow(),
+                               GetKeyState(0x11),GetKeyState(0x56)));
+}
+
 // Do not expose the clipboard to Lua. Return only the validated ID or canonical profile URL.
 SYS OpenClipboard(H);
 SYS CloseClipboard(void);

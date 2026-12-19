@@ -97,7 +97,7 @@
     <Image Anchor="C,T" Offset="0,52" Texture="HorizontalTrim.dds" Size="588,5" />
     <Label ID="HGSearchHint" Anchor="L,T" Offset="26,68" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" />
     <Grid Style="GridBlackIndent8" Anchor="L,T" Offset="24,94" Size="358,38">
-      <EditBox ID="HGSearchEdit" Anchor="L,C" Offset="10,0" Size="338,26" Font="TwCenMT18" Color0="Beige" FontStyle="Shadow" EditMode="1" CallOnChar="1" MaxLength="256" FocusStop="0" />
+      <EditBox ID="HGSearchEdit" Anchor="L,C" Offset="10,0" Size="338,26" Font="TwCenMT18" Color0="Beige" EditMode="1" CallOnChar="1" MaxLength="256" FocusStop="0" />
     </Grid>
     <GridButton Style="SmallButton" Anchor="L,T" Offset="390,97" Size="110,32" ID="HGPaste"><Label ID="HGPasteText" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" /></GridButton>
     <GridButton Style="SmallButton" Anchor="L,T" Offset="506,97" Size="110,32" ID="HGFind"><Label ID="HGFindText" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" /></GridButton>

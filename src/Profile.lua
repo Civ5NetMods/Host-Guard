@@ -97,6 +97,7 @@
     local elapsed=0
     local function tick(dt)
       if updating~=tick then return end
+      local watching=HG.pollPaste()
       elapsed=elapsed+dt
       if elapsed<0.15 then return end
       local pending=false
@@ -116,7 +117,7 @@
       -- One update callback serves both the alias history and manual ban lookup.
       if searchTick(elapsed) then pending=true end
       elapsed=0
-      if not pending then stopProfile() end
+      if not pending and not watching then stopProfile() end
     end
     updating=tick
     ContextPtr:SetUpdate(tick)

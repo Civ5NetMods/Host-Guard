@@ -15,6 +15,8 @@ do
         local c=r.overlay
         local pasted,requests=0,0
         local clip=id
+        local held=false
+        r.g.HostGuardPasteDown=function() return held and 1 or 0 end
         r.g.HostGuardPasteProfile=function()
             pasted=pasted+1
             if not clip then return -3 end
@@ -54,14 +56,26 @@ do
         dispatch("input",1,86)
         assert(pasted==0)
         opt.ctrl=true
+        held=true
+        dispatch("input",1,ru and 1084 or 86)
+        r.update(0.01)
         dispatch("input",1,86)
+        held=false
+        dispatch("input",2,86)
         assert(pasted==1 and c.HGSearchEdit.text==id and requests==0)
         dispatch("input",1,13)
         assert(r.update and c.HGFind.disabled and requests==1)
         set("another")
         code,body,expected=1,xml(id,"Previous"),id
         r.update(0.2)
-        assert(c.HGResult.hidden and not r.update and requests==1)
+        assert(c.HGResult.hidden and r.update and requests==1)
+        -- Focused edit consumes both events. Process once even on short frames.
+        held=true
+        r.update(0.01)
+        r.update(0.01)
+        assert(pasted==2 and c.HGSearchEdit.text==id and requests==1)
+        held=false
+        r.update(0.01)
         clip=nil
         c.HGPaste.click()
         assert(c.HGResult.hidden and c.HGSearchStatus.text:find("SteamID64",1,true))
@@ -76,14 +90,14 @@ do
         oldTick(0.2)
         assert(not r.update and requests==2)
         dispatch("input",1,86)
-        assert(pasted==3)
+        assert(pasted==4)
         c.HGAdd.click()
         assert(c.HGSearchEdit.text=="")
         set(id)
         code=0
         c.HGFind.click()
         r.update(17)
-        assert(c.HGSearchBan.hidden and not r.update and not c.HGFind.disabled)
+        assert(c.HGSearchBan.hidden and r.update and not c.HGFind.disabled)
         for _,failure in ipairs({-3,-2,-1}) do
             code=failure
             c.HGFind.click()
@@ -100,6 +114,10 @@ do
         end
         result(opt.players[0],"Self")
         assert(c.HGSearchBan.hidden)
+        opt.localSteamResult=16
+        c.HGFind.click()
+        assert(c.HGSearchBan.hidden and c.HGSearchStatus.text==(ru and "Нельзя забанить себя." or "You cannot ban yourself."))
+        opt.localSteamResult=0
         result("76561197960265738","Already on the list")
         assert(c.HGSearchBan.hidden)
         result(author,"Author")
@@ -117,17 +135,19 @@ do
         c.HGFind.click()
         code,body,expected=1,xml(id,"  Гость [A]  "),id
         r.update(0.2)
-        assert(not r.update and not c.HGSearchBan.hidden and c.HGResultName.text=="Гость  A")
+        assert(r.update and not c.HGSearchBan.hidden and c.HGResultName.text=="Гость  A")
         c.HGResultLink.click()
         assert(r.opened==id and r.writes==0)
         c.HGSearchCancel.click()
         assert(c.HGSearch.hidden and not c.HGPanel.hidden and r.writes==0)
         c.HGAdd.click()
+        opt.localSteamResult=-1
         result(id,"Example")
+        assert(not c.HGSearchBan.hidden and c.HGSearchBanText.text==(ru and "Забанить" or "Ban"))
         c.HGSearchBan.click()
-        assert(r.writes==1 and r.bans.Ban2==id.." Example" and r.slots[1]==8309789 and r.kicks==0)
-        assert(c.HGSearch.hidden and not c.HGPanel.hidden and c.HGID2.text==id)
-        c.HGAction2.click()
+        assert(r.writes==1 and r.orderWrites==1 and r.bans.Ban2==id.." Example" and r.slots[1]==8309789 and r.kicks==0)
+        assert(c.HGSearch.hidden and not c.HGPanel.hidden and c.HGID1.text==id)
+        c.HGAction1.click()
         c.HGYes.click()
         assert(r.bans.Ban2=="" and r.slots[1]==0)
         opt.roster={{playerID=1}}
@@ -135,7 +155,7 @@ do
         c.HGAdd.click()
         result(id,"Online")
         c.HGSearchBan.click()
-        assert(r.kicks==1 and r.bans.Ban2==id.." Online")
+        assert(r.kicks==1 and r.bans.Ban2==id.." Online" and c.HGID1.text==id)
         c.HGAdd.click()
         set(id)
         code=0
@@ -143,5 +163,5 @@ do
         dispatch("leave")
         assert(not r.update and c.HGSearch.hidden)
     end
-    print("PASS RU/EN manual Steam ban, paste, stale response, no automatic writes, exact account, confirmation, kick, unban")
+    print("PASS RU/EN manual Steam ban, numeric local Steam result, Ctrl+V with and without KeyDown, stale response, no automatic writes, exact account, confirmation, kick, unban")
 end

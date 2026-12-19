@@ -108,6 +108,26 @@ do
     end
   end
   local function key(i) return "Ban"..i end
+  -- Filter slots are stable and can be reused. Only the UI needs insertion order.
+  local banOrder
+  local function restoreOrder()
+    banOrder={}
+    local seen={}
+    local saved=db.GetValue("BanOrder")
+    if type(saved)=="string" then
+      for token in saved:gmatch("%d+") do
+        local i=tonumber(token)
+        if entries[i] and not seen[i] then
+          table.insert(banOrder,i)
+          seen[i]=true
+        end
+      end
+    end
+    -- Keep all pre-existing bans visible even with missing or partial metadata.
+    for i=1,BAN_CAPACITY do
+      if entries[i] and not seen[i] then table.insert(banOrder,i) end
+    end
+  end
   local function native(i,n)
     return provider.HostGuardSlot(n,i-1,session)==i-1
   end
@@ -141,6 +161,7 @@ do
     end
     if not ready() then return false end
     entries=fresh
+    restoreOrder()
     print("HG_AUTO lobby=list-ready")
     return true
   end
@@ -268,7 +289,7 @@ do
     list={}
     if entries then
       if mode=="bans" then
-        for i=1,BAN_CAPACITY do if entries[i] then table.insert(list,entries[i]) end end
+        for _,i in ipairs(banOrder) do table.insert(list,entries[i]) end
       else
         for _,v in ipairs(recent or {}) do if not lookup(v.id) then table.insert(list,v) end end
       end
@@ -344,7 +365,17 @@ do
       db.SetValue(key(i),previous)
       return false
     end
-    if v.remove then entries[i]=nil else entries[i]={id=v.id,name=v.name} end
+    for pos,slot in ipairs(banOrder) do
+      if slot==i then table.remove(banOrder,pos);break end
+    end
+    if v.remove then
+      entries[i]=nil
+    else
+      entries[i]={id=v.id,name=v.name}
+      table.insert(banOrder,1,i)
+    end
+    -- A display preference must not undo an already applied network ban.
+    safe(db.SetValue,"BanOrder","slots:"..table.concat(banOrder,","))
     return true
   end
   local function confirm()
@@ -372,15 +403,7 @@ do
       end
     end
     if v.manual then
-      -- A freed slot can place the new entry on any page.
-      local position=0
-      for i=1,BAN_CAPACITY do
-        if entries[i] then
-          position=position+1
-          if entries[i].id==v.id then break end
-        end
-      end
-      panel("bans",math.ceil(position/6),uiText.banned)
+      panel("bans",1,uiText.banned)
     elseif v.back then panel(tab,page,v.remove and uiText.unbanned or uiText.banned) end
   end
   -- @include PlayerSearch.lua

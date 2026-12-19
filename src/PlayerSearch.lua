@@ -22,7 +22,14 @@
   local function blocked(id)
     if lookup(id) then return uiText.duplicateBan end
     local me=safe(Steam.GetPlayerSteamID,Matchmaking.GetLocalID())
-    if me and me.ID==id and id~=AUTHOR_ID then return uiText.selfBan end
+    -- The local slot can return a number instead of a remote player's record.
+    if type(me)=="table" then me=me.ID end
+    local mine=me==id
+    if type(me)=="number" and me>0 and me<=4294967295 then
+      local n=account(id)
+      mine=me==n or me-4294967296==n
+    end
+    if mine and id~=AUTHOR_ID then return uiText.selfBan end
     for i=1,BAN_CAPACITY do if not entries[i] then return end end
     return uiText.full..BAN_CAPACITY.."."
   end
@@ -56,8 +63,9 @@
   end
   searchTick=function(dt)
     inputChanged()
-    if not search or not search.wait then return false end
+    if not search then return false end
     if not enabled() or Matchmaking.IsLaunchingGame() then hide();return false end
+    if not search.wait then return false end
     search.wait=search.wait+dt
     local ok,code,body,requested
     if search.wait<16 then ok,code,body,requested=pcall(provider.HostGuardFindProfile,search.input) end
@@ -92,6 +100,15 @@
     inputChanged()
     Controls.HGSearchEdit:TakeFocus()
   end
+  local function shortcut(down)
+    if down and not search.pasteDown then paste() end
+    search.pasteDown=down
+  end
+  function HG.pollPaste()
+    if not search then return false end
+    shortcut(provider.HostGuardPasteDown()==1)
+    return true
+  end
   local function cancelSearch()
     if search then panel("bans",page) end
   end
@@ -105,7 +122,8 @@
     Controls.HGSearchCancelText:SetText(uiText.cancel)
     Controls.HGSearchBanText:SetText(uiText.ban)
     Controls.HGSearch:SetHide(false)
-    search={input=""}
+    search={input="",pasteDown=provider.HostGuardPasteDown()==1}
+    schedule()
     invalidateSearch()
     Controls.HGSearchEdit:SetText("")
     Controls.HGSearchEdit:TakeFocus()
@@ -128,10 +146,16 @@
   end
   function HG.searchInput(msg,key)
     if not search then return false end
+    -- Virtual V or the Cyrillic М/м character on a Russian keyboard.
+    local v=key==86 or key==1052 or key==1084
     if msg==KeyEvents.KeyDown then
       if key==Keys.VK_ESCAPE then cancelSearch()
       elseif key==Keys.VK_RETURN or key==13 then find()
-      elseif (key==Keys.V or key==86) and UIManager:GetControl() then paste() end
+      elseif v and UIManager:GetControl() then
+        shortcut(true)
+      end
+    elseif msg==KeyEvents.KeyUp and v then
+      shortcut(false)
     end
     return true
   end

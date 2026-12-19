@@ -256,6 +256,9 @@ int OpenGuardTable(VM *L){
     lua_pushstring(L,"HostGuardFindProfile");
     lua_pushcclosure(L,findProfile,0);
     lua_rawset(L,-3);
+    lua_pushstring(L,"HostGuardPasteDown");
+    lua_pushcclosure(L,pasteDown,0);
+    lua_rawset(L,-3);
     lua_pushstring(L,"HostGuardPasteProfile");
     lua_pushcclosure(L,pasteProfile,0);
     lua_rawset(L,-3);

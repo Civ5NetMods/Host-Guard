@@ -7,17 +7,18 @@ end
 local function run(opt)
     opt=opt or {}
     local historyDB=opt.nameDB or {}
-    local r={nameWrites=0,writes=0,loads=0,activations=0,cleanups=0,discoveries=0,kicks=0,hosts=0,slots={}}
+    local r={nameWrites=0,orderWrites=0,writes=0,loads=0,activations=0,cleanups=0,discoveries=0,kicks=0,hosts=0,slots={}}
     local active=opt.active or {}
     local priority={MainMenu=0,LegalScreen=1}
     local preferences=opt.prefs or {}
     local bans={Ban1="76561197960265738 Blocked"}
     local ui=setmetatable({},{__index=function(t,id)local c=control();t[id]=c;return c end})
     local function db(t)
-        return {GetValue=function(k)return t[k] end,SetValue=function(k,v)if t==historyDB then r.nameWrites=r.nameWrites+1 end;if t==bans then r.writes=r.writes+1 end;if not opt.readonly then t[k]=v end end}
+        return {GetValue=function(k)return t[k] end,SetValue=function(k,v)if t==historyDB then r.nameWrites=r.nameWrites+1 end;if t==bans then if k=="BanOrder" then r.orderWrites=r.orderWrites+1 else r.writes=r.writes+1 end end;if not opt.readonly then t[k]=v end end}
     end
     local ready,seq=false,0
     local provider={C5MLFailure=opt.failure,
+        HostGuardPasteDown=function()return 0 end,
         HostGuardNetwork=function()return opt.network or 6 end,
         HostGuardBegin=function()seq=seq+1;ready=false;return seq end,
         HostGuardReady=function(t)return ready and t==seq and 1 or 0 end,
@@ -27,7 +28,7 @@ local function run(opt)
     local env={
         PopupPriority=priority,Controls=ui,Mouse={eLClick=1,eRClick=2,eMouseEnter=3,eMouseExit=4}, ContentType={GAMEPLAY=1},ContentManager={IsActive=function(id,t)return not opt.noBNW and id=="6DA07636-4123-4018-B643-6575B4EC336B" and t==1 end},
         ContextPtr={SetUpdate=opt.menuTick and function(_,cb)r.menuTick=cb end,IsHotLoad=function()return opt.hot end,SetInputHandler=function(_,cb)r.input=cb end,SetShowHideHandler=noop},
-        KeyEvents={KeyDown=1},Keys={VK_ESCAPE=27,V=86,VK_RETURN=13},Locale={GetCurrentLanguage=function()return {Type=opt.lang or "ru_RU"}end},
+        KeyEvents={KeyDown=1,KeyUp=2},Keys={VK_ESCAPE=27,V=86,VK_RETURN=13},Locale={GetCurrentLanguage=function()return {Type=opt.lang or "ru_RU"}end},
         Network={IsDedicatedServer=function()return opt.server end,IsPlayerConnected=function()return true end},
         UI={GetVersionInfo=function()return "1.0.3.279 "..mode end,IsTouchScreenEnabled=function()return touch end,CheckForCommandLineInvitation=noop},
         UIManager={SetUICursor=noop,GetControl=function()return opt.ctrl end},Events={MultiplayerGamePlayerDisconnected={Add=function(f)r.disconnected=f end},MultiplayerGameLaunched={Add=noop},SystemUpdateUI={Add=noop}},
@@ -37,7 +38,9 @@ local function run(opt)
             KickPlayer=function(i)assert(i==1);r.kicks=r.kicks+1 end,
             HostInternetGame=function() r.published=r.slots[0]==10 and r.slots[255]==0; r.hosts=r.hosts+1;return not opt.failHost,2 end},
         GetPlayerIDBySelectionIndex=function(i)return i end,
-        Steam={SetOverlayNotificationPosition=noop,GetPlayerSteamID=function(pid)return {ID=(opt.players and opt.players[pid]) or opt.player or "76561197960265739",PlayerName=opt.playerName or "Guest"}end},
+        Steam={SetOverlayNotificationPosition=noop,GetPlayerSteamID=function(pid)
+            if pid==0 and opt.localSteamResult~=nil then return opt.localSteamResult end
+            return {ID=(opt.players and opt.players[pid]) or opt.player or "76561197960265739",PlayerName=opt.playerName or "Guest"}end},
         include=noop,print=noop,os=os
     }
     for _,k in ipairs({"ipairs","pairs","tostring","tonumber","pcall","error","type","string","table","math","next"}) do env[k]=_G[k] end

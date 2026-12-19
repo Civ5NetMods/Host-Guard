@@ -46,6 +46,9 @@ void mainCRTStartup(void){
     }
     if(openProfileId("76561198157546799",17)!=1 || calls!=1 || last!=76561198157546799ULL)ExitProcess(3);
     if(openProfileId("76561198157546798",17)!=1 || calls!=2 || last!=76561198157546798ULL)ExitProcess(4);
+    if(!pasteChord(&client,&client,-32768,-32767) || pasteChord(&client,&client,1,-1) ||
+       pasteChord(&client,&client,-1,1) || pasteChord(&client,&utils,-1,-1) ||
+       pasteChord(0,0,-1,-1))ExitProcess(9);
     ProfileTarget selected;
 #define ACCEPT(s) parseClipboard(L##s,sizeof(L##s),&selected)
     if(!ACCEPT(" 76561197968575517\r\n") || selected.vanity || !same(selected.key,"76561197968575517"))ExitProcess(5);

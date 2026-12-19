@@ -15,7 +15,7 @@ Push-Location -LiteralPath $dir
 try{
  (Get-Content "$base\Lua.def")+@('lua_tolstring','lua_pushlstring') | Set-Content Lua.def -Encoding ASCII
  (Get-Content "$base\Win.def")+@('GetTickCount@0','CreateThread@24','FreeLibrary@4','FreeLibraryAndExitThread@8','GlobalLock@4','GlobalUnlock@4','GlobalSize@4') | Set-Content Win.def -Encoding ASCII
- @('LIBRARY user32.dll','EXPORTS','OpenClipboard@4','GetClipboardData@4','CloseClipboard@0')|Set-Content User.def -Encoding ASCII
+ @('LIBRARY user32.dll','EXPORTS','OpenClipboard@4','GetClipboardData@4','CloseClipboard@0','GetActiveWindow@0','GetForegroundWindow@0','GetKeyState@4')|Set-Content User.def -Encoding ASCII
  @('LIBRARY winhttp.dll','EXPORTS','WinHttpOpen@20','WinHttpConnect@16','WinHttpOpenRequest@28','WinHttpSetTimeouts@20','WinHttpSetOption@16','WinHttpSendRequest@28','WinHttpReceiveResponse@8','WinHttpQueryHeaders@24','WinHttpReadData@16','WinHttpCloseHandle@4')|Set-Content Http.def -Encoding ASCII
  [IO.File]::Copy("$base\Hash.def","$dir\Hash.def",$true)
  foreach($lib in 'Win','User','Lua','Http','Hash'){

@@ -1,94 +1,87 @@
 # Host Guard
 
-[**Скачать / Download Host Guard v1.0.3 (ZIP)**](https://github.com/Civ5NetMods/Host-Guard/releases/download/v1.0.3/HostGuard.zip)
+## Русский
 
-Закройте игру, установите [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.7/NetModLoaderSetup.exe). Если Host Guard уже установлен через мастерскую Steam, второй экземпляр не нужен. Для ручной установки распакуйте `HostGuard.zip` и поместите папку с `C5ML.module` в MODS под именем `Host Guard (v 1)`.
+Host Guard помогает хосту управлять интернет-лобби Civilization V и банить нежелательных игроков по SteamID. **Мод нужен только хосту.** Остальным игрокам ничего устанавливать не нужно.
 
-Close the game and install [Net Mod Loader v0.9.7](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/download/v0.9.7/NetModLoaderSetup.exe). Skip manual installation if Steam Workshop already installed Host Guard. Otherwise, extract `HostGuard.zip` and place the folder containing `C5ML.module` in MODS as `Host Guard (v 1)`.
+Для работы нужны Windows, дополнение Brave New World и [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader).
 
-```text
-Documents\My Games\Sid Meier's Civilization 5\MODS\Host Guard (v 1)\C5ML.module
-```
+### Установка
 
-A host-side lobby module for Civilization V multiplayer on Windows with Brave New World. Requires [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader). Guests can use the regular game.
+#### Через мастерскую Steam
 
-**Add by SteamID.** In the lobby, open **Ban list → + Add**. Enter a SteamID64 or a Steam profile link, or use **Paste** or Ctrl+V. **Find** looks up the profile on Steam Community. Verify the name and ID before clicking **Ban**. The player does not need to be in the lobby.
+**Эта инструкция подходит только в том случае, если Net Mod Loader ещё не установлен.**
 
-**Host controls and privacy.** Host Guard records player names locally by SteamID. Opening a profile requests public aliases from Steam Community. The author's SteamID is exempt from Host Guard bans, including manually entered bans. The standard game kick remains available.
+1. В мастерской Steam сначала подпишитесь на [Net Mod Loader](https://steamcommunity.com/sharedfiles/filedetails/?id=3858250019). Загрузчик позволяет использовать моды в сетевой игре.
+2. Затем подпишитесь на [Host Guard](https://steamcommunity.com/sharedfiles/filedetails/?id=3858250185).
+3. Запустите Civilization V и откройте **«Модификации»** в главном меню.
+4. Дождитесь, пока игра скачает и установит оба мода, затем закройте игру.
+5. Откройте папку `Net Mod Loader (v 1)` в «Документах». Обычно она находится по пути `C:\Users\<имя пользователя>\Documents\My Games\Sid Meier's Civilization 5\MODS\Net Mod Loader (v 1)`.
+6. Запустите `NetModLoaderSetup.exe` из этой папки. Установщик обычно находит игру автоматически. При необходимости укажите папку с игрой вручную. Нажмите **«Установить»**, затем **«Завершить»**.
+7. Снова запустите игру. В главном меню появится пункт **«Сетевые модификации»**, а в созданном вами интернет-лобби — кнопка **«Чёрный список»**.
 
-Для Host Guard v1.0.3 нужен Net Mod Loader v0.9.5 или новее. Сначала обновите загрузчик.
+После установки загрузчика и повторного запуска игры оба мода исчезнут из раздела **«Модификации»**. Это нормально. Управлять ими теперь можно в разделе **«Сетевые модификации»**.
 
-Host Guard v1.0.3 позволяет хосту блокировать повторные подключения по SteamID, просматривать недавних игроков и открывать их профили через оверлей Steam. Чёрный список вмещает 1024 записи.
+#### Через GitHub (при помощи Net Mod Loader)
 
-**Ограничение.** Автор мода исключён из блокировок Host Guard. Это исключение распространяется и на записи, добавленные вручную. История ников хранится локально. При открытии карточки мод может запрашивать публичные ники у Steam Community.
+1. Если загрузчик ещё не установлен, закройте игру, скачайте и запустите [NetModLoaderSetup.exe](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/latest/download/NetModLoaderSetup.exe). Нажмите **«Установить»**, затем **«Завершить»**.
+2. Запустите игру и откройте **«Сетевые модификации»** в главном меню.
+3. В строке **Host Guard** нажмите **«Установить»**. После загрузки нажмите **«Активировать моды»** или перезапустите игру.
 
-[Установка, блокировки и история ников](docs/INSTALL.ru.md)
+**Ручная установка.** Если Net Mod Loader уже установлен, вместо шагов 2 и 3 закройте игру и распакуйте [HostGuard.zip](https://github.com/Civ5NetMods/Host-Guard/releases/latest/download/HostGuard.zip) в `Документы\My Games\Sid Meier's Civilization 5\MODS`. Файл `C5ML.module` должен лежать в папке `MODS\Host Guard (v 1)`. Если мод уже установлен через мастерскую Steam, вторая копия не нужна.
 
-## Лицензия / License
+### Важно
 
-[Лицензия Civ5NetMods](LICENSE) разрешает некоммерческое использование, доработку и бесплатное распространение, включая неизменённые копии. При перепубликации укажите автора и ссылку на оригинал. Для изменённой версии добавьте пометку «Неофициальная версия» и кратко опишите изменения. Для коммерческого использования нужно отдельное письменное разрешение правообладателя.
+Без Net Mod Loader мод Host Guard работать не будет.
 
-The [Civ5NetMods license](LICENSE) permits noncommercial use, modification and free redistribution, including unchanged copies. Credit the original author and link to the project. Label modified versions as unofficial and summarize your changes. Commercial use requires separate written permission from the rights holder.
+### Возможности
 
-**Пример для страницы загрузки / Example credit**
+- Блокировка игроков из лобби и списка недавних игроков.
+- Добавление в чёрный список по SteamID64 или ссылке на профиль Steam, даже если игрока нет в лобби.
+- Чёрный список на 1 024 игрока с возможностью снять блокировку. На автора мода блокировка не распространяется.
+- Просмотр истории ников и открытие профилей в оверлее Steam.
 
-> [Host Guard](https://github.com/Civ5NetMods/Host-Guard) — spirit-of-wars (Civ5NetMods) · [Лицензия / License](https://github.com/Civ5NetMods/Host-Guard/blob/main/LICENSE)
+[Руководство для хоста](docs/GUIDE.ru.md)
 
-## Сборка для разработчиков
+## English
 
-Используйте Windows PowerShell 5.1, .NET Framework 4.8, Node.js 24 и LLVM с поддержкой x86 под Windows. В каталоге LLVM должны быть `clang.exe`, `llvm-dlltool.exe` и `ld.lld.exe`. Добавьте его в PATH или задайте переменную среды `CIV5_LLVM`. Для тестов укажите в переменной `$Game` полный путь к вашей копии Civilization V с Brave New World. Игра для тестов не запускается.
+Host Guard helps hosts manage online lobbies in Civilization V and ban unwanted players by SteamID. **Only the host needs the mod.** Other players don’t need to install anything.
 
-Разместите оба проекта в соседних папках. Если загрузчик уже собран под вашей учётной записью Windows, начните со сборки мода. Для подписи модуля и проверки каталога нужен тот же локальный ключ Windows CNG, что и при сборке загрузчика.
+Requires Windows, the Brave New World expansion and [Net Mod Loader](https://github.com/Civ5NetMods/Net-Mod-Loader).
 
-~~~powershell
-git clone https://github.com/Civ5NetMods/Net-Mod-Loader.git
-git clone https://github.com/Civ5NetMods/Host-Guard.git
-.\Net-Mod-Loader\installer\build.ps1 -Game $Game -Test
-Set-Location Host-Guard
-.\src\Build.ps1
-$ps32 = "$env:WINDIR\SysWOW64\WindowsPowerShell\v1.0\powershell.exe"
-foreach ($test in 'Test','VerifyCatalog','TestStorage') {
-    & $ps32 -NoProfile -File ".\tests\$test.ps1" -Game $Game
-    if ($LASTEXITCODE) { throw $test }
-}
-.\tests\TestResident.ps1 -Game $Game -Loader ..\Net-Mod-Loader
-.\src\Release.ps1
-.\tests\TestVersioning.ps1
-~~~
+### Installation
 
-## Подпись выпуска
+#### Steam Workshop
 
-Для выпуска соберите загрузчик с параметром **-Release**. В Host Guard выполните следующие команды под учётной записью с ключами **Civ5NetMods-Modules** и **Civ5NetMods-Updates**. Для первого выпуска сначала подготовьте каталог Net Mod Loader. Путь к 32-битному PowerShell задан выше.
+**These instructions apply only if Net Mod Loader isn’t already installed.**
 
-Сборка с `-Release` использует сетевой обработчик Net Mod Loader и поддерживает выгрузку DLL. Для локальной проверки такого пакета с тестовой подписью используйте `.\src\Build.ps1 -Managed`. Сначала обновите загрузчик до сборки с поддержкой управляемых DLL.
+1. First, subscribe to [Net Mod Loader](https://steamcommunity.com/sharedfiles/filedetails/?id=3858250019) on Steam Workshop. The loader lets you use mods in multiplayer games.
+2. Then subscribe to [Host Guard](https://steamcommunity.com/sharedfiles/filedetails/?id=3858250185).
+3. Start Civilization V and open **Mods** from the main menu.
+4. Wait for the game to download and install both mods, then close the game.
+5. Open the `Net Mod Loader (v 1)` folder under Documents. The usual path is `C:\Users\<username>\Documents\My Games\Sid Meier's Civilization 5\MODS\Net Mod Loader (v 1)`.
+6. Run `NetModLoaderSetup.exe` from that folder. The installer usually finds the game automatically. If necessary, select the game folder manually. Click **Install**, then **Finish**.
+7. Start the game again. You’ll see **Multiplayer Mods** in the main menu and a **Ban list** button in any online lobby you host.
 
-~~~powershell
-.\src\Build.ps1 -Release
-& $ps32 -NoProfile -File .\tests\VerifyCatalog.ps1 -Game $Game -Release
-if ($LASTEXITCODE) { throw 'VerifyCatalog' }
-.\src\Release.ps1 -Release -Stage
-~~~
+Once you install the loader and restart the game, both mods will disappear from **Mods**. This is normal. You can now manage them under **Multiplayer Mods**.
 
-В `src/HostGuard.modinfo` хранятся три номера.
+#### GitHub (using Net Mod Loader)
 
-| Поле | Назначение | При выпуске |
-|---|---|---|
-| `Mod version="1"` | Версия пакета Civ V и мастерской | Всегда оставлять 1, папка в ZIP и MODS — `Host Guard (v 1)` |
-| `ModuleVersion` | Целый номер в подписанном `C5ML.module` и поле `version` в каталоге | Увеличить |
-| `ReleaseVersion` | Версия для игроков, тега GitHub и поля `releaseVersion` в каталоге | Увеличить |
+1. If the loader isn’t installed yet, close the game, download and run [NetModLoaderSetup.exe](https://github.com/Civ5NetMods/Net-Mod-Loader/releases/latest/download/NetModLoaderSetup.exe). Click **Install**, then **Finish**.
+2. Start the game and open **Multiplayer Mods** from the main menu.
+3. Click **Install** next to **Host Guard**. Once the download finishes, click **Activate mods** or restart the game.
 
-Перед первым выпуском с `ModuleVersion` больше 1 выпустите Net Mod Loader с поддержкой раздельных версий. При одновременном обновлении игроку со старой сборкой сначала нужно обновить загрузчик.
+**Manual installation.** With Net Mod Loader installed, you can skip steps 2 and 3. Close the game and extract [HostGuard.zip](https://github.com/Civ5NetMods/Host-Guard/releases/latest/download/HostGuard.zip) into `Documents\My Games\Sid Meier's Civilization 5\MODS`. The `C5ML.module` file should be in `MODS\Host Guard (v 1)`. If Steam Workshop already installed the mod, you don’t need a second copy.
 
-Текст для кнопки «О моде» хранится в `src/About.json` на русском и английском языках. Кратко опишите назначение мода. Список изменений публикуйте отдельно в GitHub Releases.
+### Important
 
-С параметром `-Stage` команда готовит `releases\official\HostGuard\v1.0.3\HostGuard.zip` и автоматически обновляет `versions.json` в корне соседнего проекта Net Mod Loader. Сначала опубликуйте этот ZIP в выпуске Host Guard с тегом `v1.0.3`, затем обновите `versions.json` в ветке `main` загрузчика. Скрипт ничего не отправляет на GitHub.
+Host Guard requires Net Mod Loader to work.
 
-Для проверки упаковки можно выполнить `Release.ps1 -Release` без параметра `-Stage`. В этом случае создаётся только `releases\official\Host Guard.zip`, каталог остаётся без изменений. Если оба проекта также собраны в тестовом режиме, запустите VerifyCatalog.ps1 с **-CrossCheck** и затем с **-CrossCheck -Release**. Каждый чужой пакет должен быть отклонён.
+### Features
 
-## Структура
+- Ban players from the lobby or the recent players list.
+- Add players to the ban list by SteamID64 or Steam profile link, even when they’re outside the lobby.
+- Manage up to 1,024 bans and unban players at any time. The mod author is exempt from bans.
+- View nickname history and open profiles in the Steam overlay.
 
-- **src** содержит интерфейс, метаданные мода, сборку, упаковку и исходники DLL в **src\native**.
-- **tests** содержит проверки фильтра, совместимости с загрузчиком, профилей и локальной истории. Тесты DX9, DX11 и Touch используют имитацию лобби.
-- **out\package\Host Guard** содержит собранный мод. Архив **releases\Host Guard.zip** и его контрольная сумма создаются после упаковки.
-
-Версия берётся из **src\HostGuard.modinfo**. При выпуске сохраняйте имя папки и идентификатор мода.
+[Host guide](docs/GUIDE.en.md)

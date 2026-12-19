@@ -41,5 +41,5 @@ foreach($id in 'HGPaste','HGFind','HGSearchCancel','HGSearchBan'){
  if(!$xml.SelectSingleNode("//GridButton[@ID='$id']/Label[@ID='$($id)Text']") -or
     !$search.Contains("Controls.$($id)Text:SetText(") -or !$search.Contains("Controls.$id"+':RegisterCallback(')){throw "Search control missing $id"}
 }
-if(!$xml.SelectSingleNode("//EditBox[@ID='HGSearchEdit' and @CallOnChar='1' and @MaxLength='256']")){throw 'Missing Steam profile input'}
+if(!$xml.SelectSingleNode("//EditBox[@ID='HGSearchEdit' and @CallOnChar='1' and @MaxLength='256' and not(@FontStyle)]")){throw 'Missing Steam profile input'}
 'PASS UI placement, search, runtime captions and SteamID link'
