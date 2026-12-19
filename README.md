@@ -54,7 +54,7 @@ foreach ($test in 'Test','VerifyCatalog','TestStorage') {
 .\src\Build.ps1 -Release
 & $ps32 -NoProfile -File .\tests\VerifyCatalog.ps1 -Game $Game -Release
 if ($LASTEXITCODE) { throw 'VerifyCatalog' }
-.\src\Release.ps1 -Release -Notes 'Changes in this release' -NotesRu 'Изменения в этой версии'
+.\src\Release.ps1 -Release -Stage
 ~~~
 
 В `src/HostGuard.modinfo` хранятся три номера.
@@ -67,9 +67,11 @@ if ($LASTEXITCODE) { throw 'VerifyCatalog' }
 
 Перед первым выпуском с `ModuleVersion` больше 1 выпустите Net Mod Loader с поддержкой раздельных версий. При одновременном обновлении игроку со старой сборкой сначала нужно обновить загрузчик.
 
-С описаниями на двух языках команда готовит `releases\official\HostGuard\v1.0.2\HostGuard.zip` и автоматически обновляет `versions.json` в корне соседнего проекта Net Mod Loader. Сначала опубликуйте этот ZIP в выпуске Host Guard с тегом `v1.0.2`, затем обновите `versions.json` в ветке `main` загрузчика. Скрипт ничего не отправляет на GitHub.
+Текст для кнопки «О моде» хранится в `src/About.json` на русском и английском языках. Кратко опишите назначение мода. Список изменений публикуйте отдельно в GitHub Releases.
 
-Для проверки упаковки можно выполнить `Release.ps1 -Release` без описаний. В этом случае создаётся только `releases\official\Host Guard.zip`, каталог остаётся без изменений. Если оба проекта также собраны в тестовом режиме, запустите VerifyCatalog.ps1 с **-CrossCheck** и затем с **-CrossCheck -Release**. Каждый чужой пакет должен быть отклонён.
+С параметром `-Stage` команда готовит `releases\official\HostGuard\v1.0.2\HostGuard.zip` и автоматически обновляет `versions.json` в корне соседнего проекта Net Mod Loader. Сначала опубликуйте этот ZIP в выпуске Host Guard с тегом `v1.0.2`, затем обновите `versions.json` в ветке `main` загрузчика. Скрипт ничего не отправляет на GitHub.
+
+Для проверки упаковки можно выполнить `Release.ps1 -Release` без параметра `-Stage`. В этом случае создаётся только `releases\official\Host Guard.zip`, каталог остаётся без изменений. Если оба проекта также собраны в тестовом режиме, запустите VerifyCatalog.ps1 с **-CrossCheck** и затем с **-CrossCheck -Release**. Каждый чужой пакет должен быть отклонён.
 
 ## Структура
 

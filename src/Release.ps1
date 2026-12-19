@@ -1,8 +1,7 @@
 # Package the tested build without recompiling or signing it again.
-param([string]$Loader,[switch]$Release,[string]$Notes,[string]$NotesRu)
+param([string]$Loader,[switch]$Release,[switch]$Stage)
 $ErrorActionPreference='Stop'
-$stage=$PSBoundParameters.ContainsKey('Notes') -or $PSBoundParameters.ContainsKey('NotesRu')
-if($stage -and (!$Release -or !$Notes -or !$NotesRu)){throw 'Use -Release, -Notes and -NotesRu together to stage an update.'}
+if($Stage -and !$Release){throw 'Use -Stage with -Release.'}
 if(!$Loader){
  $parent=Split-Path (Split-Path $PSScriptRoot)
  $Loader=Join-Path $parent 'Net-Mod-Loader'
@@ -61,8 +60,8 @@ if(Test-Path -LiteralPath $archive){
 }else{[IO.File]::Move($tmp,$archive)}
 [IO.File]::WriteAllText("$archive.sha256",((Get-FileHash -LiteralPath $archive).Hash+'  Host Guard.zip'+[Environment]::NewLine),[Text.Encoding]::ASCII)
 "Verified $archive (Host Guard v$releaseVersion, 7 files)"
-if($stage){
- & "$Loader\installer\StageModule.ps1" -Archive $archive -Id HostGuard -WorkshopId 3858250185 -Release -ReleaseVersion $releaseVersion -Notes $Notes -NotesRu $NotesRu
+if($Stage){
+ & "$Loader\installer\StageModule.ps1" -Archive $archive -Id HostGuard -WorkshopId 3858250185 -Release -ReleaseVersion $releaseVersion -AboutFile "$PSScriptRoot\About.json"
 }elseif($Release){
- Write-Warning 'ZIP only. No release staged. To prepare Host Guard and update versions.json, supply -Release -Notes and -NotesRu.'
+ Write-Warning 'ZIP only. No release staged. To prepare Host Guard and update versions.json, use -Release -Stage.'
 }
