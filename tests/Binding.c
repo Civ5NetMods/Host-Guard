@@ -1,5 +1,6 @@
 // Read the installed PE as non-executable data. Never call any game methods.
 #include "Hooks.h"
+#include "C5MLCompatibility.h"
 typedef unsigned U;
 typedef unsigned short W;
 #define WIN __declspec(dllimport)
@@ -100,11 +101,13 @@ void start(void){
         void *dll=LoadLibraryW(path(L"HG_CLIENT"));
         CHECK(dll);
         C5MLBindHooksFn bind=GetProcAddress(dll,"C5MLBindHooks");
-        CHECK(bind);
+        C5MLCompatibilityFn status=GetProcAddress(dll,"C5MLCompatibility");
+        CHECK(bind && status && status()==C5ML_COMPAT_UNKNOWN);
         C5MLHookService service={sizeof service,0,data,0};
-        CHECK(!bind(&service));
+        CHECK(!bind(&service) && status()==C5ML_COMPAT_UNKNOWN);
         service.abi=C5ML_HOOK_ABI;
         const C5MLHooks *h=bind(&service);
+        CHECK(status()==C5ML_COMPAT_OK);
         CHECK(h && h->size==sizeof *h && h->abi==service.abi && h->count==1);
         CHECK(h->items && h->items->shape==C5ML_INT_PTR_PTR_WORD && h->items->handle);
         CHECK(h->items->entry && *h->items->entry==h->items->original && h->items->original);

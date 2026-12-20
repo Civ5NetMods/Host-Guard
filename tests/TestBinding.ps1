@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$Game,[string]$LLVM=$env:CIV5_LLVM,[string]$Loader)
+param([Parameter(Mandatory=$true)][string]$Game,[string]$LLVM=$env:CIV5_LLVM,[string]$Loader,[switch]$Release)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 if(!$Loader){$Loader=Join-Path (Split-Path $root) 'civ5-mod-loader'}
@@ -14,7 +14,7 @@ try{
     if($LASTEXITCODE){throw 'Compile profile test'}
     & "$LLVM\ld.lld.exe" -flavor link /subsystem:console /machine:x86 /nodefaultlib /nxcompat /base:0x35000000 /entry:start /out:Binding.exe Binding.o Win.lib
     if($LASTEXITCODE){throw 'Link profile test'}
-    $env:HG_CLIENT="$root\out\package\Host Guard\Civ5HostGuard.dll"
+    $env:HG_CLIENT=if($Release){"$root\out\official\package\Host Guard\Civ5HostGuard.dll"}else{"$root\out\package\Host Guard\Civ5HostGuard.dll"}
     $env:HG_LUA="$Game\lua51_Win32.dll"
     if((Get-FileHash -LiteralPath $env:HG_LUA).Hash -ne 'B310EE97D2C847E9D48E50DC4147471DC4D8714767586CBE2C1B8CCDF397A212'){throw 'Lua version mismatch'}
     foreach($exe in 'CivilizationV.exe','CivilizationV_DX11.exe','CivilizationV_Tablet.exe'){

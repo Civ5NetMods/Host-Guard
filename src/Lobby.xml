@@ -19,7 +19,7 @@
     <GridButton Style="SmallButton" Anchor="L,T" Offset="16,14" Size="168,32" ID="HGToggle" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGToggleText"  String="" /></GridButton>
     <Label Anchor="C,T" Offset="0,18" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGHeading" TruncateWidth="258" String="" />
     <GridButton Style="SmallButton" Anchor="R,T" Offset="16,14" Size="146,32" ID="HGAdd" Hidden="1"><Label ID="HGAddText" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" /></GridButton>
-    <GridButton Style="SmallButton" Anchor="R,T" Offset="16,396" Size="146,32" ID="HGClose" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGCloseText"  String="" /></GridButton>
+    <GridButton Style="SmallButton" Anchor="L,B" Offset="16,18" Size="146,32" ID="HGClose" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGCloseText"  String="" /></GridButton>
     <Label Anchor="C,T" Offset="0,56" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGNote" TruncateWidth="590" String="" />
     <Grid ID="HGRow1" Anchor="L,T" Offset="22,88" Size="596,46" Style="GridBlackIndent8" Hidden="1">
     <Label Anchor="L,T" Offset="14,3" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGName1" TruncateWidth="390" String="" />

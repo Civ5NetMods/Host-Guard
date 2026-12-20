@@ -23,6 +23,13 @@ foreach($name in 'Civ5HostGuard.dll','C5MLHostGuardSession.lua','C5MLHostGuardSe
 # Internet host with Back, Invite and Save visible. Leave one stock gap before Launch or Countdown.
 $room=[xml][IO.File]::ReadAllText("$Game\Assets\UI\FrontEnd\Multiplayer\StagingRoom.xml")
 $panel=[xml][IO.File]::ReadAllText("$hgPath\C5MLHostGuardLobby.xml")
+$close=$panel.SelectSingleNode('//*[@ID="HGClose"]')
+$prev=$panel.SelectSingleNode('//*[@ID="HGPrev"]')
+if($close.Anchor -ne 'L,B' -or $prev.Anchor -ne 'L,T'){throw 'Blacklist footer anchors'}
+$x,$y=$close.Offset.Split(',') -as [int[]]
+$w,$height=$close.Size.Split(',') -as [int[]]
+$px,$py=$prev.Offset.Split(',') -as [int[]]
+if($x+$w -ge $px -or [int]$close.ParentNode.Size.Split(',')[1]-$y-$height -ne $py){throw 'Blacklist footer alignment'}
 $stack=$room.SelectSingleNode('//*[@ID="BackButton"]/..')
 $grid=$room.SelectSingleNode('//*[@ID="MainGrid"]')
 function Get-LobbyX([string]$pair){return [int]$pair.Split(',')[0]}

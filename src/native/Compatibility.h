@@ -199,6 +199,9 @@ static int recognize(Byte *image,U at,U limit,Match *m){
     View v;v.image=image;v.at=at;v.limit=limit;
     if(!headers(&v)||BCryptOpenAlgorithmProvider(&v.provider,sha,0,0)<0)return 0;
     int ok=resolve(&v,m);
+#ifdef HG_PROFILE_RESULT
+    HG_PROFILE_RESULT(ok);
+#endif
     BCryptCloseAlgorithmProvider(v.provider,0);
     return ok;
 }

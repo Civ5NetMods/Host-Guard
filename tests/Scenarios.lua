@@ -277,7 +277,7 @@ assert(mods.Broken.state=="integrity" and mods.Repeat.state=="duplicate" and mod
 assert(not mods.Invalid and mods.Sample.state=="ready" and not mods.Sample.Lobby)
 assert(all.slot.order[5].version==10)
 all.ui.C5MLOpen.click()
-assert(all.ui.C5MLName5.text=="Sample  v10" and all.ui.C5MLToggle1.disabled)
+assert(all.ui.C5MLName5.text=="Sample" and all.ui.C5MLToggle1.disabled)
 assert(all.load(savedCode)("save",8) and all.sample==1 and all.published)
 local paint=all.load(panelCode)
 paint("refresh",{CalculateSize=noop,ReprocessAnchoring=noop},{{Root={}}},function()return 1 end)

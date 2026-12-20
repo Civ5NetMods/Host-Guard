@@ -1,5 +1,6 @@
 // Host Guard owns all Civ V-specific checks. Only the loader writes the slot.
 #include "Hooks.h"
+#include "C5MLCompatibility.h"
 #define HG_BUILD
 #include "HostGuard.h"
 typedef HG_U32 U;
@@ -40,7 +41,10 @@ static int readAccount(void *ctx,U *low,U *high){
     return 1;
 }
 #include "Crypto.h"
+static unsigned compatibility;
+#define HG_PROFILE_RESULT(ok) (compatibility=(ok)?C5ML_COMPAT_OK:C5ML_COMPAT_NONE)
 #include "Compatibility.h"
+__declspec(dllexport) unsigned __cdecl C5MLCompatibility(void){return compatibility;}
 extern void HG_AbandonSession(void);
 static int admission(C5MLCall *f){
     void *room=f->self,*peer=(void *)f->args[0];
