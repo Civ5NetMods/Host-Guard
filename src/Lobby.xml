@@ -1,5 +1,5 @@
 <Context Name="C5MLHostGuardLobby">
-<Instance Name="HGActionButton"><GridButton Style="SmallButton" Anchor="L,B" Offset="0,0" Size="168,32" ID="HGOpen" Hidden="1"><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGTitle"  String="" /></GridButton></Instance>
+<Instance Name="HGActionButton"><GridButton Style="SmallButton" Anchor="L,B" Offset="0,0" Size="140,32" ID="HGOpen" Hidden="1"><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGTitle"  String="" /></GridButton></Instance>
 <Instance Name="HGBanButton">
   <Container Anchor="L,T" Offset="0,0" Size="360,37" ConsumeMouse="0">
     <Button ID="HGInfo" Anchor="L,T" Offset="128,5" Size="32,32" Hidden="1" ConsumeMouse="1">

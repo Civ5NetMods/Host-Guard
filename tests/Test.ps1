@@ -20,6 +20,24 @@ foreach($name in 'Civ5HostGuard.dll','C5MLHostGuardSession.lua','C5MLHostGuardSe
  if([BitConverter]::ToString($record,$i,32).Replace('-','') -ne (Get-FileHash -LiteralPath "$hgPath\$name").Hash){throw $name}
  $i+=32
 }
+# Internet host with Back, Invite and Save visible. Leave one stock gap before Launch or Countdown.
+$room=[xml][IO.File]::ReadAllText("$Game\Assets\UI\FrontEnd\Multiplayer\StagingRoom.xml")
+$panel=[xml][IO.File]::ReadAllText("$hgPath\C5MLHostGuardLobby.xml")
+$stack=$room.SelectSingleNode('//*[@ID="BackButton"]/..')
+$grid=$room.SelectSingleNode('//*[@ID="MainGrid"]')
+function Get-LobbyX([string]$pair){return [int]$pair.Split(',')[0]}
+$width=Get-LobbyX $grid.Size
+$right=($width-(Get-LobbyX $stack.ParentNode.Size))/2+(Get-LobbyX $stack.Offset)
+foreach($id in 'BackButton','InviteButton','SaveButton'){
+ $right+=(Get-LobbyX $stack.SelectSingleNode("*[@ID='$id']").Size)+[int]$stack.Padding
+}
+$right+=Get-LobbyX $panel.SelectSingleNode('//*[@ID="HGOpen"]').Size
+foreach($id in 'LaunchButton','CountdownButton'){
+ $other=$grid.SelectSingleNode("*[@ID='$id']")
+ $gap=$width-(Get-LobbyX $other.Offset)-(Get-LobbyX $other.Size)-$right
+ if($gap -lt [int]$stack.Padding){throw "Insufficient space between HGOpen and $id ($gap px)"}
+ "PASS HGOpen to $id gap $gap px"
+}
 . "$Loader\tests\LuaVM.ps1" -Game $Game
 & "$hgRoot\Fixtures.ps1" -Loader $Loader
 & "$hgRoot\TestBanFilter.ps1" -Dll "$hgPath\Civ5HostGuard.dll"
