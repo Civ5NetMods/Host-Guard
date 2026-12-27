@@ -1,6 +1,16 @@
 param([string]$Source)
 if(!$Source){$Source=$PSScriptRoot}
 $ErrorActionPreference='Stop'
+$screen=[xml][IO.File]::ReadAllText("$Source\Session.xml")
+$play=[IO.File]::ReadAllText("$Source\InGame.lua")
+foreach($id in 'HGDecline','HGAccept'){
+ if(!$screen.SelectSingleNode("//GridButton[@ID='$id']/Label[@ID='$($id)Text']") -or
+    !$play.Contains("Controls.$($id)Text:SetText(") -or !$play.Contains("Controls.$id"+':RegisterCallback(')){throw "Game control missing $id"}
+}
+if(!$screen.SelectSingleNode('//Instance[@Name="HGScoreButton"]/Button[@ID="HGHammer" and @Size="24,24"]/Label[@ID="HGHammerIcon"]') -or
+   !$play.Contains('HGHammerIcon:SetText("[ICON_PRODUCTION]")') -or !$play.Contains('HGHammer:SetToolTipString(')){
+ throw 'Missing scoreboard hammer'
+}
 # Reject untranslated inline Cyrillic. Some Civ V contexts silently leave
 # XML literals blank. Use a named control and set its text in Lua instead.
 foreach($file in Get-ChildItem -LiteralPath $Source -File -Filter '*.xml'){
@@ -31,6 +41,7 @@ if(!$info.SelectSingleNode('./Image[@ID="HGInfoFrame" and @Texture="CityStateMet
 if(!$lua.Contains('setSteamLink(Controls.HGProfileID,Controls.HGProfileLink,Controls.HGProfileLine,p.id)')){throw 'Missing SteamID link'}
 foreach($i in 1..6){
  $row=$xml.SelectSingleNode("//Grid[@ID='HGRow$i']")
+ if(!$row.SelectSingleNode("./Box[@ID='HGLeaver$i' and @Hidden='1']/Label[@ID='HGLeaverText$i']")){throw "Missing leaver badge $i"}
  if(!$row.SelectSingleNode("./Label[@ID='HGID$i' and not(@FontStyle)]") -or
     !$row.SelectSingleNode("./Button[@ID='HGIDLink$i' and @ConsumeMouse='1']") -or
     !$row.SelectSingleNode("./Box[@ID='HGIDLine$i' and @ConsumeMouse='0']")){throw "Missing SteamID link on row $i"}

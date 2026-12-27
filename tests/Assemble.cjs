@@ -27,7 +27,7 @@ parts.push('local readCatalog=assert(package.loadlib(catalogPath,"luaopen_C5MLCa
 for(const [id,screen,fn] of [['hostCode','MPGameSetupScreen','cmlHost'],['savedCode','LoadMenu','cmlHost'],['cancelCode','JoiningRoom','cmlDispatch'],['panelCode','StagingRoom','cmlDispatch']]){
  value(id,fill(items[screen+'.lua'])+'\nreturn '+fn);
 }
-for(const [id,f] of [['lobby','Lobby.lua'],['session','Session.lua'],['xml','Lobby.xml']])
+for(const [id,f] of [['lobby','Lobby.lua'],['session','Session.lua'],['xml','Lobby.xml'],['gameXml','Session.xml']])
  value(id,get(path.join(pack,'C5MLHostGuard'+f)));
 parts.push(get(path.join(__dirname,'Scenarios.lua')).replace(/-- @test (\w+\.lua)/g,(_,name)=>get(path.join(__dirname,name))));
 process.stdout.write(Buffer.from(parts.join('\n')).toString('base64'));

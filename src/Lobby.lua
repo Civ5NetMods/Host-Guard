@@ -72,7 +72,7 @@ end
 do
   -- @include Policy.lua
   local authorError=uiText.authorError
-  local db, failed, entries, recent, page, pending, tab
+  local db, failed, entries, page, pending, tab
   local list, visible = {}, {}
   local function hosting()
     return Matchmaking.IsHost() and PreGame.IsInternetGame() and not PreGame.IsHotSeatGame()
@@ -88,16 +88,6 @@ do
   end
   local function enabled()
     return hosting() and available() and ready()
-  end
-  local function account(id)
-    if type(id)~="string" or #id~=17 or not id:match("^%d+$") then return end
-    local n=(tonumber(id:sub(1,9))-765611979)*100000000 + tonumber(id:sub(10))-60265728
-    if n<1 or n>4294967295 then return end
-    if n>=2147483648 then n=n-4294967296 end
-    return n
-  end
-  local function clean(name)
-    return (tostring(name or ""):gsub("[%[%]%c]"," "):gsub("^%s+",""):gsub("%s+$",""))
   end
   local function player(pid)
     if not pid or pid<0 or pid==Matchmaking.GetLocalID() or
@@ -161,6 +151,7 @@ do
     end
     if not ready() then return false end
     entries=fresh
+    hgEntry().hgMatch=nil
     restoreOrder()
     print("HG_AUTO lobby=list-ready")
     return true
@@ -201,7 +192,6 @@ do
   function HG.reset()
     release()
     hide()
-    recent={}
     entries=nil
     db=nil
     failed=false
@@ -267,13 +257,11 @@ do
     slot.HGInfo:SetHide(not who)
     if not who then slot.HGInfoGlow:SetHide(true) end
     if not who then return end
+    recordGuest(hgEntry(),who.id,who.name)
     remember(who.id,who.rawName)
     slot.HGBanText:SetText(uiText.ban)
-    if not recent then recent={} end
-    for _,v in ipairs(recent) do if v.id==who.id then v.name=who.name;return end end
-    table.insert(recent,1,who)
-    if #recent>48 then table.remove(recent) end
   end
+  function HG.snapshot() safe(reconcile) end
   local panelNote
   local function panel(mode,n,note)
     if not enabled() then hide(); return end
@@ -291,7 +279,7 @@ do
       if mode=="bans" then
         for _,i in ipairs(banOrder) do table.insert(list,entries[i]) end
       else
-        for _,v in ipairs(recent or {}) do if not lookup(v.id) then table.insert(list,v) end end
+        for _,v in ipairs(hgEntry().hgRecent or {}) do table.insert(list,v) end
       end
     end
     Controls.HGHeading:SetText((mode=="bans" and uiText.banList or uiText.recent).."  ·  "..#list)
@@ -311,7 +299,9 @@ do
       if v then
         Controls["HGName"..i]:SetText(v.name~="" and v.name or uiText.player)
         setSteamLink(Controls["HGID"..i],Controls["HGIDLink"..i],Controls["HGIDLine"..i],v.id)
-        Controls["HGActionText"..i]:SetText(mode=="bans" and uiText.unban or uiText.ban)
+        Controls["HGLeaver"..i]:SetHide(mode~="recent" or not v.leaver)
+        Controls["HGLeaverText"..i]:SetText(uiText.leaver)
+        Controls["HGActionText"..i]:SetText(lookup(v.id) and uiText.unban or uiText.ban)
       end
     end
     Controls.HGShade:SetHide(false)
@@ -431,7 +421,8 @@ do
       Controls.HGNote:SetText(requestOverlay(v.id) or panelNote)
     end)
     Controls["HGAction"..row]:RegisterCallback(Mouse.eLClick,function()
-      ask(visible[row],tab=="bans",true)
+      local v=visible[row]
+      if v then ask(v,lookup(v.id)~=nil,true) end
     end)
   end
   HG.reset()
@@ -451,6 +442,7 @@ local function refresh(stack,slots,resolve)
 end
 return {
     refresh=refresh, reset=HG.reset, suspend=HG.suspend,
+    beforeLaunch=HG.snapshot,
     leave=HG.leave,
     slot=function(slot,pid)
         local row=rows[slot.Root]

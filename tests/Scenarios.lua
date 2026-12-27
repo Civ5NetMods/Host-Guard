@@ -189,6 +189,7 @@ if lifetimeTest then return lifetimeTest(run,hostCode,panelCode,action,main) end
 -- @test ProfileTest.lua
 -- @test NameHistoryTest.lua
 -- @test ResidentLobbyTest.lua
+-- @test InGameTest.lua
 local a=run()
 local c=a.ui
 assert(a.slot.items.HostGuard.state=="ready" and a.loads==1 and a.cleanups==1)

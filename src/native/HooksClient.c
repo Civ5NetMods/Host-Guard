@@ -97,6 +97,9 @@ HG_API int luaopen_Civ5HostGuard(lua_State *L){
     lua_pushstring(L,"HostGuardNetwork");
     lua_pushcclosure(L,info,0);
     lua_rawset(L,-3);
+    lua_pushstring(L,"C5MLSessionInGame");
+    lua_pushinteger(L,1);
+    lua_rawset(L,-3);
     return 1;
 }
 int __stdcall DllMain(void *module,unsigned reason,void *reserved){

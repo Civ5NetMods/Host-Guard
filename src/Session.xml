@@ -1,1 +1,19 @@
-<Context Name="C5MLGuardSession"><Label ID="HGSession" Anchor="L,T" Hidden="1" String="" /></Context>
+<Context Name="C5MLGuardSession">
+  <Label ID="HGSession" Anchor="L,T" Hidden="1" String="" />
+  <Instance Name="HGScoreButton">
+    <Button ID="HGHammer" Anchor="C,C" Size="24,24" Hidden="1" ConsumeMouse="1">
+      <Label ID="HGHammerIcon" Anchor="C,C" Font="TwCenMT18" String="" ConsumeMouse="0" />
+    </Button>
+  </Instance>
+  <Grid ID="HGPrompt" Anchor="C,C" Size="510,224" Style="Grid9DetailFive140" Hidden="1" ConsumeMouse="1">
+    <Label ID="HGPromptTitle" Anchor="C,T" Offset="0,24" Font="TwCenMT22" ColorSet="Gold_Medal" String=""/>
+    <Label ID="HGPromptPlayer" Anchor="C,T" Offset="0,59" Font="TwCenMT20" TruncateWidth="448" String=""/>
+    <Label ID="HGPromptNote" Anchor="C,T" Offset="0,99" WrapWidth="442" Font="TwCenMT16" String=""/>
+    <GridButton ID="HGDecline" Anchor="L,B" Offset="64,30" Size="172,36" Style="SmallButton">
+      <Label ID="HGDeclineText" Anchor="C,C" Font="TwCenMT18" String="" ConsumeMouse="0"/>
+    </GridButton>
+    <GridButton ID="HGAccept" Anchor="R,B" Offset="64,30" Size="172,36" Style="SmallButton">
+      <Label ID="HGAcceptText" Anchor="C,C" Font="TwCenMT18" String="" ConsumeMouse="0"/>
+    </GridButton>
+  </Grid>
+</Context>

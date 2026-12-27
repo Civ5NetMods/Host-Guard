@@ -20,15 +20,14 @@ $managedBuild=$true
 & "$PSScriptRoot\Native.ps1" -Destination $dest -Loader $Loader -Managed:$managedBuild
 [IO.File]::Copy("$PSScriptRoot\Lobby.xml","$dest\C5MLHostGuardLobby.xml",$true)
 [IO.File]::Copy("$PSScriptRoot\Session.xml","$dest\C5MLHostGuardSession.xml",$true)
-$policy=[IO.File]::ReadAllText("$PSScriptRoot\Policy.lua")
+$policy=[IO.File]::ReadAllText("$PSScriptRoot\Policy.lua")+"`n"+[IO.File]::ReadAllText("$PSScriptRoot\History.lua")
 foreach($n in 'Session','Lobby'){
  $body=[IO.File]::ReadAllText("$PSScriptRoot\$n.lua")
- if($n -eq 'Lobby'){
-  foreach($name in 'Strings','Aliases','NameHistory','Profile','PlayerSearch'){
+ $includes=if($n -eq 'Lobby'){@('Strings','Aliases','NameHistory','Profile','PlayerSearch')}else{@('InGame','Strings')}
+ foreach($name in $includes){
     $marker="-- @include $name.lua"
     if(!$body.Contains($marker)){throw $marker}
     $body=$body.Replace($marker,[IO.File]::ReadAllText("$PSScriptRoot\$name.lua"))
-  }
  }
  $marker='-- @include Policy.lua'
  if($body.IndexOf($marker) -lt 0 -or $body.IndexOf($marker) -ne $body.LastIndexOf($marker)){throw "Policy include in $n"}

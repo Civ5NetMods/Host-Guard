@@ -76,6 +76,8 @@ static void exercise(void *lua,void *dll,const C5MLHooks *h){
     CHECK(init(L)==1);
     get(L,1,"HostGuardNetwork");
     CHECK(!call(L,0,4,0) && number(L,2)==6);
+    get(L,1,"C5MLSessionInGame");
+    CHECK(number(L,-1)==1);
     get(L,1,"HostGuardBegin");
     CHECK(!call(L,0,1,0) && number(L,-1)>0);
     get(L,1,"C5MLCanToggle");

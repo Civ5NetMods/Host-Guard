@@ -1,5 +1,8 @@
 -- Included in the UI context at build time. English is the fallback.
-local okLanguage,language=pcall(function() return Locale.GetCurrentLanguage().Type end)
+local okLanguage,language=pcall(function()
+    local lang=Locale.GetCurrentLanguage()
+    return type(lang)=="table" and lang.Type or lang
+end)
 language=okLanguage and tostring(language):lower():gsub("-","_"):gsub("^language_","") or ""
 local ru=language=="ru" or language:sub(1,3)=="ru_"
 local function localized(russian,english)
@@ -34,9 +37,18 @@ local uiText={
     recent=localized("Недавние игроки","Recent players"),
     loadFailed=localized("Не удалось загрузить список. Баны отключены.","Could not load the list. Bans are disabled."),
     noBans=localized("Заблокированных игроков пока нет.","No players are banned."),
-    noRecent=localized("Новых игроков в этом лобби пока нет.","No new players in this lobby yet."),
+    noRecent=localized("С момента запуска игры гостей ещё не было.","No guests since the game started."),
     savedBans=localized("Блокировки сохраняются между партиями.","Bans carry over between games."),
-    recentTip=localized("Здесь можно забанить даже тех, кто уже вышел.","You can ban players even after they leave."),
+    recentTip=localized("Все гости с момента запуска Civilization V.","All guests since you started Civilization V."),
+    leaver=localized("Ливер","Leaver"),
+    markLeaver=localized("Пометить как ливера?","Mark as a leaver?"),
+    markNote=localized("Игрок отключился первым. Метка останется до закрытия игры. Блокировки не будет.","This player disconnected first. The label lasts until you close the game. It does not ban the player."),
+    yes=localized("Да","Yes"),
+    no=localized("Нет","No"),
+    futureBan=localized("Запретить вход в следующие лобби","Ban from future lobbies"),
+    futureEffect=localized("Игрок продолжит эту партию. В следующие лобби он не сможет войти до разблокировки.","This player can finish the current game. They cannot join your next lobbies until unbanned."),
+    futureSaved=localized("Игрок добавлен в чёрный список для следующих лобби.","Player banned from future lobbies."),
+    changedPlayer=localized("Состав изменился. Бан не сохранён.","The roster changed. Ban not saved."),
     player=localized("Игрок","Player"),
     unban=localized("Разбанить","Unban"),
     cannotBan=localized("Блокировка недоступна","Ban unavailable"),

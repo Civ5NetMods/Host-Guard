@@ -28,18 +28,27 @@
     end
   end
   local function reconcile(disconnected)
-    if not next(visits) then return end
+    local track=entries and enabled()
+    if not track and not next(visits) then return end
     -- Refresh can run before the slot controls are updated. Read the actual
     -- roster to distinguish a seat swap from a player leaving the lobby.
     local roster=Matchmaking.GetPlayerList()
-    local present,unknown={},{}
+    local present,unknown,ids={},{},{}
     for _,info in ipairs(roster or {}) do
       local pid=info.playerID
       if pid and pid>=0 and pid~=Matchmaking.GetLocalID() and Network.IsPlayerConnected(pid) then
         local who=safe(player,pid)
-        if who then present[who.id]=pid else unknown[pid]=true end
+        if who then
+          present[who.id]=pid
+          if track and pid~=disconnected then
+            recordGuest(hgEntry(),who.id,who.name)
+            ids[pid]=who.id
+          end
+        else unknown[pid]=true end
       end
     end
+    -- Saved games skip beforeLaunch. Keep a plain snapshot without UI handles.
+    if track and roster then hgEntry().hgMatch={roster=ids} end
     for id,v in pairs(visits) do
       local pid=present[id]
       if pid and pid~=disconnected then
