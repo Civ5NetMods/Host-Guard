@@ -38,7 +38,7 @@ Host Guard помогает хосту управлять интернет-ло�
 
 - Блокировка игроков из лобби и списка недавних игроков.
 - В «Недавних игроках» остаются гости всех ваших лобби и партий с момента запуска игры. Повторный вход обновляет ник. После закрытия игры список и метки «Ливер» сбрасываются. Баны сохраняются.
-- В партии нажмите на молоток рядом с игроком в таблице счёта и подтвердите бан. Игрок продолжит партию. Блокировка действует со следующего лобби до разбана.
+- В партии нажмите на красный знак запрета со светлой полосой рядом с игроком в таблице счёта и подтвердите бан. Игрок продолжит партию. Блокировка действует со следующего лобби до разбана.
 - При первом отключении гостя за партию можно пометить его как ливера. Отключение может быть вызвано обрывом связи. Метка ставится вручную и не блокирует игрока.
 - Добавление в чёрный список по SteamID64 или ссылке на профиль Steam, даже если игрока нет в лобби.
 - Чёрный список на 1 024 игрока с возможностью снять блокировку. На автора мода блокировка не распространяется.
@@ -84,7 +84,7 @@ Host Guard requires Net Mod Loader to work.
 
 - Ban players from the lobby or the recent players list.
 - Recent players includes guests from all your lobbies and games since launch. Rejoining updates their name. Closing Civilization V clears the list and leaver labels. Bans persist.
-- Click the hammer beside a guest in the scoreboard and confirm to ban them from future lobbies. They can finish the current game. The ban stays in effect until lifted.
+- Click the red no-entry sign beside a guest in the scoreboard and confirm to ban them from future lobbies. They can finish the current game. The ban stays in effect until lifted.
 - When the first guest disconnects, you can mark them as a leaver. A disconnect can also be a network failure. The label is manual and does not ban the player.
 - Add players to the ban list by SteamID64 or Steam profile link, even when they’re outside the lobby.
 - Manage up to 1,024 bans and unban players at any time. The mod author is exempt from bans.
