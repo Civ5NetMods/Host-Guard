@@ -3,13 +3,16 @@ if(!$Source){$Source=$PSScriptRoot}
 $ErrorActionPreference='Stop'
 $screen=[xml][IO.File]::ReadAllText("$Source\Session.xml")
 $play=[IO.File]::ReadAllText("$Source\InGame.lua")
-foreach($id in 'HGDecline','HGAccept'){
- if(!$screen.SelectSingleNode("//GridButton[@ID='$id']/Label[@ID='$($id)Text']") -or
+foreach($id in 'HGLeft','HGRight'){
+ $anchor=if($id -eq 'HGLeft'){'L,B'}else{'R,B'}
+ if(!$screen.SelectSingleNode("//GridButton[@ID='$id' and @Anchor='$anchor']/Label[@ID='$($id)Text']") -or
     !$play.Contains("Controls.$($id)Text:SetText(") -or !$play.Contains("Controls.$id"+':RegisterCallback(')){throw "Game control missing $id"}
 }
-if(!$screen.SelectSingleNode('//Instance[@Name="HGScoreButton"]/Button[@ID="HGHammer" and @Size="24,24"]/Label[@ID="HGHammerIcon"]') -or
-   !$play.Contains('HGHammerIcon:SetText("[ICON_PRODUCTION]")') -or !$play.Contains('HGHammer:SetToolTipString(')){
- throw 'Missing scoreboard hammer'
+$ban=$screen.SelectSingleNode('//Instance[@Name="HGScoreButton"]/Button[@ID="HGScoreBan" and @Size="24,24" and @Texture="IconFrame24Delete.DDS" and @ConsumeMouse="1" and not(@NoStateChange)]')
+if(!$ban -or !$ban.SelectSingleNode('./Container[@ID="HGBanSeal"]/Box[@ID="HGBanBar" and @Size="12,4"]') -or
+   !$ban.SelectSingleNode('./ShowOnMouseOver/Box') -or $ban.SelectSingleNode('.//*[self::Box or self::Container][not(@ConsumeMouse="0")]') -or
+   $play.Contains('[ICON_PRODUCTION]') -or !$play.Contains('HGScoreBan:SetToolTipString(') -or !$play.Contains('HGScoreBan:RegisterCallback(Mouse.eLClick,')){
+ throw 'Invalid scoreboard ban button or mouse states'
 }
 # Reject untranslated inline Cyrillic. Some Civ V contexts silently leave
 # XML literals blank. Use a named control and set its text in Lua instead.

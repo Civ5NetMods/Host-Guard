@@ -66,11 +66,11 @@ local function show(v,leave)
     Controls.HGPromptTitle:SetText(leave and uiText.markLeaver or uiText.confirmBan)
     Controls.HGPromptPlayer:SetText((v.name~="" and v.name or uiText.player).."  ·  "..v.nation)
     Controls.HGPromptNote:SetText(leave and uiText.markNote or uiText.futureEffect)
-    Controls.HGDeclineText:SetText(leave and uiText.no or uiText.cancel)
-    Controls.HGAcceptText:SetText(leave and uiText.yes or uiText.ban)
+    Controls.HGLeftText:SetText(leave and uiText.yes or uiText.cancel)
+    Controls.HGRightText:SetText(leave and uiText.no or uiText.ban)
     Controls.HGPrompt:SetHide(false)
 end
-local function answer(yes)
+local function answer(left)
     local action=pending
     pending=nil
     Controls.HGPrompt:SetHide(true)
@@ -78,8 +78,8 @@ local function answer(yes)
     local v=action.guest
     if action.leave then
         match.question=nil
-        if yes then entry.hgIndex[v.id].leaver=true end
-    elseif yes then
+        if left then entry.hgIndex[v.id].leaver=true end
+    elseif not left then
         local current=getGuest(v.pid)
         if current and current.id==v.id then
             local ok,message=pcall(saveBan,current)
@@ -88,14 +88,13 @@ local function answer(yes)
     end
     if match.question then show(match.question,true) end
 end
-Controls.HGAccept:RegisterCallback(Mouse.eLClick,function() answer(true) end)
-Controls.HGDecline:RegisterCallback(Mouse.eLClick,function() answer(false) end)
-local function hammer(pid,parent)
+Controls.HGLeft:RegisterCallback(Mouse.eLClick,function() answer(true) end)
+Controls.HGRight:RegisterCallback(Mouse.eLClick,function() answer(false) end)
+local function scoreBan(pid,parent)
     local b={}
     ContextPtr:BuildInstanceForControl("HGScoreButton",b,parent)
-    b.HGHammerIcon:SetText("[ICON_PRODUCTION]")
-    b.HGHammer:SetToolTipString(uiText.futureBan)
-    b.HGHammer:RegisterCallback(Mouse.eLClick,function()
+    b.HGScoreBan:SetToolTipString(uiText.futureBan)
+    b.HGScoreBan:RegisterCallback(Mouse.eLClick,function()
         if not active() or pending or buttons[pid]~=b then return end
         local v=getGuest(pid)
         if not v or v.id~=b.id then notify(uiText.changedPlayer);return end
@@ -115,11 +114,11 @@ local function refresh()
         local parent=rows[pid] and rows[pid].HostBox
         if v then
             match.guests[pid]=v
-            if parent and (not b or b.parent~=parent) then b=hammer(pid,parent) end
+            if parent and (not b or b.parent~=parent) then b=scoreBan(pid,parent) end
         end
         if b and b.parent==parent then
             b.id=v and v.id
-            b.HGHammer:SetHide(not v)
+            b.HGScoreBan:SetHide(not v)
         end
     end
     if match.question then show(match.question,true) end
@@ -128,7 +127,7 @@ local function disconnected(pid)
     if not active() or not pid then return end
     local v=match.guests[pid]
     match.guests[pid],match.roster[pid]=nil,nil
-    if buttons[pid] then buttons[pid].HGHammer:SetHide(true) end
+    if buttons[pid] then buttons[pid].HGScoreBan:SetHide(true) end
     if not v or match.asked or (Network.IsPlayerKicked and Network.IsPlayerKicked(pid)) then return end
     match.asked=true
     match.question=v
@@ -137,7 +136,7 @@ end
 local function stop()
     for _,pair in ipairs(subscriptions) do pcall(pair[1].Remove,pair[2]) end
     subscriptions={}
-    for _,b in pairs(buttons) do pcall(function() b.HGHammer:SetHide(true) end) end
+    for _,b in pairs(buttons) do pcall(function() b.HGScoreBan:SetHide(true) end) end
     pending=nil
     Controls.HGPrompt:SetHide(true)
     if entry.hgWorld==screen then entry.hgWorld=nil end

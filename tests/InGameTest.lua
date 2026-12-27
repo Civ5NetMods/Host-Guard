@@ -44,9 +44,8 @@ do
             for i=0,3 do build(i) end
             function ctx:BuildInstanceForControl(kind,b,parent)
                 assert(kind=="HGScoreButton")
-                b.HGHammer=control()
-                b.HGHammerIcon=control()
-                parent.hammer=b
+                b.HGScoreBan=control()
+                parent.banButton=b
             end
             for id in gameXml:gmatch('ID="(HG%w+)"') do ui[id]=control() end
             local link={entry=entry,kind="InGame",playerRows=function()return score end}
@@ -79,39 +78,39 @@ do
         end
         noSteam=true
         local ev,c,s=play()
-        local b=s[1].HostBox.hammer
-        assert(not s[0].HostBox.hammer and not s[3].HostBox.hammer)
-        assert(b.HGHammerIcon.text=="[ICON_PRODUCTION]" and not b.HGHammer.hidden and b.HGHammer.tip~="")
-        b.HGHammer.click()
+        local b=s[1].HostBox.banButton
+        assert(not s[0].HostBox.banButton and not s[3].HostBox.banButton)
+        assert(not b.HGScoreBan.hidden and b.HGScoreBan.tip and #b.HGScoreBan.tip>0)
+        b.HGScoreBan.click()
         assert(c.HGPrompt.hidden==false and c.HGPromptPlayer.text=="Guest  ·  Greece")
-        assert(c.HGAcceptText.text==(ru and "Забанить" or "Ban") and c.HGDeclineText.text==(ru and "Отмена" or "Cancel"))
-        c.HGDecline.click()
+        assert(c.HGRightText.text==(ru and "Забанить" or "Ban") and c.HGLeftText.text==(ru and "Отмена" or "Cancel"))
+        c.HGLeft.click()
         assert(not r.bans.Ban2)
         noSteam=false
-        b.HGHammer.click()
+        b.HGScoreBan.click()
         opt.players[1]=two
-        c.HGAccept.click()
+        c.HGRight.click()
         assert(not r.bans.Ban2)
         opt.players[1]=one
         update.send()
         opt.readonly=true
-        b.HGHammer.click()
-        c.HGAccept.click()
+        b.HGScoreBan.click()
+        c.HGRight.click()
         assert(not r.bans.Ban2)
         opt.readonly=false
-        b.HGHammer.click()
-        c.HGAccept.click()
+        b.HGScoreBan.click()
+        c.HGRight.click()
         assert(r.bans.Ban2==one.." Guest" and r.slots[1]==0 and r.kicks==0)
-        b.HGHammer.click()
-        c.HGAccept.click()
+        b.HGScoreBan.click()
+        c.HGRight.click()
         assert(not r.bans.Ban3)
         human[1]=false
         disconnected.send(1)
         disconnected.send(2)
         assert(not c.HGPrompt.hidden and c.HGPromptPlayer.text=="Guest  ·  Greece")
-        assert(c.HGAcceptText.text==(ru and "Да" or "Yes") and c.HGDeclineText.text==(ru and "Нет" or "No"))
+        assert(c.HGLeftText.text==(ru and "Да" or "Yes") and c.HGRightText.text==(ru and "Нет" or "No"))
         assert(c.HGPromptTitle.text==(ru and "Пометить как ливера?" or "Mark as a leaver?"))
-        c.HGAccept.click()
+        c.HGLeft.click()
         assert(entry.hgIndex[one].leaver and not entry.hgIndex[two].leaver)
         ev.unload()
         assert(disconnected.empty() and update.empty())
@@ -141,11 +140,11 @@ do
         kicked=false
         disconnected.send(2)
         assert(c.HGPromptPlayer.text=="Guest  ·  India")
-        c.HGDecline.click()
+        c.HGRight.click()
         assert(not entry.hgIndex[two].leaver)
         hosting=false
         ev.hostChanged()
-        assert(s[2].HostBox.hammer.HGHammer.hidden and disconnected.empty())
+        assert(s[2].HostBox.banButton.HGScoreBan.hidden and disconnected.empty())
         ev.unload()
         assert(not run().slot.items.HostGuard.hgRecent)
     end

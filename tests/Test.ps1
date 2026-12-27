@@ -7,6 +7,14 @@ if(!$Loader){
 $ErrorActionPreference='Stop'
 $hgRoot=$PSScriptRoot
 $hgPath=Join-Path (Split-Path $hgRoot) 'out\package\Host Guard'
+$score=[xml][IO.File]::ReadAllText("$Game\Assets\UI\InGame\WorldView\MPList.xml")
+$sessionUI=[xml][IO.File]::ReadAllText("$hgPath\C5MLHostGuardSession.xml")
+$kick=$score.SelectSingleNode('//Button[@ID="KickButton"]')
+$ban=$sessionUI.SelectSingleNode('//Button[@ID="HGScoreBan"]')
+foreach($attr in 'Size','Offset','Anchor','Texture','NoStateChange'){
+ if($kick.GetAttribute($attr) -ine $ban.GetAttribute($attr)){throw "Scoreboard button differs from kick button in $attr"}
+}
+if($score.SelectSingleNode('//Box[@ID="HostBox"]').Size -ne $score.SelectSingleNode('//Box[@ID="KickBox"]').Size){throw 'Scoreboard slot size'}
 $xml=[xml][IO.File]::ReadAllText("$hgPath\HostGuard.modinfo")
 $sourceMod=[xml][IO.File]::ReadAllText("$hgRoot\..\src\HostGuard.modinfo")
 if($xml.Mod.version -cne '1' -or $xml.Mod.Properties.ModuleVersion -cne $sourceMod.Mod.Properties.ModuleVersion -or $xml.Mod.Properties.Name -cne 'Host Guard'){throw 'Wrong version or name'}
