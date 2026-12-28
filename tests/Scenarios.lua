@@ -2,6 +2,8 @@ local function noop() end
 local function control()
     return {SetHide=function(c,v)c.hidden=v end,SetText=function(c,v)c.text=v end,
         SetDisabled=function(c,v)c.disabled=v end,SetOffsetVal=function(c,x,y)c.x=x;c.y=y end,SetOffsetX=function(c,v)c.x=v end,SetToolTipString=function(c,v)c.tip=v end,SetColorByName=function(c,v)c.color=v end,SetTexture=noop,
+        SetTextureOffsetVal=noop,GetScrollValue=function()return 0 end,SetScrollValue=noop,
+        CalculateInternalSize=noop,CalculateSize=noop,ReprocessAnchoring=noop,
         UnloadTexture=noop,RegisterCallback=function(c,_,f)c.click=f end}
 end
 local function run(opt)
@@ -27,7 +29,12 @@ local function run(opt)
     }
     local env={
         PopupPriority=priority,Controls=ui,Mouse={eLClick=1,eRClick=2,eMouseEnter=3,eMouseExit=4}, ContentType={GAMEPLAY=1},ContentManager={IsActive=function(id,t)return not opt.noBNW and id=="6DA07636-4123-4018-B643-6575B4EC336B" and t==1 end},
-        ContextPtr={SetUpdate=opt.menuTick and function(_,cb)r.menuTick=cb end,IsHotLoad=function()return opt.hot end,SetInputHandler=function(_,cb)r.input=cb end,SetShowHideHandler=noop},
+        ContextPtr={BuildInstanceForControl=function(_,name,row,stack)
+            assert(name=="C5MLModuleRow" and stack==ui.C5MLList)
+            stack.count=(stack.count or 0)+1
+            local index=stack.count
+            setmetatable(row,{__index=function(_,id)return ui[id..index] end})
+        end,SetUpdate=opt.menuTick and function(_,cb)r.menuTick=cb end,IsHotLoad=function()return opt.hot end,SetInputHandler=function(_,cb)r.input=cb end,SetShowHideHandler=noop},
         KeyEvents={KeyDown=1,KeyUp=2},Keys={VK_ESCAPE=27,V=86,VK_RETURN=13},Locale={GetCurrentLanguage=function()return {Type=opt.lang or "ru_RU"}end},
         Network={IsDedicatedServer=function()return opt.server end,IsPlayerConnected=function()return true end},
         UI={GetVersionInfo=function()return "1.0.3.279 "..mode end,IsTouchScreenEnabled=function()return touch end,CheckForCommandLineInvitation=noop},
@@ -174,7 +181,10 @@ if id=="HGInfo" then instance[id].RegisterCallback=function(c,e,f) if e==3 then 
             active={}
         end
     }
-    r.reload=function()load(opt.main or main)end
+    r.reload=function()
+        ui.C5MLList.count=nil
+        load(opt.main or main)
+    end
     r.reload()
     r.ui,r.slot,r.prefs,r.bans,r.exec,r.load=ui,priority[key],preferences,bans,execute,load
     assert(priority.MainMenu==0 and priority.LegalScreen==1 and ui.C5MLOpen.click)
@@ -208,7 +218,7 @@ c.C5MLToggle1.click()
 assert(c.C5MLFooter.text=="")
 print("PASS restart reminder only for pending changes, cleared on undo")
 assert(c.C5MLTitle.text=="Сетевые модификации от Civ5NetMods")
-assert(c.C5MLCloseLabel.text=="Назад" and c.C5MLPage.hidden)
+assert(c.C5MLCloseLabel.text=="Назад" and (c.C5MLList.count==1 or c.C5MLPage.hidden))
 c.C5MLClose.click()
 assert(c.C5MLOverlay.hidden)
 c.C5MLOpen.click()
@@ -298,7 +308,7 @@ assert(run({noDB=true}).slot.items.HostGuard.state=="storage")
 assert(run({server=true}).activations==0 and run({hot=true}).activations==0)
 local empty=run({none=true})
 empty.ui.C5MLOpen.click()
-assert(empty.loads==0 and empty.ui.C5MLRow1.hidden and empty.load(hostCode)("save",6))
+assert(empty.loads==0 and not empty.ui.C5MLList.count and empty.load(hostCode)("save",6))
 for _,case in ipairs({{empty=true},{incomplete=true}}) do
     local v=run(case)
     assert(v.load(savedCode)("save",6) and v.published)
