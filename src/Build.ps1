@@ -40,6 +40,7 @@ if(!$id){throw 'Missing or invalid AUTHOR_ID in Policy.lua'}
 foreach($file in $xml.Mod.Files.File){
  $file.SetAttribute('md5',(Get-FileHash -LiteralPath (Join-Path $dest $file.InnerText) -Algorithm MD5).Hash)
 }
+Add-ModuleIcon -Metadata $xml -Path $dest -Source "$PSScriptRoot\Icon.dds" -Release:$Release
 [IO.File]::WriteAllText("$dest\HostGuard.modinfo",$xml.OuterXml,$utf)
 $record=[IO.File]::ReadAllBytes("$dest\C5ML.module")
 $key=if($Release){Open-ReleaseSigner Modules}else{Open-LabSigner}
