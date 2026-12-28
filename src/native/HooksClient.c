@@ -66,14 +66,28 @@ static int admission(C5MLCall *f){
     }
     return 0;
 }
-__declspec(dllexport) const C5MLHooks *C5MLBindHooks(const C5MLHookService *s){
+static const C5MLHooks *describeHooks(Byte *image,OriginalSlot lookup){
     static C5MLHook hook;
     static const C5MLHooks set={sizeof set,C5ML_HOOK_ABI,1,&hook,HG_AbandonSession};
-    if(!s || s->size!=sizeof *s || s->abi!=C5ML_HOOK_ABI || bridge || !profile(s->image))return 0;
+    if(bridge || !sharedProfile(image,lookup))return 0;
     void **owner=LOAD(*manager);
     if(owner && owner[0])return 0;
     hook=(C5MLHook){C5ML_INT_PTR_PTR_WORD,(void **)entry,original,admission};
     return &set;
+}
+__declspec(dllexport) const C5MLHooks *C5MLBindHooks(const C5MLHookService *s){
+    if(!s || s->size!=sizeof *s || s->abi!=C5ML_HOOK_ABI)return 0;
+    return describeHooks(s->image,0);
+}
+__declspec(dllexport) const C5MLHooksV2 *C5MLBindHooksV2(const C5MLHookServiceV2 *s){
+    // Keep the peer intact. Only the payload and length can be cleared.
+    static const C5MLRule rule={C5ML_FILTER,0,(1u<<1)|(1u<<2),0};
+    static C5MLHooksV2 shared={sizeof shared,C5ML_SHARED_ABI,1,0,HG_AbandonSession,&rule,0};
+    if(!s || s->size!=sizeof *s || s->abi!=C5ML_SHARED_ABI || !s->original)return 0;
+    const C5MLHooks *set=describeHooks(s->image,s->original);
+    if(!set)return 0;
+    shared.items=set->items;
+    return &shared;
 }
 extern int OpenGuardTable(lua_State *);
 __declspec(dllimport) void lua_pushinteger(lua_State *,int);

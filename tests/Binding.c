@@ -59,6 +59,11 @@ static void relocate(Byte *base){
 }
 // Stand-in for the loader pointer, never called.
 static void marker(void){}
+static void **boundSlot,*boundOriginal;
+static U lookup(U address,U observed){
+    if(address==(U)boundSlot && observed==(U)marker)return (U)boundOriginal;
+    return observed;
+}
 static void exercise(void *lua,void *dll,const C5MLHooks *h){
     void *(*create)(void)=GetProcAddress(lua,"luaL_newstate");
     void (*close)(void *)=GetProcAddress(lua,"lua_close");
@@ -114,6 +119,19 @@ void start(void){
         CHECK(h->items && h->items->shape==C5ML_INT_PTR_PTR_WORD && h->items->handle);
         CHECK(h->items->entry && *h->items->entry==h->items->original && h->items->original);
         CHECK(h->ownerGone);
+        C5MLBindHooksV2Fn shared=GetProcAddress(dll,"C5MLBindHooksV2");
+        C5MLHookServiceV2 v2={sizeof v2,C5ML_SHARED_ABI,data,0};
+        CHECK(shared && !shared(0) && !shared(&v2));
+        boundSlot=h->items->entry;boundOriginal=h->items->original;
+        U old;
+        CHECK(VirtualProtect(boundSlot,4,8,&old));
+        *boundSlot=marker;
+        v2.original=lookup;
+        const C5MLHooksV2 *set=shared(&v2);
+        CHECK(set && set->count==1 && set->items->entry==boundSlot && set->items->original==boundOriginal);
+        CHECK(set->rules[0].phase==C5ML_FILTER && set->rules[0].writes==6 && set->ownerGone==h->ownerGone);
+        *boundSlot=boundOriginal;
+        CHECK(VirtualProtect(boundSlot,4,old,&old));
         exercise(lua,dll,h);
         CHECK(FreeLibrary(dll));
     }

@@ -6,7 +6,8 @@ typedef struct {U length,count; Byte sha[32]; Operand operands[96];} Evidence;
 typedef struct {int displacement; U length,lead; Byte sha[32];} Label;
 typedef struct {U constructor,factory,layout,role; Evidence proof[8];} Family;
 typedef struct {U start,size;} Span;
-typedef struct {Byte *image; U at,limit; Span part[4]; void *provider;} View;
+typedef U (*OriginalSlot)(U,U);
+typedef struct {Byte *image; U at,limit; Span part[4]; void *provider; OriginalSlot original;} View;
 typedef struct {U slot,handler,role,account,session,owner;} Match;
 #include "Evidence.h"
 #define NEL(x) (sizeof(x)/sizeof((x)[0]))
@@ -17,6 +18,11 @@ static U lead(const Byte *x){return word(x)^word(x+4);}
 static int inside(Span s,U a,U n){return n<=s.size && a-s.start<=s.size-n;}
 static Byte *bytes(const View *v,U a){return v->image+(a-v->at);}
 static U value(const View *v,U a){return word(bytes(v,a));}
+// Only consult the loader for the verified class table during registration.
+static U method(const View *v,U a){
+    U observed=value(v,a);
+    return v->original?v->original(a,observed):observed;
+}
 static int sameHash(const View *v,Byte *p,U n,const Byte *expected){
     Byte sum[32];void *hash=0;
     if(BCryptCreateHash(v->provider,&hash,0,0,0,0,0)<0)return 0;
@@ -157,17 +163,17 @@ static U internet(const View *v,const Family *f){
         if(!inside(text,ctor,37)||lead(bytes(v,ctor))!=f->constructor||!verify(v,ctor,&f->proof[5]))continue;
         U table=value(v,ctor+27);
         if((table&3)||!inside(ro,table,32))return 0;
-        for(U j=0;j<8;j++)if(!inside(text,value(v,table+4*j),1))return 0;
+        for(U j=0;j<8;j++)if(!inside(text,method(v,table+4*j),1))return 0;
         if(slot)return 0;
         slot=table+20;
     }
-    if(!slot||!layout||!verify(v,value(v,slot),&f->proof[0]))return 0;
+    if(!slot||!layout||!verify(v,method(v,slot),&f->proof[0]))return 0;
     // The verified internet class shares the admission method with its base.
-    U shared=0;
+    U shared=0,handler=method(v,slot);
     for(U a=ro.start+20;a+8<=ro.start+ro.size;a+=4){
-        if(a==slot||value(v,a)!=value(v,slot))continue;
+        if(a==slot||value(v,a)!=handler)continue;
         U i=0;
-        for(;i<6;i++)if(value(v,a-16+4*i)!=value(v,slot-16+4*i))break;
+        for(;i<6;i++)if(value(v,a-16+4*i)!=method(v,slot-16+4*i))break;
         if(i==6)shared++;
     }
     return shared==1?slot:0;
@@ -189,14 +195,14 @@ static int resolve(const View *v,Match *m){
                !verify(v,id+21+value(v,id+17),&f->proof[4]))continue;
             if(chosen)return 0;
             chosen=i+1;
-            *m=(Match){slot,value(v,slot),role,id,s,global};
+            *m=(Match){slot,method(v,slot),role,id,s,global};
         }
     }
     return (int)chosen;
 }
-static int recognize(Byte *image,U at,U limit,Match *m){
+static int recognizeShared(Byte *image,U at,U limit,Match *m,OriginalSlot lookup){
     static const W sha[]={'S','H','A','2','5','6',0};
-    View v;v.image=image;v.at=at;v.limit=limit;
+    View v;v.image=image;v.at=at;v.limit=limit;v.original=lookup;
     if(!headers(&v)||BCryptOpenAlgorithmProvider(&v.provider,sha,0,0)<0)return 0;
     int ok=resolve(&v,m);
 #ifdef HG_PROFILE_RESULT
@@ -205,13 +211,18 @@ static int recognize(Byte *image,U at,U limit,Match *m){
     BCryptCloseAlgorithmProvider(v.provider,0);
     return ok;
 }
-#ifndef HG_READ_TEST
-static int profile(Byte *image){
+#ifdef HG_READ_TEST
+static int recognize(Byte *image,U at,U limit,Match *m){
+    return recognizeShared(image,at,limit,m,0);
+}
+#else
+static int sharedProfile(Byte *image,OriginalSlot lookup){
     Match m;
-    if(!image||!recognize(image,(U)image,0x10000000,&m))return 0;
+    if(!image||!recognizeShared(image,(U)image,0x10000000,&m,lookup))return 0;
     entry=(Admission*)m.slot;original=(Admission)m.handler;
     manager=(void***)m.owner;sessionClass=(void**)m.session;
     host=(Role)m.role;identity=(Identity)m.account;
     return sessionClass[49]==(void*)host&&sessionClass[71]==(void*)identity;
 }
+static inline int profile(Byte *image){return sharedProfile(image,0);}
 #endif
