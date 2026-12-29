@@ -110,7 +110,7 @@
     <Box Anchor="R,B" Offset="42,98" Size="192,1" Color="222,191,119,164" ConsumeMouse="0" />
     <Box ID="HGRecentDivider" Anchor="C,B" Offset="0,98" Size="238,1" Color="222,191,119,164" ConsumeMouse="0" Hidden="1" />
     <GridButton ID="HGAdd" Style="SmallButton" Anchor="C,B" Offset="0,82" Size="206,32" Hidden="1">
-      <Label ID="HGAddText" Anchor="C,C" Font="TwCenMT22" String="" ConsumeMouse="0" />
+      <Label ID="HGAddText" Anchor="C,C" Offset="0,-3" Font="TwCenMT22" String="" ConsumeMouse="0" />
     </GridButton>
     <GridButton ID="HGPrev" Style="SmallButton" Anchor="C,B" Offset="-68,26" Size="40,36">
       <Image ID="HGPrevIcon" Anchor="C,C" Size="16,16" ConsumeMouse="0" Hidden="1" />
