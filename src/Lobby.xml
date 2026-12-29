@@ -13,90 +13,114 @@
   </Container>
 </Instance>
 <Container ID="HGOverlay" Anchor="C,C" Size="Full,Full" Hidden="1">
-  <Box ID="HGShade" Hidden="1" Anchor="C,C" Size="Full,Full" Color="0,0,0,155" ConsumeMouse="1" />
-  <Box ID="HGPanel" Anchor="C,C" Size="640,446" Color="13,25,38,255" Hidden="1">
-    <Grid Style="Grid9Frame" Anchor="C,C" Size="640,446" />
-    <GridButton Style="SmallButton" Anchor="L,T" Offset="16,14" Size="168,32" ID="HGToggle" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGToggleText"  String="" /></GridButton>
-    <Label Anchor="C,T" Offset="0,18" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGHeading" TruncateWidth="248" String="" />
-    <GridButton Style="SmallButton" Anchor="R,T" Offset="56,14" Size="128,32" ID="HGAdd" Hidden="1"><Label ID="HGAddText" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" /></GridButton>
-    <GridButton ID="HGSettingsOpen" Style="SmallButton" Anchor="R,T" Offset="16,14" Size="32,32">
+  <Box ID="HGShade" Hidden="1" Anchor="C,C" Size="Full,Full" Color="0,0,0,168" ConsumeMouse="1" />
+  <Grid ID="HGPanel" Anchor="C,C" Size="706,592" Style="Grid9DetailFive140" Hidden="1" ConsumeMouse="1">
+    <Label ID="HGHeading" Style="MenuTitleCaption" TruncateWidth="542" String="" />
+    <GridButton ID="HGSettingsOpen" Style="SmallButton" Anchor="L,T" Offset="26,20" Size="32,32">
       <Image ID="HGGear" Anchor="C,C" Size="24,24" ConsumeMouse="0" Hidden="1" />
       <Label ID="HGGearFallback" Anchor="C,C" Offset="0,-4" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" ConsumeMouse="0" String="..." />
     </GridButton>
-    <GridButton Style="SmallButton" Anchor="L,B" Offset="16,18" Size="146,32" ID="HGClose" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGCloseText"  String="" /></GridButton>
-    <Label Anchor="C,T" Offset="0,56" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGNote" TruncateWidth="590" String="" />
-    <Grid ID="HGRow1" Anchor="L,T" Offset="22,88" Size="596,46" Style="GridBlackIndent8" Hidden="1">
-    <Label Anchor="L,T" Offset="14,3" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGName1" TruncateWidth="318" String="" />
-    <Box ID="HGLeaver1" Anchor="L,C" Offset="338,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
-      <Label ID="HGLeaverText1" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
-    </Box>
-    <Label Anchor="L,T" Offset="14,23" Font="TwCenMT16" Color="149,216,240,255" ID="HGID1" String="" ConsumeMouse="0" />
-    <Box ID="HGIDLine1" Anchor="L,T" Offset="14,42" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
-    <Button ID="HGIDLink1" Anchor="L,T" Offset="14,23" Size="136,21" ConsumeMouse="1" />
-    <GridButton Style="SmallButton" Anchor="L,T" Offset="440,7" Size="143,32" ID="HGAction1" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGActionText1"  String="" /></GridButton>
-  </Grid>
-<Grid ID="HGRow2" Anchor="L,T" Offset="22,137" Size="596,46" Style="GridBlackIndent8" Hidden="1">
-    <Label Anchor="L,T" Offset="14,3" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGName2" TruncateWidth="318" String="" />
-    <Box ID="HGLeaver2" Anchor="L,C" Offset="338,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
-      <Label ID="HGLeaverText2" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
-    </Box>
-    <Label Anchor="L,T" Offset="14,23" Font="TwCenMT16" Color="149,216,240,255" ID="HGID2" String="" ConsumeMouse="0" />
-    <Box ID="HGIDLine2" Anchor="L,T" Offset="14,42" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
-    <Button ID="HGIDLink2" Anchor="L,T" Offset="14,23" Size="136,21" ConsumeMouse="1" />
-    <GridButton Style="SmallButton" Anchor="L,T" Offset="440,7" Size="143,32" ID="HGAction2" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGActionText2"  String="" /></GridButton>
-  </Grid>
-<Grid ID="HGRow3" Anchor="L,T" Offset="22,186" Size="596,46" Style="GridBlackIndent8" Hidden="1">
-    <Label Anchor="L,T" Offset="14,3" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGName3" TruncateWidth="318" String="" />
-    <Box ID="HGLeaver3" Anchor="L,C" Offset="338,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
-      <Label ID="HGLeaverText3" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
-    </Box>
-    <Label Anchor="L,T" Offset="14,23" Font="TwCenMT16" Color="149,216,240,255" ID="HGID3" String="" ConsumeMouse="0" />
-    <Box ID="HGIDLine3" Anchor="L,T" Offset="14,42" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
-    <Button ID="HGIDLink3" Anchor="L,T" Offset="14,23" Size="136,21" ConsumeMouse="1" />
-    <GridButton Style="SmallButton" Anchor="L,T" Offset="440,7" Size="143,32" ID="HGAction3" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGActionText3"  String="" /></GridButton>
-  </Grid>
-<Grid ID="HGRow4" Anchor="L,T" Offset="22,235" Size="596,46" Style="GridBlackIndent8" Hidden="1">
-    <Label Anchor="L,T" Offset="14,3" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGName4" TruncateWidth="318" String="" />
-    <Box ID="HGLeaver4" Anchor="L,C" Offset="338,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
-      <Label ID="HGLeaverText4" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
-    </Box>
-    <Label Anchor="L,T" Offset="14,23" Font="TwCenMT16" Color="149,216,240,255" ID="HGID4" String="" ConsumeMouse="0" />
-    <Box ID="HGIDLine4" Anchor="L,T" Offset="14,42" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
-    <Button ID="HGIDLink4" Anchor="L,T" Offset="14,23" Size="136,21" ConsumeMouse="1" />
-    <GridButton Style="SmallButton" Anchor="L,T" Offset="440,7" Size="143,32" ID="HGAction4" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGActionText4"  String="" /></GridButton>
-  </Grid>
-<Grid ID="HGRow5" Anchor="L,T" Offset="22,284" Size="596,46" Style="GridBlackIndent8" Hidden="1">
-    <Label Anchor="L,T" Offset="14,3" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGName5" TruncateWidth="318" String="" />
-    <Box ID="HGLeaver5" Anchor="L,C" Offset="338,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
-      <Label ID="HGLeaverText5" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
-    </Box>
-    <Label Anchor="L,T" Offset="14,23" Font="TwCenMT16" Color="149,216,240,255" ID="HGID5" String="" ConsumeMouse="0" />
-    <Box ID="HGIDLine5" Anchor="L,T" Offset="14,42" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
-    <Button ID="HGIDLink5" Anchor="L,T" Offset="14,23" Size="136,21" ConsumeMouse="1" />
-    <GridButton Style="SmallButton" Anchor="L,T" Offset="440,7" Size="143,32" ID="HGAction5" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGActionText5"  String="" /></GridButton>
-  </Grid>
-<Grid ID="HGRow6" Anchor="L,T" Offset="22,333" Size="596,46" Style="GridBlackIndent8" Hidden="1">
-    <Label Anchor="L,T" Offset="14,3" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGName6" TruncateWidth="318" String="" />
-    <Box ID="HGLeaver6" Anchor="L,C" Offset="338,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
-      <Label ID="HGLeaverText6" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
-    </Box>
-    <Label Anchor="L,T" Offset="14,23" Font="TwCenMT16" Color="149,216,240,255" ID="HGID6" String="" ConsumeMouse="0" />
-    <Box ID="HGIDLine6" Anchor="L,T" Offset="14,42" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
-    <Button ID="HGIDLink6" Anchor="L,T" Offset="14,23" Size="136,21" ConsumeMouse="1" />
-    <GridButton Style="SmallButton" Anchor="L,T" Offset="440,7" Size="143,32" ID="HGAction6" ><Label Anchor="C,C" Offset="0,0" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGActionText6"  String="" /></GridButton>
-  </Grid>
-    <GridButton Style="SmallButton" Anchor="L,T" Offset="244,396" Size="40,32" ID="HGPrev">
+    <GridButton ID="HGClose" Style="SmallButton" Anchor="R,T" Offset="26,20" Size="32,32">
+      <Image ID="HGCloseIcon" Anchor="C,C" Size="16,16" ConsumeMouse="0" Hidden="1" />
+      <Label ID="HGCloseText" Anchor="C,C" Font="TwCenMT20" ColorSet="Gold_Medal" ConsumeMouse="0" String="X" />
+    </GridButton>
+    <Grid Anchor="C,T" Offset="0,60" Size="654,36" Style="GridBlackIndent8">
+      <Label ID="HGNote" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="624" String="" />
+    </Grid>
+    <Label ID="HGEmpty" Anchor="C,T" Offset="0,266" Font="TwCenMT22" ColorSet="Gold_Medal" Hidden="1" String="" />
+    <Grid ID="HGRow1" Anchor="L,T" Offset="26,102" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+      <Label ID="HGName1" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
+      <Box ID="HGLeaver1" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
+        <Label ID="HGLeaverText1" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
+      </Box>
+      <Label ID="HGID1" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
+      <Box ID="HGIDLine1" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
+      <Button ID="HGIDLink1" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGAction1" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
+        <Label ID="HGActionText1" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
+    </Grid>
+    <Grid ID="HGRow2" Anchor="L,T" Offset="26,162" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+      <Label ID="HGName2" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
+      <Box ID="HGLeaver2" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
+        <Label ID="HGLeaverText2" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
+      </Box>
+      <Label ID="HGID2" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
+      <Box ID="HGIDLine2" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
+      <Button ID="HGIDLink2" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGAction2" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
+        <Label ID="HGActionText2" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
+    </Grid>
+    <Grid ID="HGRow3" Anchor="L,T" Offset="26,222" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+      <Label ID="HGName3" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
+      <Box ID="HGLeaver3" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
+        <Label ID="HGLeaverText3" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
+      </Box>
+      <Label ID="HGID3" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
+      <Box ID="HGIDLine3" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
+      <Button ID="HGIDLink3" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGAction3" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
+        <Label ID="HGActionText3" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
+    </Grid>
+    <Grid ID="HGRow4" Anchor="L,T" Offset="26,282" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+      <Label ID="HGName4" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
+      <Box ID="HGLeaver4" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
+        <Label ID="HGLeaverText4" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
+      </Box>
+      <Label ID="HGID4" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
+      <Box ID="HGIDLine4" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
+      <Button ID="HGIDLink4" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGAction4" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
+        <Label ID="HGActionText4" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
+    </Grid>
+    <Grid ID="HGRow5" Anchor="L,T" Offset="26,342" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+      <Label ID="HGName5" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
+      <Box ID="HGLeaver5" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
+        <Label ID="HGLeaverText5" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
+      </Box>
+      <Label ID="HGID5" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
+      <Box ID="HGIDLine5" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
+      <Button ID="HGIDLink5" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGAction5" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
+        <Label ID="HGActionText5" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
+    </Grid>
+    <Grid ID="HGRow6" Anchor="L,T" Offset="26,402" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+      <Label ID="HGName6" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
+      <Box ID="HGLeaver6" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
+        <Label ID="HGLeaverText6" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
+      </Box>
+      <Label ID="HGID6" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
+      <Box ID="HGIDLine6" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
+      <Button ID="HGIDLink6" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGAction6" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
+        <Label ID="HGActionText6" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
+    </Grid>
+    <Box Anchor="L,B" Offset="42,98" Size="192,1" Color="222,191,119,164" ConsumeMouse="0" />
+    <Box Anchor="R,B" Offset="42,98" Size="192,1" Color="222,191,119,164" ConsumeMouse="0" />
+    <Box ID="HGRecentDivider" Anchor="C,B" Offset="0,98" Size="238,1" Color="222,191,119,164" ConsumeMouse="0" Hidden="1" />
+    <GridButton ID="HGAdd" Style="SmallButton" Anchor="C,B" Offset="0,78" Size="206,40" Hidden="1">
+      <Label ID="HGAddText" Anchor="C,C" Font="TwCenMT22" String="" ConsumeMouse="0" />
+    </GridButton>
+    <GridButton ID="HGToggle" Style="SmallButton" Anchor="L,B" Offset="26,26" Size="206,36">
+      <Label ID="HGToggleText" Anchor="C,C" Font="TwCenMT20" String="" ConsumeMouse="0" />
+    </GridButton>
+    <GridButton ID="HGPrev" Style="SmallButton" Anchor="C,B" Offset="-68,26" Size="40,36">
       <Image ID="HGPrevIcon" Anchor="C,C" Size="16,16" ConsumeMouse="0" Hidden="1" />
       <Label ID="HGPrevFallback" Anchor="C,C" Offset="0,-3" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" ConsumeMouse="0" String="&lt;" />
     </GridButton>
-    <Container Anchor="C,T" Offset="0,396" Size="72,32" ConsumeMouse="0">
-      <Label Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" ID="HGPage" String="" />
+    <Container Anchor="C,B" Offset="0,26" Size="92,36" ConsumeMouse="0">
+      <Label ID="HGPage" Anchor="C,C" Font="TwCenMT18" ColorSet="Gold_Medal" FontStyle="Shadow" String="" />
     </Container>
-    <GridButton Style="SmallButton" Anchor="L,T" Offset="356,396" Size="40,32" ID="HGNext">
+    <GridButton ID="HGNext" Style="SmallButton" Anchor="C,B" Offset="68,26" Size="40,36">
       <Image ID="HGNextIcon" Anchor="C,C" Size="16,16" ConsumeMouse="0" Hidden="1" />
       <Label ID="HGNextFallback" Anchor="C,C" Offset="0,-3" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" ConsumeMouse="0" String="&gt;" />
     </GridButton>
-  </Box>
+  </Grid>
   <Box ID="HGSettings" Anchor="C,C" Size="620,240" Color="13,25,38,255" Hidden="1" ConsumeMouse="1">
     <Grid Style="Grid9Frame" Anchor="C,C" Size="620,240" />
     <Label ID="HGSettingsTitle" Anchor="C,T" Offset="0,18" Font="TwCenMT22" ColorSet="Gold_Medal" FontStyle="Shadow" String="" />

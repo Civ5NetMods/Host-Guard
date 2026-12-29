@@ -31,7 +31,7 @@ if(($ids | Sort-Object -Unique).Count -ne $ids.Count){throw 'Duplicate UI contro
 $lobby=[IO.File]::ReadAllText("$Source\Lobby.lua")
 $panel=$xml.SelectSingleNode('//*[@ID="HGPanel"]')
 $settings=$xml.SelectSingleNode('//*[@ID="HGSettings" and @Hidden="1"]')
-if(!$panel.SelectSingleNode('./GridButton[@ID="HGSettingsOpen" and @Size="32,32" and @Anchor="R,T"]/Image[@ID="HGGear" and @Anchor="C,C" and @ConsumeMouse="0"]') -or
+if(!$panel.SelectSingleNode('./GridButton[@ID="HGSettingsOpen" and @Size="32,32" and @Anchor="L,T"]/Image[@ID="HGGear" and @Anchor="C,C" and @ConsumeMouse="0"]') -or
    !$lobby.Contains('Controls.HGSettingsOpen:SetToolTipString(') -or !$lobby.Contains('Controls.HGSettingsOpen:RegisterCallback(') -or
    !$settings.SelectSingleNode('./GridButton[@ID="HGSettingsBack"]/Label[@ID="HGSettingsBackText"]') -or
    !$lobby.Contains('Controls.HGSettingsBackText:SetText(') -or !$lobby.Contains('Controls.HGSettingsBack:RegisterCallback(')){
@@ -41,9 +41,13 @@ foreach($id in 'HGAskLeaver','HGShowBans'){
  if(!$settings.SelectSingleNode("./CheckBox[@ID='$id' and @ConsumeMouse='1']") -or
     !$lobby.Contains("Controls.$id"+':GetTextButton():SetText(') -or !$lobby.Contains("bindOption(Controls.$id,")){throw "Missing check box $id"}
 }
-foreach($id in 'HGPrev','HGNext'){
+if(!$panel.SelectSingleNode('./GridButton[@ID="HGClose" and @Anchor="R,T" and @Size="32,32"]/Label[@ID="HGCloseText" and @String="X" and @ConsumeMouse="0"]') -or
+   !$lobby.Contains('Controls.HGClose:SetToolTipString(') -or !$lobby.Contains('Controls.HGClose:RegisterCallback(')){
+ throw 'Missing close button, tooltip or fallback'
+}
+foreach($id in 'HGPrev','HGNext','HGClose'){
  if(!$panel.SelectSingleNode("./GridButton[@ID='$id']/Image[@ID='$($id)Icon' and @Anchor='C,C' and @Size='16,16' and not(@Offset) and @ConsumeMouse='0']")){
-   throw "Page icon is not centred on $id"
+   throw "Icon is not centred on $id"
  }
 }
 foreach($id in 'HGProfileCloseText','HGProfileOtherText'){

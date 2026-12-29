@@ -28,7 +28,7 @@ local function run(opt)
     end
     local ready,seq=false,0
     local provider={C5MLFailure=opt.failure,
-        HostGuardUIAtlas=function()return "host-guard-test.dds" end,
+        HostGuardUIAtlas=function()if not opt.noAtlas then return "host-guard-test.dds" end end,
         HostGuardPasteDown=function()return 0 end,
         HostGuardNetwork=function()return opt.network or 6 end,
         HostGuardBegin=function()seq=seq+1;ready=false;return seq end,
@@ -109,7 +109,7 @@ if kind=="Lobby" then
             self.change(checked)
         end
     end
-    for _,id in ipairs({"HGGear","HGPrevIcon","HGNextIcon"}) do
+    for _,id in ipairs({"HGGear","HGPrevIcon","HGNextIcon","HGCloseIcon"}) do
         local icon=child.Controls[id]
         icon.SetTexture=function(self,t) self.texture=t end
         icon.SetTextureOffsetVal=function(self,x,y) self.x=x;self.y=y end

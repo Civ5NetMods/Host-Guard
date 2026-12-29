@@ -17,6 +17,13 @@ do
         stack.created.HGOpen.click()
         assert(ui.HGToggleText.text==(ru and "Недавние игроки" or "Recent players"))
         assert(ui.HGSettingsOpen.tip==(ru and "Настройки Host Guard" or "Host Guard settings"))
+        assert(ui.HGClose.tip==(ru and "Закрыть" or "Close"))
+        assert(not ui.HGCloseIcon.hidden and ui.HGCloseText.hidden and ui.HGCloseIcon.texture)
+        assert(ui.HGCloseIcon.x==24 and ui.HGCloseIcon.y==48)
+        ui.HGToggle.click()
+        assert(ui.HGAdd.hidden and not ui.HGRecentDivider.hidden and ui.HGToggleText.text==stack.created.HGTitle.text)
+        ui.HGToggle.click()
+        assert(not ui.HGAdd.hidden and ui.HGRecentDivider.hidden and not ui.HGPanel.hidden and ui.HGEmpty.hidden)
         for id,x in pairs({HGGear=0,HGPrevIcon=24,HGNextIcon=40}) do
             local icon=ui[id]
             assert(not icon.hidden and icon.texture and icon.y==32 and icon.x==x)
@@ -40,6 +47,7 @@ do
         assert(ui.HGQuestion.text==(ru and "Снять блокировку?" or "Unban player?"))
         ui.HGNo.click()
         ui.HGClose.click()
+        assert(ui.HGOverlay.hidden)
         r.g.HostGuardAliases=function()return -2 end
         buttons.HGInfo.click(buttons.HGInfo.void)
         assert(ui.HGProfileOtherText.text==(ru and "Предыдущие ники" or "Previous names"))
@@ -59,5 +67,18 @@ do
         assert(r.writes==0 and r.kicks==0)
         dispatch("leave")
     end
-    print("PASS Host Guard lobby, profile, ban dialogs and errors in RU/EN with English fallback")
+    local r=run({noAtlas=true,lang="ru_RU"})
+    r.bans.Ban1=nil
+    assert(r.load(hostCode)("game",8))
+    local dispatch=r.load(panelCode)
+    local stack={CalculateSize=noop,ReprocessAnchoring=noop}
+    dispatch("refresh",stack,{{Root={}}},function(i)return i end)
+    stack.created.HGOpen.click()
+    local ui=r.overlay
+    assert(not ui.HGEmpty.hidden and ui.HGEmpty.text=="Заблокированных игроков пока нет.")
+    assert(ui.HGCloseIcon.hidden and not ui.HGCloseText.hidden and ui.HGClose.tip=="Закрыть")
+    ui.HGClose.click()
+    assert(ui.HGOverlay.hidden)
+    dispatch("leave")
+    print("PASS Host Guard lobby, empty list, fallback close, profile, ban dialogs and errors in RU/EN with English fallback")
 end

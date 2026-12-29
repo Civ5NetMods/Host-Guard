@@ -31,13 +31,29 @@ foreach($name in 'Civ5HostGuard.dll','C5MLHostGuardSession.lua','C5MLHostGuardSe
 # Internet host with Back, Invite and Save visible. Leave one stock gap before Launch or Countdown.
 $room=[xml][IO.File]::ReadAllText("$Game\Assets\UI\FrontEnd\Multiplayer\StagingRoom.xml")
 $panel=[xml][IO.File]::ReadAllText("$hgPath\C5MLHostGuardLobby.xml")
-$close=$panel.SelectSingleNode('//*[@ID="HGClose"]')
-$prev=$panel.SelectSingleNode('//*[@ID="HGPrev"]')
-if($close.Anchor -ne 'L,B' -or $prev.Anchor -ne 'L,T'){throw 'Blacklist footer anchors'}
-$x,$y=$close.Offset.Split(',') -as [int[]]
-$w,$height=$close.Size.Split(',') -as [int[]]
-$px,$py=$prev.Offset.Split(',') -as [int[]]
-if($x+$w -ge $px -or [int]$close.ParentNode.Size.Split(',')[1]-$y-$height -ne $py){throw 'Blacklist footer alignment'}
+$list=$panel.SelectSingleNode('//Grid[@ID="HGPanel" and @Style="Grid9DetailFive140"]')
+$listWidth,$listHeight=$list.Size.Split(',') -as [int[]]
+function Get-ListRect($id,$anchor){
+ $c=$list.SelectSingleNode("./*[@ID='$id' and @Anchor='$anchor']")
+ if(!$c){throw "Missing $id at $anchor"}
+ $dx,$dy=$c.Offset.Split(',') -as [int[]]
+ $w,$h=$c.Size.Split(',') -as [int[]]
+ $x=switch($anchor[0]){'C'{($listWidth-$w)/2+$dx} 'L'{$dx} 'R'{$listWidth-$w-$dx}}
+ $y=if($anchor[2] -eq 'B'){$listHeight-$h-$dy}else{$dy}
+ return @{left=$x;right=$x+$w;top=$y;bottom=$y+$h;cx=$x+$w/2;cy=$y+$h/2}
+}
+$gear=Get-ListRect 'HGSettingsOpen' 'L,T'
+$close=Get-ListRect 'HGClose' 'R,T'
+if($gear.cx+$close.cx -ne $listWidth -or $gear.cy -ne $close.cy){throw 'List header alignment'}
+$last=Get-ListRect 'HGRow6' 'L,T'
+$add=Get-ListRect 'HGAdd' 'C,B'
+$toggle=Get-ListRect 'HGToggle' 'L,B'
+$prev=Get-ListRect 'HGPrev' 'C,B'
+$next=Get-ListRect 'HGNext' 'C,B'
+if($last.bottom -ge $add.top -or $add.cx -ne $listWidth/2 -or $add.bottom -ge $prev.top -or
+   $toggle.cy -ne $prev.cy -or $toggle.right -ge $prev.left -or $prev.cy -ne $next.cy -or
+   $prev.cx+$next.cx -ne $listWidth -or $next.left-$prev.right -lt 90){throw 'List footer alignment'}
+"PASS list header and footer, toggle to pager gap $($prev.left-$toggle.right) px"
 $stack=$room.SelectSingleNode('//*[@ID="BackButton"]/..')
 $grid=$room.SelectSingleNode('//*[@ID="MainGrid"]')
 function Get-LobbyX([string]$pair){return [int]$pair.Split(',')[0]}

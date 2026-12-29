@@ -1,4 +1,4 @@
-// Score buttons above, lobby gear and page arrows below. Embedded in the signed DLL.
+// Score buttons above, lobby controls below. Embedded in the signed DLL.
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const sheet = Buffer.alloc(128 + 64 * 64 * 4);
@@ -45,6 +45,11 @@ function arrow(x,y) {
     const d = Math.hypot(x+2.5-5*t,Math.abs(y)-5*t);
     return d<=1.55 ? [253,228,165,255] : [0,0,0,0];
 }
+function cross(x,y) {
+    const a = Math.abs(x), b = Math.abs(y);
+    const t = Math.min(5,(a+b)/2);
+    return Math.hypot(a-t,b-t)<=1.4 ? [253,228,165,255] : [0,0,0,0];
+}
 function draw(left,top,size,pixel) {
     const N = 16;
     for (let y=0; y<size; y++) for (let x=0; x<size; x++) {
@@ -61,6 +66,7 @@ draw(32,0,24,(x,y)=>sample(x,y,true));
 draw(0,32,24,gear);
 draw(24,32,16,arrow);
 draw(40,32,16,(x,y)=>arrow(-x,y));
+draw(24,48,16,cross);
 const sha = crypto.createHash('sha256').update(sheet).digest('hex');
 const rows = [];
 for (let i=0; i<sheet.length; i+=32) rows.push([...sheet.subarray(i,i+32)].join(','));

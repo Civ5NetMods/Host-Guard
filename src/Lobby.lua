@@ -274,15 +274,17 @@ do
   local iconsReady=false
   local function panelIcons()
     if iconsReady then return end
-    local function draw(icon,fallback,x)
-      local loaded=setImage(icon,x,32)
+    local function draw(icon,fallback,x,y)
+      local loaded=setImage(icon,x,y or 32)
       icon:SetHide(not loaded)
       fallback:SetHide(loaded)
     end
     draw(Controls.HGGear,Controls.HGGearFallback,0)
+    draw(Controls.HGCloseIcon,Controls.HGCloseText,24,48)
     draw(Controls.HGPrevIcon,Controls.HGPrevFallback,24)
     draw(Controls.HGNextIcon,Controls.HGNextFallback,40)
     Controls.HGSettingsOpen:SetToolTipString(uiText.settings)
+    Controls.HGClose:SetToolTipString(uiText.close)
     iconsReady=true
   end
   local updating=false
@@ -326,8 +328,8 @@ do
     Controls.HGSettings:SetHide(true)
     Controls.HGDialog:SetHide(true)
     Controls.HGPanel:SetHide(false)
-    Controls.HGCloseText:SetText(uiText.close)
     Controls.HGAdd:SetHide(mode~="bans")
+    Controls.HGRecentDivider:SetHide(mode=="bans")
     Controls.HGAddText:SetText(uiText.add)
     Controls.HGToggleText:SetText(mode=="bans" and uiText.recent or uiText.banList)
     list={}
@@ -345,9 +347,10 @@ do
     Controls.HGPrev:SetDisabled(page==1)
     Controls.HGNext:SetDisabled(page==pages)
     panelNote=note or (not entries and uiText.loadFailed or
-      (#list==0 and (mode=="bans" and uiText.noBans or uiText.noRecent) or
-      (mode=="bans" and uiText.savedBans or uiText.recentTip)))
+      (mode=="bans" and uiText.savedBans or uiText.recentTip))
     Controls.HGNote:SetText(panelNote)
+    Controls.HGEmpty:SetHide(not entries or #list>0)
+    Controls.HGEmpty:SetText(mode=="bans" and uiText.noBans or uiText.noRecent)
     for i=1,6 do
       local v=list[(page-1)*6+i]
       visible[i]=v
