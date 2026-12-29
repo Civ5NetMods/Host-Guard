@@ -40,7 +40,7 @@ try{
  }else{
     Compile-HostGuardSource "$base\Gate.c" Gate.o
  }
- Compile-HostGuardSource "$base\HostGuard.c" Guard.o $options
+ Compile-HostGuardSource "$base\HostGuard.c" Guard.o ($options+@('-I',"$Loader\src"))
  Compile-HostGuardSource "$base\Filter.c" Filter.o @("-DHG_BAN_CAPACITY=$capacity")
  Compile-HostGuardSource "$PSScriptRoot\Aliases.c" Aliases.o
  & "$LLVM\ld.lld.exe" -flavor link /dll /machine:x86 /nodefaultlib /dynamicbase /nxcompat /Brepro /entry:DllMain@12 "/out:$dir\Civ5HostGuard.dll" $provider Filter.o Guard.o Aliases.o Win.lib User.lib Lua.lib Http.lib Hash.lib

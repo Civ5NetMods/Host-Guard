@@ -169,7 +169,8 @@ do
   end
   -- @include Aliases.lua
   -- @include NameHistory.lua
-  local closeSearch,searchTick
+  local closeSearch,searchTick,schedule
+  -- @include Dlc.lua
   -- @include Profile.lua
   local function hide()
     closeSearch()

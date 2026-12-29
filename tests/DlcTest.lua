@@ -1,0 +1,91 @@
+do
+    local function room(lang)
+        local opt={lang=lang,playerName="[COLOR_RED]Alex[ENDCOLOR]",roster={{playerID=0},{playerID=1}}}
+        local r=run(opt)
+        local sent,mask={},{}
+        r.g.HostGuardDlcMask=function(pid,token)
+            assert(token==r.g.lobby)
+            return mask[pid]
+        end
+        r.network.SendChat=function(msg)
+            assert(#msg<=255 and msg:sub(1,1)=="[")
+            sent[#sent+1]=msg
+        end
+        assert(r.load(hostCode)("test",8))
+        local dispatch=r.load(panelCode)
+        local stack={CalculateSize=noop,ReprocessAnchoring=noop}
+        local rows={{Root={}},{Root={}}}
+        local function refresh() dispatch("refresh",stack,rows,function(i)return i end) end
+        local function tick(n)for _=1,n do if r.update then r.update(0.55) end end end
+        refresh()
+        return r,opt,sent,mask,refresh,tick,dispatch
+    end
+    local r,opt,sent,mask,refresh,tick,dispatch=room("ru_RU")
+    tick(2)
+    mask[0]=8191
+    tick(2)
+    mask[1]=0
+    tick(2)
+    assert(#sent==0)
+    mask[1]=1
+    tick(1)
+    mask[1]=4095
+    tick(1)
+    assert(#sent==0)
+    tick(1)
+    assert(sent[1]=="[COLOR:255:180:65:255]Host Guard • У игрока Alex нет полного набора DLC. Не хватает Brave New World.[ENDCOLOR]")
+    refresh()
+    tick(3)
+    opt.roster={{playerID=2}}
+    mask[2]=1
+    refresh()
+    tick(5)
+    assert(#sent==1 and r.kicks==0)
+    opt.roster={}
+    r.disconnected(2)
+    opt.roster={{playerID=1}}
+    opt.playerName="Игорь"
+    mask[1]=1
+    refresh()
+    tick(4)
+    assert(#sent==2 and sent[2]:find("Игорь") and sent[2]:find("Gods & Kings") and #sent[2]<=255)
+    dispatch("leave")
+    tick(3)
+    assert(#sent==2)
+    local e,o,msg,m,update,step=room("en_US")
+    m[0],m[1]=8191,8191
+    step(3)
+    assert(#msg==0 and not e.update)
+    o.player="76561197960265749"
+    m[1]=1
+    update()
+    step(1)
+    o.player="76561197960265750"
+    step(2)
+    assert(#msg==0)
+    o.playerName="Newcomer"
+    update()
+    step(4)
+    assert(#msg==1 and msg[1]:find("Newcomer is missing DLC") and not msg[1]:find("Alex"))
+    local h,params,chat,lists,check,pump=room("en_US")
+    lists[0],lists[1]=8191,1
+    h.network.IsPlayerHotJoining=function()return true end
+    pump(2)
+    h.network.IsPlayerHotJoining=function()return false end
+    pump(1)
+    h.matchmaking.IsHost=function()return false end
+    pump(4)
+    assert(#chat==0 and h.kicks==0)
+    local t,opts,both,dlc,paint,advance=room("ru_RU")
+    opts.roster={{playerID=1},{playerID=2}}
+    opts.players={[1]="76561197960265739",[2]="76561197960265740"}
+    opts.playerName=string.rep("Я",64)
+    dlc[0],dlc[1],dlc[2]=8191,1,8191-16
+    paint()
+    advance(2)
+    assert(#both==1)
+    advance(6)
+    assert(#both==2 and #both[1]<=255 and #both[2]<=255 and not t.update)
+    for _,msg in ipairs(both) do assert(msg:find(opts.playerName) and msg:sub(-10)=="[ENDCOLOR]") end
+    print("PASS DLC chat, Steam nicknames, delayed data, swaps, reconnect, role loss and UTF-8 limits")
+end

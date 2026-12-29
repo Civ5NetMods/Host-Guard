@@ -16,16 +16,19 @@ try{
     if($LASTEXITCODE){throw 'Link profile test'}
     $env:HG_CLIENT=if($Release){"$root\out\official\package\Host Guard\Civ5HostGuard.dll"}else{"$root\out\package\Host Guard\Civ5HostGuard.dll"}
     $env:HG_LUA="$Game\lua51_Win32.dll"
+    $env:HG_CORE="$Game\Assets\DLC\Expansion2\CvGameCore_Expansion2.dll"
     if((Get-FileHash -LiteralPath $env:HG_LUA).Hash -ne 'B310EE97D2C847E9D48E50DC4147471DC4D8714767586CBE2C1B8CCDF397A212'){throw 'Lua version mismatch'}
     foreach($exe in 'CivilizationV.exe','CivilizationV_DX11.exe','CivilizationV_Tablet.exe'){
         $env:HG_PROFILE="$Game\$exe"
         & .\Binding.exe
         if($LASTEXITCODE){throw "$exe failed check at Binding.c line $LASTEXITCODE"}
         "PASS $exe non-executable image, Host Guard DLL profile, ABI 1/2, shared admission, Lua, lobby lock and three reloads"
+        'PASS BNW DLC reader, moved image, damaged SDK methods and per-player GUID queries'
     }
 }finally{
     $env:HG_CLIENT=$null
     $env:HG_LUA=$null
+    $env:HG_CORE=$null
     $env:HG_PROFILE=$null
     Pop-Location
 }

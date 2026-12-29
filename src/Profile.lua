@@ -10,6 +10,7 @@
   end
   local function clearVisits()
     stopProfile()
+    clearDlc()
     visits={}
   end
   local function closeProfile()
@@ -49,6 +50,7 @@
     end
     -- Saved games skip beforeLaunch. Keep a plain snapshot without UI handles.
     if track and roster then hgEntry().hgMatch={roster=ids} end
+    if track and roster then safe(trackDlc,present,unknown,disconnected) end
     for id,v in pairs(visits) do
       local pid=present[id]
       if pid and pid~=disconnected then
@@ -101,7 +103,7 @@
     end
     if not ok or done then v.wait=nil end
   end
-  local function schedule()
+  schedule=function()
     if updating then return end
     local elapsed=0
     local function tick(dt)
@@ -123,8 +125,9 @@
           if not v.wait and v.departed then visits[id]=nil end
         end
       end
-      -- One update callback serves both the alias history and manual ban lookup.
+      -- Only one update callback can be installed on this context.
       if searchTick(elapsed) then pending=true end
+      if safe(dlcTick,elapsed) then pending=true end
       elapsed=0
       if not pending and not watching then stopProfile() end
     end

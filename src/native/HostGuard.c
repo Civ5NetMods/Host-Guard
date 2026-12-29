@@ -96,6 +96,27 @@ static int slot(lua_State *L) {
     return result(L,HG_SetSlot((HG_U32)account,(HG_U32)index));
 }
 
+#ifdef HG_HOOKS
+#include "Dlc.h"
+__declspec(dllimport) void *__stdcall GetModuleHandleA(const char *);
+__declspec(dllimport) void *__stdcall GetProcAddress(void *,const char *);
+static int dlcMask(lua_State *L){
+    int pid;
+    if(lua_gettop(L)!=2 || !owns(L,2) || !HG_Ready() ||
+       !exact(L,1,&pid) || pid<0 || pid>=22)return 0;
+    void *core=GetModuleHandleA("CvGameCore_Expansion2.dll");
+    CivImage image;
+    if(!core || !ciLoaded(&image,core))return 0;
+    HGContextFn get=(HGContextFn)GetProcAddress(core,"DllGetGameContext");
+    if(!get || !hgContextExport(&image,(unsigned)get-image.origin))return 0;
+    HGObject *ctx=get();
+    if(!ctx)return 0;
+    unsigned pg=hgPreGameTable(&image,(unsigned)ctx->api-image.origin);
+    if(!pg)return 0;
+    int mask=hgDlcMask(ctx,(void **)(image.bytes+pg),pid);
+    return mask?result(L,mask):0;
+}
+#endif
 typedef struct { const char *name; LuaFunction fn; } Binding;
 static const Binding api[]={
     {"HostGuardSlot",slot}, {"HostGuardBegin",begin},
@@ -115,6 +136,11 @@ int __cdecl luaopen_Civ5HostGuard(lua_State *L) {
     if (!L) return 0;
     lua_createtable(L,0,1+(int)(sizeof api/sizeof api[0]));
     publish(L);
+#ifdef HG_HOOKS
+    lua_pushstring(L,"HostGuardDlcMask");
+    lua_pushcclosure(L,dlcMask,0);
+    lua_rawset(L,-3);
+#endif
     lua_pushstring(L,"C5MLCanToggle");
     lua_pushcclosure(L,canToggle,0);
     lua_rawset(L,-3);

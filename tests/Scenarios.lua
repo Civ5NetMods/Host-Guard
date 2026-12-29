@@ -58,6 +58,8 @@ env.assert=assert
     r.created=0
     r.priority=priority
     r.g=provider
+    r.network=env.Network
+    r.matchmaking=env.Matchmaking
     function env.ContextPtr:LoadNewContext(stem)
         r.children=r.children+1
         if opt.broken then error("test") end
@@ -192,6 +194,7 @@ if id=="HGInfo" then instance[id].RegisterCallback=function(c,e,f) if e==3 then 
 end
 local lifetimeTest=...
 if lifetimeTest then return lifetimeTest(run,hostCode,panelCode,action,main) end
+-- @test DlcTest.lua
 -- @test PlayerSearchTest.lua
 -- @test LanguageTest.lua
 -- @test AuthorTest.lua

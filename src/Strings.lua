@@ -9,6 +9,11 @@ local function localized(russian,english)
     if ru then return russian else return english end
 end
 local uiText={
+    dlcWarning=localized("Host Guard • У игрока %s нет полного набора DLC.","Host Guard • %s is missing DLC."),
+    dlcBrief=localized("%s — неполный набор DLC.","%s — missing DLC."),
+    dlcMissing=localized(" Не хватает %s."," Missing packages include %s."),
+    dlcMore=localized(" и ещё %d"," and %d more"),
+    dlcNames=localized("Монголия|Испания и инки|Полинезия|Дания|Корея|Чудеса Древнего мира|Civilization V Complete|Вавилон|Карты 1|Карты 2|Карты 3|Gods & Kings|Brave New World","Mongolia|Spain and Inca|Polynesia|Denmark|Korea|Ancient Wonders|Civilization V Complete|Babylon|Maps 1|Maps 2|Maps 3|Gods & Kings|Brave New World"),
     banTip=localized("Исключить игрока и запретить повторный вход по SteamID","Kick the player and block rejoining by SteamID"),
     infoTip=localized("Профиль Steam и другие ники","Steam profile and other names"),
     authorError=localized("Ошибка. Вы пытаетесь забанить автора данного мода.","You cannot ban the author of this mod."),

@@ -23,7 +23,7 @@ $managedBuild=$true
 $policy=[IO.File]::ReadAllText("$PSScriptRoot\Policy.lua")+"`n"+[IO.File]::ReadAllText("$PSScriptRoot\History.lua")
 foreach($n in 'Session','Lobby'){
  $body=[IO.File]::ReadAllText("$PSScriptRoot\$n.lua")
- $includes=if($n -eq 'Lobby'){@('Strings','Aliases','NameHistory','Profile','PlayerSearch')}else{@('InGame','Strings')}
+ $includes=if($n -eq 'Lobby'){@('Strings','Aliases','NameHistory','Dlc','Profile','PlayerSearch')}else{@('InGame','Strings')}
  foreach($name in $includes){
     $marker="-- @include $name.lua"
     if(!$body.Contains($marker)){throw $marker}

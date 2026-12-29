@@ -1,6 +1,8 @@
 // Read the installed PE as non-executable data. Never call any game methods.
 #include "Hooks.h"
 #include "C5MLCompatibility.h"
+#define CIV5_OFFLINE_LAYOUT
+#include "../src/native/Dlc.h"
 typedef unsigned U;
 typedef unsigned short W;
 #define WIN __declspec(dllimport)
@@ -57,6 +59,59 @@ static void relocate(Byte *base){
         n-=length;p+=length;
     }
 }
+static void *pgSlots[47],*ctxSlots[8];
+static HGObject pg={pgSlots},ctx={ctxSlots};
+static U releases;
+static HGObject *__stdcall preGame(HGObject *p){CHECK(p==&ctx);return &pg;}
+static void __stdcall drop(HGObject *p){CHECK(p==&pg);releases++;}
+static Byte __stdcall has(HGObject *p,int pid,const HGGuid *g){
+    CHECK(p==&pg);
+    if(pid==1)return g->word[0]==0x293c1ee3;
+    if(pid==2)return 0;
+    return 1;
+}
+static void checkDlc(void){
+    ctxSlots[HG_PRE_GAME]=preGame;
+    pgSlots[HG_RELEASE]=drop;
+    pgSlots[HG_AVAILABLE]=has;
+    CHECK(hgDlcMask(&ctx,pgSlots,0)==8191 && hgDlcMask(&ctx,pgSlots,1)==1);
+    CHECK(!hgDlcMask(&ctx,pgSlots,2) && !hgDlcMask(&ctx,pgSlots,22) && releases==3);
+    void *file=CreateFileW(path(L"HG_CORE"),0x80000000,1,0,3,0,0);
+    CHECK(file!=(void*)-1);
+    void *map=CreateFileMappingW(file,0,0x11000002,0,0,0);
+    CHECK(map);
+    Byte *data=MapViewOfFileEx(map,4,0,0,0,0);
+    CHECK(data);
+    relocate(data);
+    CivImage image;
+    CHECK(ciSections(&image,data,(U)data,0x10000000));
+    // Locate the SDK entry in the non-executable view; no preferred addresses.
+    U exp=word(data+word(data+60)+120),entry=0;
+    for(U i=0;i<word(data+exp+24);i++){
+        const Byte *s=data+word(data+word(data+exp+32)+4*i);
+        const char *name="DllGetGameContext";
+        while(*name && *s==*name){s++;name++;}
+        if(!*s && !*name){
+            U index=word(data+word(data+exp+36)+2*i)&65535;
+            entry=word(data+word(data+exp+28)+4*index);
+        }
+    }
+    CHECK(entry && hgContextExport(&image,entry));
+    U matches=0,table=0;
+    for(U i=image.ro.start;i+32<=image.ro.end;i+=4){
+        if(hgPreGameTable(&image,i)){matches++;table=i;}
+    }
+    CHECK(matches==1);
+    U pgTable=hgPreGameTable(&image,table);
+    U method=ciAbs(&image,pgTable+HG_AVAILABLE*4),old;
+    CHECK(VirtualProtect(data+method,1,8,&old));
+    data[method]^=1;
+    CHECK(!hgPreGameTable(&image,table));
+    data[method]^=1;
+    CHECK(hgPreGameTable(&image,table)==pgTable);
+    CHECK(!hgPreGameTable(&image,table+4));
+    CHECK(UnmapViewOfFile(data) && CloseHandle(map) && CloseHandle(file));
+}
 // Stand-in for the loader pointer, never called.
 static void marker(void){}
 static void **boundSlot,*boundOriginal;
@@ -95,6 +150,7 @@ static void exercise(void *lua,void *dll,const C5MLHooks *h){
     CHECK(VirtualProtect(slot,4,old,&old));
 }
 void start(void){
+    checkDlc();
     void *file=CreateFileW(path(L"HG_PROFILE"),0x80000000,1,0,3,0,0);
     CHECK(file!=(void*)-1);
     void *map=CreateFileMappingW(file,0,0x11000002,0,0,0); // SEC_IMAGE_NO_EXECUTE | PAGE_READONLY
