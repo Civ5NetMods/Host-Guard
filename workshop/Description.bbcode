@@ -1,17 +1,24 @@
-[h1]Управление сетевым лобби Civilization V[/h1]
-Игрок вернулся под другим ником? Host Guard блокирует повторный вход по SteamID. [b]Мод нужен только хосту.[/b] Остальным игрокам ничего устанавливать не нужно.
+Позволяет банить нежелательных игроков по SteamID. Забаненые игроки больше никогда не смогут зайти в лобби, где вы - хост (до разбана). [b]Мод нужен только хосту.[/b] Остальным игрокам ничего устанавливать не нужно.
 
+[h2]Возможности[/h2]
 [list]
-[*]Блокируйте игроков прямо в лобби или из списка недавних игроков.
-[*]Добавляйте в чёрный список по SteamID64 или ссылке на профиль, даже если игрок уже вышел.
-[*]Нажмите «i» рядом с игроком, чтобы посмотреть предыдущие ники. Нажмите на SteamID, чтобы открыть профиль в оверлее Steam.
+[*][b]В лобби.[/b] Нажмите «Забанить» рядом с ником и подтвердите бан. Мод сразу кикнет игрока.
+[*][b]В партии.[/b] Нажмите на знак запрета рядом с ником в таблице счёта справа и подтвердите бан. Игрок сможет доиграть, но в новое лобби уже не зайдёт.
+[*][b]Чёрный список.[/b] Нажмите «+ Добавить» для бана по SteamID64 или ссылке на профиль Steam. Для снятия бана нажмите «Разбанить». Лимит — 1 024 игрока. Автора мода можно кикнуть, но нельзя забанить.
+[*][b]Недавние игроки.[/b] Все, кто заходил в ваши лобби и партии с момента запуска игры. Можно забанить и тех, кто уже вышел.
+[*][b]Ливеры.[/b] Когда из партии выходит первый гость, мод предлагает пометить его как ливера. Решать вам — у игрока могла пропасть связь. Метка не блокирует вход. Когда этот игрок заходит в лобби, все видят предупреждение в чате, даже если он сменил ник. Чтобы убрать игрока из списка, нажмите «Снять метку».
+[*][b]Проверка DLC.[/b] Мод сравнивает DLC гостей с вашими и сообщает в общем чате, у кого неполный набор.
+[*][b]История ников.[/b] Кнопка «i» показывает прошлые ники игрока. Нажатие на SteamID открывает профиль в оверлее Steam.
 [/list]
-Чёрный список сохраняется между играми и вмещает 1 024 игрока. Автор мода исключён из блокировок. Штатное исключение игрока из лобби остаётся доступным.
+После закрытия игры список недавних игроков очищается. Баны и метки «Ливер» сохраняются до ручного снятия.
+
+[h2]Настройки[/h2]
+В лобби откройте «Чёрный список» и нажмите на шестерёнку слева вверху. Можно отдельно отключить предложение пометить ливера, кнопки бана в партии, проверку DLC и сообщения о входе ливеров.
 
 [h2]Установка[/h2]
 Требуются Windows, Brave New World и [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3858250019]Net Mod Loader[/url].
 
-[b]Если загрузчик уже установлен[/b], запустите Civilization V и выберите [b]«Сетевые модификации»[/b] в главном меню игры. Нажмите «Установить» в строке Host Guard, затем «Активировать моды».
+[b]Если Net Mod Loader уже установлен[/b], запустите Civilization V. В главном меню игры выберите [b]«Сетевые модификации»[/b]. Обновите список, нажмите «Установить» рядом с Host Guard и выберите «Активировать моды».
 
 [b]Если устанавливаете оба мода впервые[/b]
 [olist]
@@ -23,27 +30,34 @@
 [/olist]
 Создайте интернет-лобби. Внизу появится кнопка «Чёрный список».
 
-Баны и ники хранятся на вашем компьютере. При поиске профиля и просмотре предыдущих ников мод запрашивает публичные данные Steam Community.
+Баны, метки ливеров и ники хранятся на вашем компьютере. При поиске профиля и просмотре предыдущих ников мод запрашивает публичные данные Steam Community.
 
 [url=https://github.com/Civ5NetMods/Host-Guard]GitHub[/url] · [url=https://github.com/Civ5NetMods/Host-Guard/blob/main/docs/GUIDE.ru.md]Руководство[/url] · [url=https://github.com/Civ5NetMods/Host-Guard/blob/main/LICENSE]Лицензия[/url]
 
 [hr][/hr]
-[h1]Lobby management for Civilization V[/h1]
-A player came back under a different name? Host Guard blocks players by SteamID. [b]Only the host needs the mod.[/b] Guests don’t need to install anything.
+Host Guard lets you ban unwanted players by SteamID. They can’t join any lobby you host until you unban them. [b]Only the host needs the mod.[/b] Other players don’t need to install anything.
 
+[h2]Features[/h2]
 [list]
-[*]Ban players directly from the lobby or from the recent players list.
-[*]Add a player by SteamID64 or Steam profile link, even after they leave.
-[*]Click “i” next to a player to check previous names. Click a SteamID to open the profile in the Steam overlay.
+[*][b]In the lobby.[/b] Click Ban next to a player’s name and confirm. Host Guard kicks them immediately.
+[*][b]In a game.[/b] Click the no-entry sign on the scoreboard and confirm. The player can finish the game but can’t join your next lobby.
+[*][b]Ban list.[/b] Click “+ Add” to ban someone by SteamID64 or Steam profile link. Click Unban to lift a ban. The list holds 1,024 players. You can kick the mod author but can’t ban them.
+[*][b]Recent players.[/b] Everyone who joined your lobbies and games since launch. You can ban players here even after they leave.
+[*][b]Leavers.[/b] When the first guest leaves a game, Host Guard asks if you want to mark them as a leaver. They may have lost their connection. Marked players can still join. When they do, everyone sees a warning in chat, even if the player changed names. Click Unmark to remove the label.
+[*][b]DLC check.[/b] If a guest lacks DLC you own, everyone sees a warning with their name in lobby chat.
+[*][b]Name history.[/b] Click “i” for past names or a SteamID to open the player’s profile in the Steam overlay.
 [/list]
-Your ban list persists between games and holds 1,024 players. The mod author is exempt from bans. You can still use the standard kick option.
+Closing the game clears Recent players. Bans and leaver marks stay until you remove them.
+
+[h2]Settings[/h2]
+In the lobby, open Ban list and click the gear at the top left. You can disable the leaver prompt, in-game ban buttons, DLC checks and leaver warnings separately.
 
 [h2]Installation[/h2]
 Requires Windows, Brave New World and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3858250019]Net Mod Loader[/url].
 
-[b]Already have the loader?[/b] Start Civilization V and select [b]Multiplayer Mods[/b] from the main menu. Click Install next to Host Guard, then Activate mods.
+[b]If you already have Net Mod Loader installed[/b], start Civilization V. Select [b]Multiplayer Mods[/b] from the main menu. Refresh the list, click [b]Install[/b] next to Host Guard, then click [b]Activate mods[/b].
 
-[b]Installing both mods for the first time?[/b]
+[b]Installing both mods for the first time[/b]
 [olist]
 [*]In the Steam Workshop, subscribe to Net Mod Loader first, then Host Guard.
 [*]Start Civilization V and select [b]Mods[/b] from the main menu.
@@ -53,7 +67,7 @@ Requires Windows, Brave New World and [url=https://steamcommunity.com/sharedfile
 [/olist]
 Host an online lobby. You’ll see the Ban list button at the bottom.
 
-Bans and nicknames are stored locally. When you search for a profile or view previous names, the mod requests public data from Steam Community.
+Bans, leaver marks and nicknames are stored locally. When you search for a profile or view previous names, the mod requests public data from Steam Community.
 
 [url=https://github.com/Civ5NetMods/Host-Guard]GitHub[/url] · [url=https://github.com/Civ5NetMods/Host-Guard/blob/main/docs/GUIDE.en.md]Host guide[/url] · [url=https://github.com/Civ5NetMods/Host-Guard/blob/main/LICENSE]License[/url]
 
