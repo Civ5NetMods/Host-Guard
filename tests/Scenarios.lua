@@ -46,7 +46,8 @@ local function run(opt)
             setmetatable(row,{__index=function(_,id)return ui[id..index] end})
         end,SetUpdate=opt.menuTick and function(_,cb)r.menuTick=cb end,IsHotLoad=function()return opt.hot end,SetInputHandler=function(_,cb)r.input=cb end,SetShowHideHandler=noop},
         KeyEvents={KeyDown=1,KeyUp=2},Keys={VK_ESCAPE=27,V=86,VK_RETURN=13},Locale={GetCurrentLanguage=function()return {Type=opt.lang or "ru_RU"}end},
-        Network={IsDedicatedServer=function()return opt.server end,IsPlayerConnected=function()return true end},
+        Network={IsDedicatedServer=function()return opt.server end,IsPlayerConnected=function()return true end,
+            IsEveryoneConnected=function()return not opt.connecting end},
         UI={GetVersionInfo=function()return "1.0.3.279 "..mode end,IsTouchScreenEnabled=function()return touch end,CheckForCommandLineInvitation=noop},
         UIManager={SetUICursor=noop,GetControl=function()return opt.ctrl end},Events={MultiplayerGamePlayerDisconnected={Add=function(f)r.disconnected=f end},MultiplayerGameLaunched={Add=noop},SystemUpdateUI={Add=noop}},
         PreGame={IsHotSeatGame=function()return false end,IsInternetGame=function()return true end,GameStarted=function()return false end},

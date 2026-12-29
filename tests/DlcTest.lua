@@ -28,6 +28,53 @@ do
         return r,opt,sent,mask,refresh,tick,dispatch,settings
     end
     do
+        -- Returning player takes a slot still reporting the previous guest's maps.
+        local r,opt,sent,mask,refresh,tick,dispatch=room("en_US")
+        mask[0],mask[1]=8191,8191
+        tick(2)
+        opt.roster={}
+        r.disconnected(1)
+        opt.roster={{playerID=2}}
+        opt.player,opt.playerName="76561197960265750","First"
+        mask[2]=8191-512-1024
+        refresh()
+        tick(2)
+        assert(#sent==1 and sent[1]:find("First"))
+        opt.roster={}
+        r.disconnected(2)
+        opt.roster={{playerID=2}}
+        opt.player,opt.playerName=nil,"Returning"
+        opt.connecting=true
+        refresh()
+        local reads=r.dlcReads
+        tick(8) -- IsPlayerConnected is already true for all 4.4 seconds.
+        assert(#sent==1 and r.dlcReads==reads and r.update,"read stale DLC while registering")
+        mask[2]=8191
+        opt.connecting=false
+        tick(3) -- No further roster refresh is needed to resume.
+        assert(#sent==1 and r.dlcReads==reads+4 and not r.update)
+        dispatch("leave")
+    end
+    do
+        local r,opt,sent,mask,refresh,tick,dispatch=room("en_US")
+        mask[0],mask[1]=8191,4095
+        tick(1)
+        opt.connecting=true
+        refresh() -- A brief connection change between ticks invalidates the first sample.
+        opt.connecting=false
+        tick(1)
+        assert(#sent==0)
+        opt.connecting=true
+        tick(3) -- Also catch changes without a roster refresh.
+        opt.connecting=false
+        tick(1)
+        assert(#sent==0)
+        tick(1)
+        assert(#sent==1 and sent[1]:find("Brave New World"))
+        dispatch("leave")
+        print("PASS DLC waits for registration, reused slot, fresh samples and real missing DLC")
+    end
+    do
         local r,opt,sent,mask,refresh,tick,dispatch,settings=room("ru_RU")
         mask[0],mask[1]=8191,1
         tick(1) -- Disable between the two matching samples.

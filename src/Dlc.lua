@@ -6,9 +6,22 @@
   local function clearDlc()
     dlcVisits,dlcDelay={},0
   end
+  local function dlcRosterReady()
+    -- Steam can already identify a connected guest while PreGame still
+    -- reports the previous occupant's DLC. Never combine samples across joins.
+    if safe(Network.IsEveryoneConnected) then return true end
+    dlcDelay=0
+    for _,v in pairs(dlcVisits) do
+      v.host,v.guest,v.nick=nil,nil,nil
+    end
+    return false
+  end
   local function trackDlc(present,unknown,disconnected)
     if not checkDlc then return end
-    if type(provider.HostGuardDlcMask)~="function" or type(Network.SendChat)~="function" then return end
+    if type(provider.HostGuardDlcMask)~="function" or type(Network.SendChat)~="function"
+       or type(Network.IsEveryoneConnected)~="function" then return end
+    -- A short join can start and finish between two update ticks.
+    if next(dlcVisits) then dlcRosterReady() end
     for id,v in pairs(dlcVisits) do
       if not present[id] and (v.pid==disconnected or not unknown[v.pid]) then dlcVisits[id]=nil end
     end
@@ -56,6 +69,7 @@
     local waiting=false
     for _,v in pairs(dlcVisits) do if not v.done then waiting=true end end
     if not waiting or not enabled() or Matchmaking.IsLaunchingGame() then return false end
+    if not dlcRosterReady() then return true end
     dlcDelay=dlcDelay+dt
     if dlcDelay<0.5 then return true end
     dlcDelay=0
