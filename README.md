@@ -46,7 +46,7 @@
 
 **Ручная установка.** Закройте игру и распакуйте [HostGuard.zip](https://github.com/Civ5NetMods/Host-Guard/releases/latest/download/HostGuard.zip) в `Документы\My Games\Sid Meier's Civilization 5\MODS`. Файл `C5ML.module` должен лежать в папке `MODS\Host Guard (v 1)`. Если мод уже установлен через мастерскую Steam, вторая копия не нужна.
 
-[Руководство для хоста](docs/GUIDE.ru.md)
+[Руководство для хоста](docs/GUIDE.ru.md) · [Лицензия](LICENSE)
 
 ## English
 
@@ -94,4 +94,4 @@ If you don’t have Net Mod Loader yet, close the game, download and run [NetMod
 
 **Manual installation.** Close the game and extract [HostGuard.zip](https://github.com/Civ5NetMods/Host-Guard/releases/latest/download/HostGuard.zip) into `Documents\My Games\Sid Meier's Civilization 5\MODS`. The `C5ML.module` file should be in `MODS\Host Guard (v 1)`. If Steam Workshop already installed the mod, you don’t need a second copy.
 
-[Host guide](docs/GUIDE.en.md)
+[Host guide](docs/GUIDE.en.md) · [License](LICENSE)
