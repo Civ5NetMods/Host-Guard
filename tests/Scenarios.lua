@@ -19,7 +19,8 @@ local function run(opt)
         return {GetValue=function(k)return t[k] end,SetValue=function(k,v)
             if t==historyDB then r.nameWrites=r.nameWrites+1 end
             if t==bans then
-                if k=="BanOrder" then r.orderWrites=r.orderWrites+1
+                if k=="Leavers" then r.markWrites=(r.markWrites or 0)+1
+                elseif k=="BanOrder" then r.orderWrites=r.orderWrites+1
                 elseif k=="AskLeaver" or k=="ShowGameBans" or k=="CheckDlc" or k=="WarnLeavers" then r.optionWrites=(r.optionWrites or 0)+1
                 else r.writes=r.writes+1 end
             end

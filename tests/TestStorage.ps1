@@ -40,3 +40,45 @@ if($LASTEXITCODE){throw 'SQLite write failed'}
 $row=node --no-warnings "$source\TestStorage.cjs" read
 if($LASTEXITCODE -or $row -cne $hex){throw 'SQLite mismatch'}
 [PathVM]::Check($start+$read.Replace('@HEX@',$row))
+
+# Carry only the serialized value between independent Lua VMs and DB handles.
+$history=[IO.File]::ReadAllText("$source\..\src\History.lua")+[char]10+@'
+local raw
+local db={
+    GetValue=function(k) assert(k=="Leavers");return raw end,
+    SetValue=function(k,value) assert(k=="Leavers");raw=value end
+}
+local first,second="76561197960265739","76561197960265740"
+local function restore(s)raw=s:gsub("%x%x",function(c)return string.char(tonumber(c,16))end)end
+local function hex()return (raw:gsub(".",function(c)return string.format("%02x",c:byte())end))end
+'@ + [char]10
+$writeMarks=@'
+assert(changeLeaver(db,first,"007"))
+assert(changeLeaver(db,second,"O'Neil\nJr."))
+assert(changeLeaver(db,first,"\208\144\208\189\208\189\208\176"))
+return hex()
+'@
+$removeMark=@'
+restore("@HEX@")
+local marks=readLeavers(db)
+assert(#marks.rows==2 and marks.rows[1].id==first and marks.byId[first].name=="\208\144\208\189\208\189\208\176")
+assert(marks.byId[second].name=="O'Neil Jr.")
+assert(changeLeaver(db,first,nil))
+return hex()
+'@
+$checkMarks=@'
+restore("@HEX@")
+local marks=readLeavers(db)
+assert(#marks.rows==1 and not marks.byId[first] and marks.rows[1].id==second)
+raw="HG1\ninvalid\n"
+assert(not pcall(changeLeaver,db,second,nil) and raw=="HG1\ninvalid\n")
+return "PASS SQLite leavers: mark, rename, restart, remove, restart, retain other marks, reject malformed data"
+'@
+foreach($step in $writeMarks,$removeMark){
+    $hex=[PathVM]::Check($history+$step.Replace('@HEX@',$row))
+    node --no-warnings "$source\TestStorage.cjs" write $hex leavers
+    if($LASTEXITCODE){throw 'Leaver SQLite write failed'}
+    $row=node --no-warnings "$source\TestStorage.cjs" read - leavers
+    if($LASTEXITCODE -or $row -cne $hex){throw 'Leaver SQLite mismatch'}
+}
+[PathVM]::Check($history+$checkMarks.Replace('@HEX@',$row))

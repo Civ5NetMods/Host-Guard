@@ -71,6 +71,9 @@
       <Label ID="HGID1" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
       <Box ID="HGIDLine1" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
       <Button ID="HGIDLink1" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGUnmark1" Style="SmallButton" Anchor="L,C" Offset="376,0" Size="104,36" Hidden="1">
+        <Label ID="HGUnmarkText1" Anchor="C,C" Font="TwCenMT16" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
       <GridButton ID="HGAction1" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
         <Label ID="HGActionText1" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>
@@ -83,6 +86,9 @@
       <Label ID="HGID2" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
       <Box ID="HGIDLine2" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
       <Button ID="HGIDLink2" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGUnmark2" Style="SmallButton" Anchor="L,C" Offset="376,0" Size="104,36" Hidden="1">
+        <Label ID="HGUnmarkText2" Anchor="C,C" Font="TwCenMT16" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
       <GridButton ID="HGAction2" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
         <Label ID="HGActionText2" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>
@@ -95,6 +101,9 @@
       <Label ID="HGID3" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
       <Box ID="HGIDLine3" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
       <Button ID="HGIDLink3" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGUnmark3" Style="SmallButton" Anchor="L,C" Offset="376,0" Size="104,36" Hidden="1">
+        <Label ID="HGUnmarkText3" Anchor="C,C" Font="TwCenMT16" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
       <GridButton ID="HGAction3" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
         <Label ID="HGActionText3" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>
@@ -107,6 +116,9 @@
       <Label ID="HGID4" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
       <Box ID="HGIDLine4" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
       <Button ID="HGIDLink4" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGUnmark4" Style="SmallButton" Anchor="L,C" Offset="376,0" Size="104,36" Hidden="1">
+        <Label ID="HGUnmarkText4" Anchor="C,C" Font="TwCenMT16" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
       <GridButton ID="HGAction4" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
         <Label ID="HGActionText4" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>
@@ -119,6 +131,9 @@
       <Label ID="HGID5" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
       <Box ID="HGIDLine5" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
       <Button ID="HGIDLink5" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGUnmark5" Style="SmallButton" Anchor="L,C" Offset="376,0" Size="104,36" Hidden="1">
+        <Label ID="HGUnmarkText5" Anchor="C,C" Font="TwCenMT16" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
       <GridButton ID="HGAction5" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
         <Label ID="HGActionText5" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>
@@ -131,6 +146,9 @@
       <Label ID="HGID6" Anchor="L,T" Offset="16,28" Font="TwCenMT16" Color="149,216,240,255" String="" ConsumeMouse="0" />
       <Box ID="HGIDLine6" Anchor="L,T" Offset="16,47" Size="136,1" Color="149,216,240,235" ConsumeMouse="0" />
       <Button ID="HGIDLink6" Anchor="L,T" Offset="16,28" Size="136,21" ConsumeMouse="1" />
+      <GridButton ID="HGUnmark6" Style="SmallButton" Anchor="L,C" Offset="376,0" Size="104,36" Hidden="1">
+        <Label ID="HGUnmarkText6" Anchor="C,C" Font="TwCenMT16" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
+      </GridButton>
       <GridButton ID="HGAction6" Style="SmallButton" Anchor="R,C" Offset="14,0" Size="152,36">
         <Label ID="HGActionText6" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>

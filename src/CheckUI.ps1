@@ -78,6 +78,10 @@ if(!$lua.Contains('setSteamLink(Controls.HGProfileID,Controls.HGProfileLink,Cont
 foreach($i in 1..6){
  $row=$xml.SelectSingleNode("//Grid[@ID='HGRow$i']")
  if(!$row.SelectSingleNode("./Box[@ID='HGLeaver$i' and @Hidden='1']/Label[@ID='HGLeaverText$i']")){throw "Missing leaver badge $i"}
+ if(!$row.SelectSingleNode("./GridButton[@ID='HGUnmark$i' and @Hidden='1']/Label[@ID='HGUnmarkText$i' and @ConsumeMouse='0']") -or
+    !$lobby.Contains('Controls["HGUnmarkText"..i]:SetText(') -or !$lobby.Contains('Controls["HGUnmark"..row]:RegisterCallback(')){
+   throw "Missing unmark control $i"
+ }
  if(!$row.SelectSingleNode("./Label[@ID='HGID$i' and not(@FontStyle)]") -or
     !$row.SelectSingleNode("./Button[@ID='HGIDLink$i' and @ConsumeMouse='1']") -or
     !$row.SelectSingleNode("./Box[@ID='HGIDLine$i' and @ConsumeMouse='0']")){throw "Missing SteamID link on row $i"}

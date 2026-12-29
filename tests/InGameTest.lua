@@ -140,9 +140,52 @@ do
         assert(c.HGLeftText.text==(ru and "Да" or "Yes") and c.HGRightText.text==(ru and "Нет" or "No"))
         assert(c.HGPromptTitle.text==(ru and "Пометить как ливера?" or "Mark as a leaver?"))
         c.HGLeft.click()
-        assert(entry.hgIndex[one].leaver and not entry.hgIndex[two].leaver)
+        assert(r.bans.Leavers=="HG1\n"..one.." Guest\n")
         ev.unload()
         assert(disconnected.empty() and update.empty())
+        -- New loader, fresh recent list, only the saved user data carried over.
+        do
+            local opts={lang=opt.lang,roster={},player=one,playerName="Renamed"}
+            local restart=run(opts)
+            for k,value in pairs(r.bans) do restart.bans[k]=value end
+            local chat={}
+            restart.network.SendChat=function(msg)chat[#chat+1]=msg end
+            assert(restart.load(hostCode)("game",8))
+            local panel=restart.load(panelCode)
+            local bar={CalculateSize=noop,ReprocessAnchoring=noop}
+            local slots={{Root={}}}
+            local function refresh()panel("refresh",bar,slots,function(i)return i end)end
+            refresh()
+            local view=restart.overlay
+            bar.created.HGOpen.click()
+            view.HGTabRecent.click()
+            assert(not view.HGEmpty.hidden)
+            view.HGTabLeavers.click()
+            assert(view.HGID1.text==one and view.HGName1.text=="Guest" and view.HGRow2.hidden)
+            assert(view.HGUnmarkText1.text==(ru and "Снять метку" or "Unmark"))
+            assert(view.HGActionText1.text==(ru and "Разбанить" or "Unban"))
+            opts.roster={{playerID=1}}
+            refresh()
+            restart.update(0.5)
+            restart.update(0.5)
+            assert(#chat==1 and chat[1]:find("Renamed"))
+            view.HGTabRecent.click()
+            assert(not view.HGLeaver1.hidden and view.HGUnmark1.hidden)
+            view.HGTabLeavers.click()
+            assert(view.HGName1.text=="Renamed")
+            view.HGUnmark1.click()
+            assert(view.HGQuestion.text==(ru and "Снять метку «Ливер»?" or "Remove the leaver mark?"))
+            view.HGYes.click()
+            assert(not view.HGEmpty.hidden and view.HGRow1.hidden and restart.bans.Leavers=="HG1\n")
+            assert(restart.bans.Ban2==r.bans.Ban2 and restart.slots[1]==11 and restart.kicks==0)
+            view.HGTabRecent.click()
+            assert(view.HGLeaver1.hidden and view.HGID1.text==one)
+            panel("leave")
+            assert(restart.load(hostCode)("next room",8))
+            refresh()
+            assert(not restart.update and #chat==1)
+            panel("leave")
+        end
         ev,c,s=play(true)
         local fallback=s[2].HostBox.banButton
         assert(fallback.HGScoreIcon.hidden and not fallback.HGScoreFallback.hidden)
@@ -183,7 +226,7 @@ do
         disconnected.send(2)
         assert(c.HGPromptPlayer.text=="Guest  ·  India")
         c.HGRight.click()
-        assert(not entry.hgIndex[two].leaver)
+        assert(r.bans.Leavers=="HG1\n"..one.." Guest\n")
         hosting=false
         ev.hostChanged()
         assert(s[2].HostBox.banButton.HGScoreBan.hidden and disconnected.empty())

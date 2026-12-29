@@ -73,7 +73,7 @@ end
 do
   -- @include Policy.lua
   local authorError=uiText.authorError
-  local db, failed, entries, page, pending, tab
+  local db, failed, entries, leavers, page, pending, tab
   local checkDlc,warnLeavers
   local list, visible = {}, {}
   local function hosting()
@@ -141,6 +141,8 @@ do
     if not db then return false end
     checkDlc=readOption(db,"CheckDlc")
     warnLeavers=readOption(db,"WarnLeavers")
+    local loaded,marks=pcall(readLeavers,db)
+    leavers=loaded and marks or nil
     local fresh={}
     for i=1,BAN_CAPACITY do
       local row=db.GetValue(key(i))
@@ -210,6 +212,7 @@ do
     release()
     hide()
     entries=nil
+    leavers=nil
     db=nil
     failed=false
   end
@@ -364,10 +367,14 @@ do
     if entries then
       if mode=="bans" then
         for _,i in ipairs(banOrder) do table.insert(list,entries[i]) end
-      else
-        for _,v in ipairs(hgEntry().hgRecent or {}) do
-          if mode=="recent" or v.leaver then table.insert(list,v) end
+      elseif mode=="leavers" then
+        local recent=hgEntry().hgIndex or {}
+        for _,v in ipairs(leavers and leavers.rows or {}) do
+          local current=recent[v.id]
+          table.insert(list,current and current.name~="" and current or v)
         end
+      else
+        for _,v in ipairs(hgEntry().hgRecent or {}) do table.insert(list,v) end
       end
     end
     Controls.HGHeading:SetText(tabs[mode].title.." · "..#list)
@@ -376,9 +383,10 @@ do
     Controls.HGPage:SetText(page.." / "..pages)
     Controls.HGPrev:SetDisabled(page==1)
     Controls.HGNext:SetDisabled(page==pages)
-    panelNote=note or (not entries and uiText.loadFailed or tabs[mode].tip)
+    local unavailable=mode=="leavers" and not leavers
+    panelNote=note or (not entries and uiText.loadFailed or unavailable and uiText.leaverLoadFailed or tabs[mode].tip)
     Controls.HGNote:SetText(panelNote)
-    Controls.HGEmpty:SetHide(not entries or #list>0)
+    Controls.HGEmpty:SetHide(not entries or unavailable or #list>0)
     Controls.HGEmpty:SetText(tabs[mode].empty)
     for i=1,6 do
       local v=list[(page-1)*6+i]
@@ -387,29 +395,32 @@ do
       if v then
         Controls["HGName"..i]:SetText(v.name~="" and v.name or uiText.player)
         setSteamLink(Controls["HGID"..i],Controls["HGIDLink"..i],Controls["HGIDLine"..i],v.id)
-        Controls["HGLeaver"..i]:SetHide(mode=="bans" or not v.leaver)
+        Controls["HGLeaver"..i]:SetHide(mode~="recent" or not leavers or not leavers.byId[v.id])
         Controls["HGLeaverText"..i]:SetText(uiText.leaver)
+        Controls["HGUnmark"..i]:SetHide(mode~="leavers")
+        Controls["HGUnmarkText"..i]:SetText(uiText.unmark)
         Controls["HGActionText"..i]:SetText(lookup(v.id) and uiText.unban or uiText.ban)
       end
     end
     Controls.HGShade:SetHide(false)
     Controls.HGOverlay:SetHide(false)
   end
-  local function ask(v,remove,back)
+  local function ask(v,operation,back)
     if not v or not entries or not enabled() then hide(); return end
-    local blocked=not remove and v.id==AUTHOR_ID
-    pending={id=v.id,name=v.name,remove=remove,back=back}
+    local remove,unmark=operation=="unban",operation=="unmark"
+    local blocked=not unmark and not remove and v.id==AUTHOR_ID
+    pending={id=v.id,name=v.name,remove=remove,back=back,unmark=unmark}
     Controls.HGNoText:SetText(uiText.cancel)
     Controls.HGNo:SetHide(blocked)
     -- The same dialog is reused for subsequent bans and unbans.
     Controls.HGYes:SetOffsetVal(blocked and (Controls.HGDialog:GetSizeX()-Controls.HGYes:GetSizeX())/2 or 280,200)
     Controls.HGPanel:SetHide(true)
-    Controls.HGQuestion:SetText(blocked and uiText.cannotBan or remove and uiText.confirmUnban or uiText.confirmBan)
+    Controls.HGQuestion:SetText(unmark and uiText.confirmUnmark or blocked and uiText.cannotBan or remove and uiText.confirmUnban or uiText.confirmBan)
     Controls.HGWho:SetText(v.name~="" and v.name or uiText.player)
     Controls.HGSteam:SetText("SteamID  "..v.id)
-    Controls.HGExplanation:SetText(blocked and authorError or remove and uiText.unbanEffect or
+    Controls.HGExplanation:SetText(unmark and uiText.unmarkEffect or blocked and authorError or remove and uiText.unbanEffect or
       uiText.banEffect)
-    Controls.HGYesText:SetText(blocked and uiText.close or remove and uiText.unban or uiText.ban)
+    Controls.HGYesText:SetText(unmark and uiText.unmark or blocked and uiText.close or remove and uiText.unban or uiText.ban)
     Controls.HGDialog:SetHide(false)
     Controls.HGShade:SetHide(false)
     Controls.HGOverlay:SetHide(false)
@@ -428,7 +439,7 @@ do
   function HG.click(selection)
     if not enabled() or not entries then return end
     local v=safe(player,playerAt(selection))
-    if v then ask(v,false,false) else panel("recent",1,uiText.left) end
+    if v then ask(v,"ban",false) else panel("recent",1,uiText.left) end
   end
   local function commit(v)
     if v.id==AUTHOR_ID then return "author" end
@@ -460,6 +471,15 @@ do
     local v=pending
     if not v or not enabled() or not entries or Matchmaking.IsLaunchingGame() then hide();return end
     hide()
+    if v.unmark then
+      local saved=safe(changeLeaver,db,v.id)
+      if saved then
+        leavers=saved
+        leaverVisits[v.id]=nil
+      end
+      panel("leavers",page,saved and uiText.unmarked or uiText.leaverSaveFailed)
+      return
+    end
     if v.id==AUTHOR_ID then
       if v.back then panel(tab,page) end
       return
@@ -525,9 +545,13 @@ do
       if not v or Controls.HGPanel:IsHidden() or not enabled() then return end
       Controls.HGNote:SetText(requestOverlay(v.id) or panelNote)
     end)
+    Controls["HGUnmark"..row]:RegisterCallback(Mouse.eLClick,function()
+      local v=visible[row]
+      if tab=="leavers" and v and not Controls.HGPanel:IsHidden() then ask(v,"unmark",true) end
+    end)
     Controls["HGAction"..row]:RegisterCallback(Mouse.eLClick,function()
       local v=visible[row]
-      if v then ask(v,lookup(v.id)~=nil,true) end
+      if v then ask(v,lookup(v.id) and "unban" or "ban",true) end
     end)
   end
   HG.reset()

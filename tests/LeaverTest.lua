@@ -2,7 +2,6 @@ do
     local opt={lang="ru_RU",players={},roster={},playerName="Guest"}
     local r=run(opt)
     r.bans.CheckDlc="0"
-    local entry=r.slot.items.HostGuard
     local dispatch=r.load(panelCode)
     local stack={CalculateSize=noop,ReprocessAnchoring=noop}
     local rows={{Root={}},{Root={}}}
@@ -16,19 +15,31 @@ do
     end
     local chat={}
     r.network.SendChat=function(msg)chat[#chat+1]=msg end
-    room()
-    local ui=r.overlay
     local ids={}
     for i=1,8 do
         ids[i]="7656119796026580"..i
+    end
+    r.bans.Leavers="HG1\n"
+    for i=7,1,-1 do r.bans.Leavers=r.bans.Leavers..ids[i].." Guest\n" end
+    room()
+    local ui=r.overlay
+    stack.created.HGOpen.click()
+    ui.HGTabRecent.click()
+    assert(not ui.HGEmpty.hidden)
+    ui.HGTabLeavers.click()
+    assert(ui.HGHeading.text=="Ливеры · 7" and ui.HGID1.text==ids[7])
+    ui.HGClose.click()
+    for i=1,8 do
         opt.players[1]=ids[i]
         dispatch("slot",rows[1],1)
-        if i~=8 then entry.hgIndex[ids[i]].leaver=true end
     end
     stack.created.HGOpen.click()
     ui.HGTabLeavers.click()
     assert(ui.HGHeading.text=="Ливеры · 7" and ui.HGPage.text=="1 / 2")
-    assert(ui.HGID1.text==ids[7] and ui.HGAdd.hidden and not ui.HGLeaver1.hidden)
+    assert(ui.HGID1.text==ids[7] and ui.HGAdd.hidden and ui.HGLeaver1.hidden)
+    for i=1,6 do
+        assert(not ui["HGUnmark"..i].hidden and ui["HGUnmarkText"..i].text=="Снять метку")
+    end
     ui.HGNext.click()
     assert(ui.HGID1.text==ids[1] and ui.HGRow2.hidden and ui.HGNext.disabled)
     ui.HGIDLink1.click()
@@ -36,6 +47,14 @@ do
     ui.HGAction1.click()
     ui.HGNo.click()
     assert(ui.HGPage.text=="2 / 2" and not ui.HGTabLeaversHighlight.hidden)
+    ui.HGUnmark1.click()
+    ui.HGNo.click()
+    assert(ui.HGID1.text==ids[1] and ui.HGPage.text=="2 / 2")
+    opt.readonly=true
+    ui.HGUnmark1.click()
+    ui.HGYes.click()
+    assert(ui.HGID1.text==ids[1] and ui.HGNote.text:find("Не удалось") and r.bans.Leavers:find(ids[1]))
+    opt.readonly=false
     ui.HGTabRecent.click()
     assert(ui.HGHeading.text=="Недавние игроки · 8" and ui.HGLeaver1.hidden and not ui.HGLeaver2.hidden)
     ui.HGClose.click()

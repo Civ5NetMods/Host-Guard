@@ -9,7 +9,7 @@
     for _,v in pairs(leaverVisits) do v.pending=false end
   end
   local function trackLeaver(guest,pid)
-    if not guest.leaver then return end
+    if not leavers or not leavers.byId[guest.id] then return end
     local visit=leaverVisits[guest.id]
     if visit then visit.pid=pid; return end
     local pending=warnLeavers and type(Network.SendChat)=="function"

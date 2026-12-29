@@ -136,7 +136,7 @@
     local reason=blocked(v.id)
     if reason then invalidateSearch();status(reason);return end
     closeSearch()
-    if v.id==AUTHOR_ID then ask(v,false,true);return end
+    if v.id==AUTHOR_ID then ask(v,"ban",true);return end
     pending={id=v.id,name=v.name,back=true,manual=true}
     confirm()
   end

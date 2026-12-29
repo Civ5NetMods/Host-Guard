@@ -9,6 +9,44 @@ end
 local function clean(name)
     return (tostring(name or ""):gsub("[%[%]%c]"," "):gsub("^%s+",""):gsub("%s+$",""))
 end
+
+-- One user-data value keeps membership, display names and order together.
+-- Never add a stored leaver to the recent list until they actually join.
+local function readLeavers(db)
+    local raw=db.GetValue("Leavers") or ""
+    local result={rows={},byId={}}
+    if raw=="" then return result,raw end
+    assert(type(raw)=="string" and raw:sub(1,4)=="HG1\n" and raw:sub(-1)=="\n")
+    for line in raw:sub(5):gmatch("([^\n]*)\n") do
+        local id,name=line:match("^(%d+) (.*)$")
+        assert(account(id) and not result.byId[id])
+        local row={id=id,name=clean(name)}
+        result.byId[id]=row
+        table.insert(result.rows,row)
+    end
+    return result,raw
+end
+local function changeLeaver(db,id,name)
+    assert(account(id))
+    local stored,previous=readLeavers(db)
+    local lines={"HG1\n"}
+    if name~=nil then lines[#lines+1]=id.." "..clean(name).."\n" end
+    for _,row in ipairs(stored.rows) do
+        if row.id~=id then lines[#lines+1]=row.id.." "..row.name.."\n" end
+    end
+    local value=table.concat(lines)
+    if value==previous then return stored end
+    local ok=pcall(function()
+        db.SetValue("Leavers",value)
+        assert(db.GetValue("Leavers")==value)
+    end)
+    if not ok then
+        pcall(db.SetValue,"Leavers",previous)
+        return nil
+    end
+    return readLeavers(db)
+end
+
 local function recordGuest(entry,id,name)
     if not account(id) then return end
     entry.hgRecent=entry.hgRecent or {}

@@ -80,7 +80,12 @@ local function answer(left)
     local v=action.guest
     if action.leave then
         match.question=nil
-        if left then entry.hgIndex[v.id].leaver=true end
+        if left then
+            local ok,saved=pcall(function()
+                return changeLeaver(Modding.OpenUserData("Civ5HostGuard",1),v.id,v.name or "")
+            end)
+            if not ok or not saved then notify(uiText.leaverSaveFailed) end
+        end
     elseif not left then
         local current=getGuest(v.pid)
         if current and current.id==v.id then

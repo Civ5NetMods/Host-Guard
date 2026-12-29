@@ -37,9 +37,10 @@ Host Guard помогает хосту управлять интернет-ло�
 ### Возможности
 
 - Блокировка игроков из лобби и списка недавних игроков.
-- В «Недавних игроках» остаются гости всех ваших лобби и партий с момента запуска игры. Повторный вход обновляет ник. После закрытия игры список и метки «Ливер» сбрасываются. Баны сохраняются.
+- В «Недавних игроках» остаются гости всех ваших лобби и партий с момента запуска игры. Повторный вход обновляет ник. После закрытия игры очищается только список недавних игроков. Баны и метки «Ливер» сохраняются.
 - В партии нажмите на красный знак запрета со светлой полосой рядом с игроком в таблице счёта и подтвердите бан. Игрок продолжит партию. Блокировка действует со следующего лобби до разбана.
 - При первом отключении гостя за партию можно пометить его как ливера. Отключение может быть вызвано обрывом связи. Метка ставится вручную и не блокирует игрока.
+- Когда отмеченный игрок заходит в лобби, Host Guard сообщает об этом в общем чате. Уведомления можно отключить в настройках. Чтобы убрать игрока из списка ливеров, откройте вкладку «Ливеры» и нажмите «Снять метку».
 - Добавление в чёрный список по SteamID64 или ссылке на профиль Steam, даже если игрока нет в лобби.
 - Чёрный список на 1 024 игрока с возможностью снять блокировку. На автора мода блокировка не распространяется.
 - Просмотр истории ников и открытие профилей в оверлее Steam.
@@ -83,9 +84,10 @@ Host Guard requires Net Mod Loader to work.
 ### Features
 
 - Ban players from the lobby or the recent players list.
-- Recent players includes guests from all your lobbies and games since launch. Rejoining updates their name. Closing Civilization V clears the list and leaver labels. Bans persist.
+- Recent players includes guests from all your lobbies and games since launch. Rejoining updates their name. Closing Civilization V clears only the recent players list. Bans and leaver marks persist.
 - Click the red no-entry sign beside a guest in the scoreboard and confirm to ban them from future lobbies. They can finish the current game. The ban stays in effect until lifted.
 - When the first guest disconnects, you can mark them as a leaver. A disconnect can also be a network failure. The label is manual and does not ban the player.
+- When a marked player joins your lobby, Host Guard posts a warning in the lobby chat. You can turn these warnings off in settings. To remove a player from the list, open the Leavers tab and select Unmark.
 - Add players to the ban list by SteamID64 or Steam profile link, even when they’re outside the lobby.
 - Manage up to 1,024 bans and unban players at any time. The mod author is exempt from bans.
 - View nickname history and open profiles in the Steam overlay.
