@@ -1,9 +1,9 @@
-// Two 24px crops in a 64x32 BGRA atlas. Generate before signing the DLL.
+// Score buttons above, lobby gear and page arrows below. Embedded in the signed DLL.
 const fs = require('node:fs');
 const crypto = require('node:crypto');
-const sheet = Buffer.alloc(128 + 64 * 32 * 4);
+const sheet = Buffer.alloc(128 + 64 * 64 * 4);
 for (const [word, value] of Object.entries({
-    0: 0x20534444, 1: 124, 2: 0x100f, 3: 32, 4: 64, 5: 256,
+    0: 0x20534444, 1: 124, 2: 0x100f, 3: 64, 4: 64, 5: 256,
     19: 32, 20: 0x41, 22: 32, 23: 0xff0000, 24: 0xff00, 25: 0xff,
     26: 0xff000000, 27: 0x1000
 })) sheet.writeUInt32LE(value, word * 4);
@@ -31,15 +31,36 @@ function sample(x, y, hot) {
     }
     return [...c, 255];
 }
-const N = 16;
-for (const hot of [0, 1]) for (let y=0; y<24; y++) for (let x=0; x<24; x++) {
-    let R=0, G=0, B=0, A=0;
-    for (let j=0; j<N; j++) for (let i=0; i<N; i++) {
-        const [r,g,b,a] = sample(x-12+(i+.5)/N, y-12+(j+.5)/N, hot);
-        R+=r*a; G+=g*a; B+=b*a; A+=a;
-    }
-    if (A) sheet.set([B/A, G/A, R/A, A/(N*N)].map(Math.round), 128+4*(64*y+32*hot+x));
+function gear(x,y) {
+    const r = Math.hypot(x,y);
+    const phase = Math.atan2(y,x) * 4;
+    const tooth = Math.abs(Math.sin(phase)) < .74;
+    if (r<3.1 || r>(tooth ? 10.1 : 7.7)) return [0,0,0,0];
+    if (r<4 || (r>7 && !tooth) || r>9.5) return [173,127,57,255];
+    return [...mix([198,152,77], [255,249,207], (10-y)/20),255];
 }
+function arrow(x,y) {
+    // Chevron centred by its bounds, independent of the font baseline.
+    const t = Math.max(0, Math.min(1, ((x+2.5)*5+Math.abs(y)*5)/50));
+    const d = Math.hypot(x+2.5-5*t,Math.abs(y)-5*t);
+    return d<=1.55 ? [253,228,165,255] : [0,0,0,0];
+}
+function draw(left,top,size,pixel) {
+    const N = 16;
+    for (let y=0; y<size; y++) for (let x=0; x<size; x++) {
+        let R=0, G=0, B=0, A=0;
+        for (let j=0; j<N; j++) for (let i=0; i<N; i++) {
+            const [r,g,b,a] = pixel(x-size/2+(i+.5)/N, y-size/2+(j+.5)/N);
+            R+=r*a; G+=g*a; B+=b*a; A+=a;
+        }
+        if (A) sheet.set([B/A, G/A, R/A, A/(N*N)].map(Math.round), 128+4*(64*(top+y)+left+x));
+    }
+}
+draw(0,0,24,(x,y)=>sample(x,y,false));
+draw(32,0,24,(x,y)=>sample(x,y,true));
+draw(0,32,24,gear);
+draw(24,32,16,arrow);
+draw(40,32,16,(x,y)=>arrow(-x,y));
 const sha = crypto.createHash('sha256').update(sheet).digest('hex');
 const rows = [];
 for (let i=0; i<sheet.length; i+=32) rows.push([...sheet.subarray(i,i+32)].join(','));

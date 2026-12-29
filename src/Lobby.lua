@@ -2,6 +2,7 @@ local request=PopupPriority["__Civ5ModLoader_12b7b28e_4384_4337_bdca_855387c8b75
 if not request or request.kind~="Lobby" then return end
 local function initialize()
     -- @include Strings.lua
+    -- @include Interface.lua
     request.stage="controls"
     Controls.HGShade:SetHide(true)
     Controls.HGOverlay:SetHide(true)
@@ -180,6 +181,7 @@ do
     Controls.HGOverlay:SetHide(true)
     Controls.HGDialog:SetHide(true)
     Controls.HGPanel:SetHide(true)
+    Controls.HGSettings:SetHide(true)
   end
   local function release()
     clearVisits()
@@ -218,8 +220,14 @@ do
     hide()
     if session and not hosting() then HG.reset() end
   end
+  local function backFromSettings()
+    if not enabled() then hide(); return end
+    Controls.HGSettings:SetHide(true)
+    Controls.HGPanel:SetHide(false)
+  end
   function HG.escape()
     if Controls.HGOverlay:IsHidden() then return false end
+    if not Controls.HGSettings:IsHidden() then backFromSettings(); return true end
     hide()
     return true
   end
@@ -263,12 +271,59 @@ do
     slot.HGBanText:SetText(uiText.ban)
   end
   function HG.snapshot() safe(reconcile) end
+  local iconsReady=false
+  local function panelIcons()
+    if iconsReady then return end
+    local function draw(icon,fallback,x)
+      local loaded=setImage(icon,x,32)
+      icon:SetHide(not loaded)
+      fallback:SetHide(loaded)
+    end
+    draw(Controls.HGGear,Controls.HGGearFallback,0)
+    draw(Controls.HGPrevIcon,Controls.HGPrevFallback,24)
+    draw(Controls.HGNextIcon,Controls.HGNextFallback,40)
+    Controls.HGSettingsOpen:SetToolTipString(uiText.settings)
+    iconsReady=true
+  end
+  local updating=false
+  local function setOption(control,value)
+    updating=true
+    control:SetCheck(value)
+    updating=false
+  end
+  local function bindOption(control,key)
+    control:RegisterCheckHandler(function(value)
+      if updating or Controls.HGSettings:IsHidden() or not enabled() then return end
+      local before=readOption(db,key)
+      local target=value and 1 or 0
+      local ok=pcall(function()
+        db.SetValue(key,tostring(target))
+        assert(tonumber(db.GetValue(key))==target)
+      end)
+      if not ok then setOption(control,before) end
+      Controls.HGSettingsError:SetText(ok and "" or uiText.settingsError)
+    end)
+  end
+  local function openSettings()
+    if not enabled() or Controls.HGPanel:IsHidden() then return end
+    Controls.HGSettingsTitle:SetText(uiText.settings)
+    Controls.HGSettingsBackText:SetText(uiText.back)
+    Controls.HGSettingsError:SetText("")
+    Controls.HGAskLeaver:GetTextButton():SetText(uiText.askLeaver)
+    Controls.HGShowBans:GetTextButton():SetText(uiText.showBans)
+    setOption(Controls.HGAskLeaver,readOption(db,"AskLeaver"))
+    setOption(Controls.HGShowBans,readOption(db,"ShowGameBans"))
+    Controls.HGPanel:SetHide(true)
+    Controls.HGSettings:SetHide(false)
+  end
   local panelNote
   local function panel(mode,n,note)
     if not enabled() then hide(); return end
     closeSearch()
     tab=mode
     pending=nil
+    panelIcons()
+    Controls.HGSettings:SetHide(true)
     Controls.HGDialog:SetHide(true)
     Controls.HGPanel:SetHide(false)
     Controls.HGCloseText:SetText(uiText.close)
@@ -403,6 +458,10 @@ do
     action.HGOpen:RegisterCallback(Mouse.eLClick,function() print("HG_AUTO documents=open"); panel("bans",1) end)
   end
   request.stage="callbacks"
+  Controls.HGSettingsOpen:RegisterCallback(Mouse.eLClick,openSettings)
+  Controls.HGSettingsBack:RegisterCallback(Mouse.eLClick,backFromSettings)
+  bindOption(Controls.HGAskLeaver,"AskLeaver")
+  bindOption(Controls.HGShowBans,"ShowGameBans")
   Controls.HGToggle:RegisterCallback(Mouse.eLClick,function() panel(tab=="bans" and "recent" or "bans",1) end)
   Controls.HGPrev:RegisterCallback(Mouse.eLClick,function() panel(tab,page-1) end)
   Controls.HGNext:RegisterCallback(Mouse.eLClick,function() panel(tab,page+1) end)

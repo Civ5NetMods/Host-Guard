@@ -1,9 +1,11 @@
 -- Loaded in a separate world context from the signed Session pair.
 -- @include Strings.lua
+-- @include Interface.lua
 local entry=request.entry
 local api=entry.module
 local screen,buttons,subscriptions={},{},{}
 local match,pending
+local askLeaver,showBans
 local function active()
     return entry.hgWorld==screen and entry.enabled and entry.state=="ready" and entry.module==api
         and Game.IsNetworkMultiPlayer() and Matchmaking.IsHost() and PreGame.IsInternetGame()
@@ -86,11 +88,10 @@ local function answer(left)
             notify(ok and message or uiText.saveFailed)
         else notify(uiText.changedPlayer) end
     end
-    if match.question then show(match.question,true) end
+    if askLeaver and match.question then show(match.question,true) end
 end
 Controls.HGLeft:RegisterCallback(Mouse.eLClick,function() answer(true) end)
 Controls.HGRight:RegisterCallback(Mouse.eLClick,function() answer(false) end)
-local atlas
 local function highlight(b,hot)
     if b.custom then
         b.HGScoreIcon:SetTextureOffsetVal(hot and 32 or 0,0)
@@ -99,20 +100,14 @@ local function highlight(b,hot)
     end
 end
 local function hideButton(b)
+    b.id=nil
     highlight(b,false)
     b.HGScoreBan:SetHide(true)
 end
 local function scoreBan(pid,parent)
     local b={}
     ContextPtr:BuildInstanceForControl("HGScoreButton",b,parent)
-    if atlas==nil then
-        local ok,path=pcall(api.HostGuardScoreIcon)
-        atlas=ok and type(path)=="string" and path~="" and path or false
-    end
-    b.custom=atlas and pcall(function()
-        assert(b.HGScoreIcon:SetTexture(atlas)~=false)
-        b.HGScoreIcon:SetTextureOffsetVal(0,0)
-    end)
+    b.custom=setImage(b.HGScoreIcon,0,0)
     b.HGScoreFallback:SetHide(b.custom)
     b.HGScoreIcon:SetHide(not b.custom)
     b.HGScoreBan:SetToolTipString(uiText.futureBan)
@@ -121,7 +116,7 @@ local function scoreBan(pid,parent)
     end)
     b.HGScoreBan:RegisterCallback(Mouse.eMouseExit,function() highlight(b,false) end)
     b.HGScoreBan:RegisterCallback(Mouse.eLClick,function()
-        if not active() or pending or buttons[pid]~=b then return end
+        if not showBans or not active() or pending or buttons[pid]~=b then return end
         local v=getGuest(pid)
         if not v or v.id~=b.id then notify(uiText.changedPlayer);return end
         if v.id==AUTHOR_ID then notify(uiText.authorError);return end
@@ -132,8 +127,8 @@ local function scoreBan(pid,parent)
     return b
 end
 local function refresh()
-    if not active() then return end
-    local rows=request.playerRows and request.playerRows() or {}
+    if not active() or not (askLeaver or showBans) then return end
+    local rows=showBans and request.playerRows and request.playerRows() or {}
     for pid=0,GameDefines.MAX_MAJOR_CIVS-1 do
         local v=getGuest(pid)
         local b=buttons[pid]
@@ -153,17 +148,14 @@ local function refresh()
             b.HGScoreBan:SetHide(not v)
         end
     end
-    if match.question then show(match.question,true) end
+    if askLeaver and match.question then show(match.question,true) end
 end
 local function disconnected(pid)
     if not active() or not pid then return end
     local v=match.guests[pid]
     match.guests[pid],match.roster[pid]=nil,nil
-    if buttons[pid] then
-        buttons[pid].id=nil
-        hideButton(buttons[pid])
-    end
-    if not v or match.asked or (Network.IsPlayerKicked and Network.IsPlayerKicked(pid)) then return end
+    if buttons[pid] then hideButton(buttons[pid]) end
+    if not askLeaver or not v or match.asked or (Network.IsPlayerKicked and Network.IsPlayerKicked(pid)) then return end
     match.asked=true
     match.question=v
     show(v,true)
@@ -179,6 +171,10 @@ end
 local function start()
     entry.hgWorld=screen
     if not active() then return end
+    local ok,db=pcall(Modding.OpenUserData,"Civ5HostGuard",1)
+    askLeaver=readOption(ok and db,"AskLeaver")
+    showBans=readOption(ok and db,"ShowGameBans")
+    if not (askLeaver or showBans) then return end
     match=entry.hgMatch or {roster={}}
     entry.hgMatch=match
     match.guests=match.guests or {}

@@ -88,13 +88,13 @@ do
                     GetNickName=function()return "Guest" end,GetCivilizationType=function()return pid end}
             end
             local reads=0
-            entry.module.HostGuardScoreIcon=function()
+            entry.module.HostGuardUIAtlas=function()
                 reads=reads+1
                 return "host-guard-test.dds"
             end
             r.load(session,setmetatable(env,{__index=_G}))
             link.events.loaded()
-            assert(reads==1)
+            assert(reads==(r.bans.ShowGameBans=="0" and 0 or 1))
             return link.events,ui,score
         end
         noSteam=true
@@ -161,6 +161,9 @@ do
         ui.HGToggle.click()
         for i=1,9 do ui.HGNext.click() end
         assert(ui.HGID3.text==one and ui.HGLeaver3.hidden==false)
+        ui.HGSettingsOpen.click()
+        assert(not ui.HGSettings.hidden and lobby("input",1,27))
+        assert(ui.HGSettings.hidden and not ui.HGPanel.hidden and ui.HGPage.text=="10 / 10")
         assert(ui.HGActionText3.text==(ru and "Разбанить" or "Unban"))
         assert(ui.HGLeaverText3.text==(ru and "Ливер" or "Leaver"))
         ui.HGAction3.click()
@@ -181,7 +184,32 @@ do
         ev.hostChanged()
         assert(s[2].HostBox.banButton.HGScoreBan.hidden and disconnected.empty())
         ev.unload()
+        hosting=true
+        for _,flags in ipairs({{false,true},{true,false},{false,false},{true,true}}) do
+            local ask,buttons=flags[1],flags[2]
+            lobby,stack,rows=lobbyScreen()
+            stack.created.HGOpen.click()
+            ui=r.overlay
+            ui.HGSettingsOpen.click()
+            assert(ui.HGAskLeaver.checked==(r.bans.AskLeaver~="0"))
+            assert(ui.HGShowBans.checked==(r.bans.ShowGameBans~="0"))
+            ui.HGAskLeaver:SetCheck(ask)
+            ui.HGShowBans:SetCheck(buttons)
+            assert(r.bans.AskLeaver==(ask and "1" or "0") and r.bans.ShowGameBans==(buttons and "1" or "0"))
+            ui.HGSettingsBack.click()
+            ui.HGClose.click()
+            lobby("beforeLaunch",noop)
+            lobby("leave")
+            ev,c,s=play()
+            assert((s[1].HostBox.banButton~=nil)==buttons)
+            disconnected.send(1)
+            assert((c.HGPromptTitle.text~=nil)==ask)
+            if ask then c.HGRight.click() end
+            disconnected.send(2)
+            assert(not c.HGPromptTitle.text or c.HGPrompt.hidden)
+            ev.unload()
+        end
         assert(not run().slot.items.HostGuard.hgRecent)
     end
-    print("PASS session history, score hover and fallback, future ban without kick, reconnect safety, first leaver, migration, RU/EN")
+    print("PASS session history, score hover and fallback, future ban without kick, reconnect safety, first leaver, migration, all four settings combinations, RU/EN")
 end

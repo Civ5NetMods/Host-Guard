@@ -139,7 +139,7 @@ static void exercise(void *lua,void *dll,const C5MLHooks *h){
     get(L,1,"C5MLSessionInGame");
     CHECK(number(L,-1)==1);
     int (*type)(void *,int)=GetProcAddress(lua,"lua_type");
-    get(L,1,"HostGuardScoreIcon");
+    get(L,1,"HostGuardUIAtlas");
     CHECK(type && type(L,-1)==6); // LUA_TFUNCTION, no cache writes in the profile test
     get(L,1,"HostGuardBegin");
     CHECK(!call(L,0,1,0) && number(L,-1)>0);

@@ -16,10 +16,19 @@ local function run(opt)
     local bans={Ban1="76561197960265738 Blocked"}
     local ui=setmetatable({},{__index=function(t,id)local c=control();t[id]=c;return c end})
     local function db(t)
-        return {GetValue=function(k)return t[k] end,SetValue=function(k,v)if t==historyDB then r.nameWrites=r.nameWrites+1 end;if t==bans then if k=="BanOrder" then r.orderWrites=r.orderWrites+1 else r.writes=r.writes+1 end end;if not opt.readonly then t[k]=v end end}
+        return {GetValue=function(k)return t[k] end,SetValue=function(k,v)
+            if t==historyDB then r.nameWrites=r.nameWrites+1 end
+            if t==bans then
+                if k=="BanOrder" then r.orderWrites=r.orderWrites+1
+                elseif k=="AskLeaver" or k=="ShowGameBans" then r.optionWrites=(r.optionWrites or 0)+1
+                else r.writes=r.writes+1 end
+            end
+            if not opt.readonly then t[k]=v end
+        end}
     end
     local ready,seq=false,0
     local provider={C5MLFailure=opt.failure,
+        HostGuardUIAtlas=function()return "host-guard-test.dds" end,
         HostGuardPasteDown=function()return 0 end,
         HostGuardNetwork=function()return opt.network or 6 end,
         HostGuardBegin=function()seq=seq+1;ready=false;return seq end,
@@ -91,6 +100,20 @@ if kind=="Lobby" then
 end
 provider.HostGuardOpenProfile=function(id)r.opened=id;return opt.linkResult or 1 end
 if kind=="Lobby" then
+    for _,id in ipairs({"HGAskLeaver","HGShowBans"}) do
+        local cb=child.Controls[id]
+        cb.GetTextButton=function(self)return self end
+        cb.RegisterCheckHandler=function(self,f)self.change=f end
+        cb.SetCheck=function(self,checked)
+            self.checked=checked
+            self.change(checked)
+        end
+    end
+    for _,id in ipairs({"HGGear","HGPrevIcon","HGNextIcon"}) do
+        local icon=child.Controls[id]
+        icon.SetTexture=function(self,t) self.texture=t end
+        icon.SetTextureOffsetVal=function(self,x,y) self.x=x;self.y=y end
+    end
     child.Controls.HGDialog.GetSizeX=function()return 520 end
     child.Controls.HGYes.GetSizeX=function()return 190 end
     child.Controls.HGYes.SetOffsetVal=function(c,x,y)c.x=x;c.y=y end

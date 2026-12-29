@@ -16,6 +16,24 @@ do
         assert(buttons.HGInfo.tip==(ru and "Профиль Steam и другие ники" or "Steam profile and other names"))
         stack.created.HGOpen.click()
         assert(ui.HGToggleText.text==(ru and "Недавние игроки" or "Recent players"))
+        assert(ui.HGSettingsOpen.tip==(ru and "Настройки Host Guard" or "Host Guard settings"))
+        for id,x in pairs({HGGear=0,HGPrevIcon=24,HGNextIcon=40}) do
+            local icon=ui[id]
+            assert(not icon.hidden and icon.texture and icon.y==32 and icon.x==x)
+        end
+        ui.HGSettingsOpen.click()
+        assert(ui.HGPanel.hidden and not ui.HGSettings.hidden and ui.HGSettingsTitle.text==ui.HGSettingsOpen.tip)
+        assert(ui.HGSettingsBackText.text==(ru and "Назад" or "Back"))
+        assert(ui.HGAskLeaver.checked and ui.HGShowBans.checked)
+        assert(ui.HGAskLeaver.text==(ru and "Предлагать пометить первого ливнувшего, как ливера" or "Ask whether to mark the first player to leave as a leaver"))
+        assert(ui.HGShowBans.text==(ru and "Отображать кнопки бана в самой игре" or "Show ban buttons in the game"))
+        assert(not r.bans.AskLeaver and not r.bans.ShowGameBans and not r.optionWrites)
+        opt.readonly=true
+        ui.HGAskLeaver:SetCheck(false)
+        assert(ui.HGAskLeaver.checked and ui.HGSettingsError.text~="" and r.optionWrites==1)
+        opt.readonly=false
+        ui.HGSettingsBack.click()
+        assert(not ui.HGPanel.hidden and ui.HGSettings.hidden)
         assert(ui.HGActionText1.text==(ru and "Разбанить" or "Unban"))
         ui.HGAction1.click()
         assert(ui.HGNoText.text==(ru and "Отмена" or "Cancel") and not ui.HGNo.hidden)

@@ -138,7 +138,7 @@ int __cdecl luaopen_Civ5HostGuard(lua_State *L) {
     lua_createtable(L,0,1+(int)(sizeof api/sizeof api[0]));
     publish(L);
 #ifdef HG_HOOKS
-    lua_pushstring(L,"HostGuardScoreIcon");
+    lua_pushstring(L,"HostGuardUIAtlas");
     lua_pushcclosure(L,scoreIcon,0);
     lua_rawset(L,-3);
     lua_pushstring(L,"HostGuardDlcMask");
