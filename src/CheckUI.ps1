@@ -8,9 +8,11 @@ foreach($id in 'HGLeft','HGRight'){
  if(!$screen.SelectSingleNode("//GridButton[@ID='$id' and @Anchor='$anchor']/Label[@ID='$($id)Text']") -or
     !$play.Contains("Controls.$($id)Text:SetText(") -or !$play.Contains("Controls.$id"+':RegisterCallback(')){throw "Game control missing $id"}
 }
-$ban=$screen.SelectSingleNode('//Instance[@Name="HGScoreButton"]/Button[@ID="HGScoreBan" and @Size="24,24" and @Texture="IconFrame24Delete.DDS" and @ConsumeMouse="1" and not(@NoStateChange)]')
-if(!$ban -or !$ban.SelectSingleNode('./Container[@ID="HGBanSeal"]/Box[@ID="HGBanBar" and @Size="12,4"]') -or
-   !$ban.SelectSingleNode('./ShowOnMouseOver/Box') -or $ban.SelectSingleNode('.//*[self::Box or self::Container][not(@ConsumeMouse="0")]') -or
+$ban=$screen.SelectSingleNode('//Instance[@Name="HGScoreButton"]/Button[@ID="HGScoreBan" and @Size="24,24" and not(@Texture) and @ConsumeMouse="1"]')
+if(!$ban -or !$ban.SelectSingleNode('./Image[@ID="HGScoreIcon" and @Anchor="C,C" and @Size="24,24" and @Hidden="1"]') -or
+   !$ban.SelectSingleNode('./Container[@ID="HGScoreFallback"]/Image[@ID="HGScoreGlow"]') -or
+   $ban.SelectSingleNode('.//*[not(@ConsumeMouse="0")]') -or
+   !$play.Contains('HGScoreBan:RegisterCallback(Mouse.eMouseEnter,') -or !$play.Contains('HGScoreBan:RegisterCallback(Mouse.eMouseExit,') -or
    $play.Contains('[ICON_PRODUCTION]') -or !$play.Contains('HGScoreBan:SetToolTipString(') -or !$play.Contains('HGScoreBan:RegisterCallback(Mouse.eLClick,')){
  throw 'Invalid scoreboard ban button or mouse states'
 }

@@ -11,7 +11,7 @@ $score=[xml][IO.File]::ReadAllText("$Game\Assets\UI\InGame\WorldView\MPList.xml"
 $sessionUI=[xml][IO.File]::ReadAllText("$hgPath\C5MLHostGuardSession.xml")
 $kick=$score.SelectSingleNode('//Button[@ID="KickButton"]')
 $ban=$sessionUI.SelectSingleNode('//Button[@ID="HGScoreBan"]')
-foreach($attr in 'Size','Offset','Anchor','Texture','NoStateChange'){
+foreach($attr in 'Size','Offset','Anchor'){
  if($kick.GetAttribute($attr) -ine $ban.GetAttribute($attr)){throw "Scoreboard button differs from kick button in $attr"}
 }
 if($score.SelectSingleNode('//Box[@ID="HostBox"]').Size -ne $score.SelectSingleNode('//Box[@ID="KickBox"]').Size){throw 'Scoreboard slot size'}

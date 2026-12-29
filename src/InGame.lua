@@ -90,10 +90,36 @@ local function answer(left)
 end
 Controls.HGLeft:RegisterCallback(Mouse.eLClick,function() answer(true) end)
 Controls.HGRight:RegisterCallback(Mouse.eLClick,function() answer(false) end)
+local atlas
+local function highlight(b,hot)
+    if b.custom then
+        b.HGScoreIcon:SetTextureOffsetVal(hot and 32 or 0,0)
+    else
+        b.HGScoreGlow:SetHide(not hot)
+    end
+end
+local function hideButton(b)
+    highlight(b,false)
+    b.HGScoreBan:SetHide(true)
+end
 local function scoreBan(pid,parent)
     local b={}
     ContextPtr:BuildInstanceForControl("HGScoreButton",b,parent)
+    if atlas==nil then
+        local ok,path=pcall(api.HostGuardScoreIcon)
+        atlas=ok and type(path)=="string" and path~="" and path or false
+    end
+    b.custom=atlas and pcall(function()
+        assert(b.HGScoreIcon:SetTexture(atlas)~=false)
+        b.HGScoreIcon:SetTextureOffsetVal(0,0)
+    end)
+    b.HGScoreFallback:SetHide(b.custom)
+    b.HGScoreIcon:SetHide(not b.custom)
     b.HGScoreBan:SetToolTipString(uiText.futureBan)
+    b.HGScoreBan:RegisterCallback(Mouse.eMouseEnter,function()
+        if buttons[pid]==b and b.id then highlight(b,true) end
+    end)
+    b.HGScoreBan:RegisterCallback(Mouse.eMouseExit,function() highlight(b,false) end)
     b.HGScoreBan:RegisterCallback(Mouse.eLClick,function()
         if not active() or pending or buttons[pid]~=b then return end
         local v=getGuest(pid)
@@ -112,11 +138,17 @@ local function refresh()
         local v=getGuest(pid)
         local b=buttons[pid]
         local parent=rows[pid] and rows[pid].HostBox
+        if b and b.parent~=parent then
+            buttons[pid]=nil
+            pcall(hideButton,b)
+            b=nil
+        end
         if v then
             match.guests[pid]=v
-            if parent and (not b or b.parent~=parent) then b=scoreBan(pid,parent) end
+            if parent and not b then b=scoreBan(pid,parent) end
         end
-        if b and b.parent==parent then
+        if b and b.id~=(v and v.id) then
+            highlight(b,false)
             b.id=v and v.id
             b.HGScoreBan:SetHide(not v)
         end
@@ -127,7 +159,10 @@ local function disconnected(pid)
     if not active() or not pid then return end
     local v=match.guests[pid]
     match.guests[pid],match.roster[pid]=nil,nil
-    if buttons[pid] then buttons[pid].HGScoreBan:SetHide(true) end
+    if buttons[pid] then
+        buttons[pid].id=nil
+        hideButton(buttons[pid])
+    end
     if not v or match.asked or (Network.IsPlayerKicked and Network.IsPlayerKicked(pid)) then return end
     match.asked=true
     match.question=v
@@ -136,7 +171,7 @@ end
 local function stop()
     for _,pair in ipairs(subscriptions) do pcall(pair[1].Remove,pair[2]) end
     subscriptions={}
-    for _,b in pairs(buttons) do pcall(function() b.HGScoreBan:SetHide(true) end) end
+    for _,b in pairs(buttons) do pcall(hideButton,b) end
     pending=nil
     Controls.HGPrompt:SetHide(true)
     if entry.hgWorld==screen then entry.hgWorld=nil end

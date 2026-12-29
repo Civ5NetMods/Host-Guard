@@ -36,7 +36,7 @@ do
         local kicked,hosting,noSteam=false,true,false
         local disconnected,update=signal(),signal()
         local alerts={}
-        local function play()
+        local function play(failTexture)
             local ctx,ui,score={},{},{}
             local function build(pid)
                 score[pid]={HostBox={}}
@@ -45,12 +45,27 @@ do
             function ctx:BuildInstanceForControl(kind,b,parent)
                 assert(kind=="HGScoreButton")
                 b.HGScoreBan=control()
+                b.HGScoreIcon,b.HGScoreFallback,b.HGScoreGlow=control(),control(),control()
+                function b.HGScoreBan:RegisterCallback(event,fn)
+                    if event==1 then self.click=fn
+                    elseif event==3 then self.enter=fn
+                    elseif event==4 then self.exit=fn
+                    else error("unexpected mouse event") end
+                end
+                function b.HGScoreIcon:SetTexture(path)
+                    assert(path=="host-guard-test.dds")
+                    return not failTexture
+                end
+                function b.HGScoreIcon:SetTextureOffsetVal(x,y)
+                    assert((x==0 or x==32) and y==0)
+                    self.frame=x
+                end
                 parent.banButton=b
             end
             for id in gameXml:gmatch('ID="(HG%w+)"') do ui[id]=control() end
             local link={entry=entry,kind="InGame",playerRows=function()return score end}
             local env={ContextPtr=ctx,Controls=ui,GameDefines={MAX_MAJOR_CIVS=4},
-                PopupPriority={[key.."_attach"]=link},Mouse={eLClick=1},
+                PopupPriority={[key.."_attach"]=link},Mouse={eLClick=1,eMouseEnter=3,eMouseExit=4},
                 Locale={GetCurrentLanguage=function()return opt.lang end,ConvertTextKey=function(t)return t end},
                 Game={IsNetworkMultiPlayer=function()return true end,GetActivePlayer=function()return 0 end},
                 Matchmaking={IsHost=function()return hosting end,GetHostID=function()return 0 end,
@@ -72,8 +87,14 @@ do
                 env.Players[i]={IsHuman=function()return true end,IsObserver=function()return false end,
                     GetNickName=function()return "Guest" end,GetCivilizationType=function()return pid end}
             end
+            local reads=0
+            entry.module.HostGuardScoreIcon=function()
+                reads=reads+1
+                return "host-guard-test.dds"
+            end
             r.load(session,setmetatable(env,{__index=_G}))
             link.events.loaded()
+            assert(reads==1)
             return link.events,ui,score
         end
         noSteam=true
@@ -81,6 +102,12 @@ do
         local b=s[1].HostBox.banButton
         assert(not s[0].HostBox.banButton and not s[3].HostBox.banButton)
         assert(not b.HGScoreBan.hidden and b.HGScoreBan.tip and #b.HGScoreBan.tip>0)
+        assert(not b.HGScoreIcon.hidden and b.HGScoreFallback.hidden and b.HGScoreIcon.frame==0)
+        b.HGScoreBan.enter()
+        update.send()
+        assert(b.HGScoreIcon.frame==32 and s[2].HostBox.banButton.HGScoreIcon.frame==0)
+        b.HGScoreBan.exit()
+        assert(b.HGScoreIcon.frame==0)
         b.HGScoreBan.click()
         assert(c.HGPrompt.hidden==false and c.HGPromptPlayer.text=="Guest  ·  Greece")
         assert(c.HGRightText.text==(ru and "Забанить" or "Ban") and c.HGLeftText.text==(ru and "Отмена" or "Cancel"))
@@ -104,8 +131,10 @@ do
         b.HGScoreBan.click()
         c.HGRight.click()
         assert(not r.bans.Ban3)
+        b.HGScoreBan.enter()
         human[1]=false
         disconnected.send(1)
+        assert(b.HGScoreIcon.frame==0 and b.HGScoreBan.hidden)
         disconnected.send(2)
         assert(not c.HGPrompt.hidden and c.HGPromptPlayer.text=="Guest  ·  Greece")
         assert(c.HGLeftText.text==(ru and "Да" or "Yes") and c.HGRightText.text==(ru and "Нет" or "No"))
@@ -114,7 +143,13 @@ do
         assert(entry.hgIndex[one].leaver and not entry.hgIndex[two].leaver)
         ev.unload()
         assert(disconnected.empty() and update.empty())
-        ev,c,s=play()
+        ev,c,s=play(true)
+        local fallback=s[2].HostBox.banButton
+        assert(fallback.HGScoreIcon.hidden and not fallback.HGScoreFallback.hidden)
+        fallback.HGScoreBan.enter()
+        assert(not fallback.HGScoreGlow.hidden)
+        fallback.HGScoreBan.exit()
+        assert(fallback.HGScoreGlow.hidden)
         disconnected.send(2)
         assert(not c.HGPromptTitle.text)
         ev.unload()
@@ -148,5 +183,5 @@ do
         ev.unload()
         assert(not run().slot.items.HostGuard.hgRecent)
     end
-    print("PASS session history, future ban without kick, reconnect safety, first leaver, migration, RU/EN")
+    print("PASS session history, score hover and fallback, future ban without kick, reconnect safety, first leaver, migration, RU/EN")
 end

@@ -17,7 +17,9 @@ try{
  @('LIBRARY user32.dll','EXPORTS','OpenClipboard@4','GetClipboardData@4','CloseClipboard@0','GetActiveWindow@0','GetForegroundWindow@0','GetKeyState@4')|Set-Content User.def -Encoding ASCII
  @('LIBRARY winhttp.dll','EXPORTS','WinHttpOpen@20','WinHttpConnect@16','WinHttpOpenRequest@28','WinHttpSetTimeouts@20','WinHttpSetOption@16','WinHttpSendRequest@28','WinHttpReceiveResponse@8','WinHttpQueryHeaders@24','WinHttpReadData@16','WinHttpCloseHandle@4')|Set-Content Http.def -Encoding ASCII
  [IO.File]::Copy("$base\Hash.def","$dir\Hash.def",$true)
- foreach($lib in 'Win','User','Lua','Http','Hash'){
+ @('WriteFile@20','CreateDirectoryW@8','GetFileAttributesW@4','GetShortPathNameW@12') | Add-Content Win.def -Encoding ASCII
+ @('LIBRARY shell32.dll','EXPORTS','SHGetFolderPathW@20') | Set-Content Shell.def -Encoding ASCII
+ foreach($lib in 'Win','User','Lua','Http','Hash','Shell'){
   & "$LLVM\llvm-dlltool.exe" -m i386 -k -d "$lib.def" -l "$lib.lib"
   if($LASTEXITCODE){throw $lib}
  }
@@ -35,7 +37,9 @@ try{
  $provider='Gate.o'
  if($Managed){
     $provider='Managed.o'
-    $options+='-DHG_HOOKS'
+    & node "$PSScriptRoot\ScoreArt.cjs" "$dir\ScoreArt.inc"
+    if($LASTEXITCODE){throw 'Score icon generation failed'}
+    $options+=@('-DHG_HOOKS','-I',$dir)
     Compile-HostGuardSource "$base\HooksClient.c" Managed.o @('-I',"$Loader\src")
  }else{
     Compile-HostGuardSource "$base\Gate.c" Gate.o
@@ -43,7 +47,7 @@ try{
  Compile-HostGuardSource "$base\HostGuard.c" Guard.o ($options+@('-I',"$Loader\src"))
  Compile-HostGuardSource "$base\Filter.c" Filter.o @("-DHG_BAN_CAPACITY=$capacity")
  Compile-HostGuardSource "$PSScriptRoot\Aliases.c" Aliases.o
- & "$LLVM\ld.lld.exe" -flavor link /dll /machine:x86 /nodefaultlib /dynamicbase /nxcompat /Brepro /entry:DllMain@12 "/out:$dir\Civ5HostGuard.dll" $provider Filter.o Guard.o Aliases.o Win.lib User.lib Lua.lib Http.lib Hash.lib
+ & "$LLVM\ld.lld.exe" -flavor link /dll /machine:x86 /nodefaultlib /dynamicbase /nxcompat /Brepro /entry:DllMain@12 "/out:$dir\Civ5HostGuard.dll" $provider Filter.o Guard.o Aliases.o Win.lib User.lib Lua.lib Http.lib Hash.lib Shell.lib
  if($LASTEXITCODE){throw 'DLL link failed'}
  [IO.File]::Copy("$dir\Civ5HostGuard.dll","$Destination\Civ5HostGuard.dll",$true)
 }finally{Pop-Location}

@@ -98,6 +98,7 @@ static int slot(lua_State *L) {
 
 #ifdef HG_HOOKS
 #include "Dlc.h"
+#include "ScoreIcon.h"
 __declspec(dllimport) void *__stdcall GetModuleHandleA(const char *);
 __declspec(dllimport) void *__stdcall GetProcAddress(void *,const char *);
 static int dlcMask(lua_State *L){
@@ -137,6 +138,9 @@ int __cdecl luaopen_Civ5HostGuard(lua_State *L) {
     lua_createtable(L,0,1+(int)(sizeof api/sizeof api[0]));
     publish(L);
 #ifdef HG_HOOKS
+    lua_pushstring(L,"HostGuardScoreIcon");
+    lua_pushcclosure(L,scoreIcon,0);
+    lua_rawset(L,-3);
     lua_pushstring(L,"HostGuardDlcMask");
     lua_pushcclosure(L,dlcMask,0);
     lua_rawset(L,-3);
