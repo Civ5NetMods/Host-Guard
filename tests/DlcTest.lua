@@ -3,8 +3,10 @@ do
         local opt={lang=lang,playerName="[COLOR_RED]Alex[ENDCOLOR]",roster={{playerID=0},{playerID=1}}}
         local r=run(opt)
         local sent,mask={},{}
+        r.dlcReads=0
         r.g.HostGuardDlcMask=function(pid,token)
             assert(token==r.g.lobby)
+            r.dlcReads=r.dlcReads+1
             return mask[pid]
         end
         r.network.SendChat=function(msg)
@@ -34,6 +36,17 @@ do
     assert(#sent==0)
     tick(1)
     assert(sent[1]=="[COLOR:255:180:65:255]Host Guard • У игрока Alex нет полного набора DLC. Не хватает Brave New World.[ENDCOLOR]")
+    local entry=r.slot.items.HostGuard
+    local first=entry.hgRecent[1]
+    local reads=r.dlcReads
+    for i=1,5 do
+        opt.roster={}
+        r.disconnected(1)
+        opt.roster={{playerID=1}}
+        refresh()
+        tick(4)
+    end
+    assert(#sent==1 and #entry.hgRecent==1 and entry.hgRecent[1]==first and r.dlcReads==reads)
     refresh()
     tick(3)
     opt.roster={{playerID=2}}
@@ -49,9 +62,23 @@ do
     refresh()
     tick(4)
     assert(#sent==2 and sent[2]:find("Игорь") and sent[2]:find("Gods & Kings") and #sent[2]<=255)
+    opt.playerName="Олег"
+    tick(4) -- The Steam name can change without a roster refresh.
+    assert(#sent==3 and sent[3]:find("Олег") and first.name=="Олег")
+    opt.playerName="Игорь"
+    refresh()
+    tick(4)
+    assert(#sent==4 and sent[4]:find("Игорь") and first.name=="Игорь")
+    opt.playerName="[COLOR_GREEN]Игорь[ENDCOLOR]"
+    tick(6)
+    assert(#sent==4 and #entry.hgRecent==1)
     dispatch("leave")
     tick(3)
-    assert(#sent==2)
+    assert(#sent==4 and not r.update)
+    assert(r.load(hostCode)("next room",8))
+    refresh()
+    tick(5)
+    assert(#sent==5 and sent[5]:find("Игорь") and entry.hgRecent[1]==first)
     local e,o,msg,m,update,step=room("en_US")
     m[0],m[1]=8191,8191
     step(3)
@@ -85,7 +112,7 @@ do
     advance(2)
     assert(#both==1)
     advance(6)
-    assert(#both==2 and #both[1]<=255 and #both[2]<=255 and not t.update)
+    assert(#both==2 and #both[1]<=255 and #both[2]<=255)
     for _,msg in ipairs(both) do assert(msg:find(opts.playerName) and msg:sub(-10)=="[ENDCOLOR]") end
-    print("PASS DLC chat, Steam nicknames, delayed data, swaps, reconnect, role loss and UTF-8 limits")
+    print("PASS DLC chat, recent players, repeated joins, renames, new lobby, delayed data, swaps, role loss and UTF-8 limits")
 end

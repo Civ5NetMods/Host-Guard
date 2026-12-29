@@ -1,4 +1,5 @@
-  -- A visit is keyed by SteamID, never by the display name or seat.
+  -- Temporary samples belong to the visit. The last announcement belongs
+  -- to the existing recent-player record, scoped by the lobby session.
   local dlcVisits,dlcDelay,dlcGap={},0,0
   local dlcNames={}
   for name in uiText.dlcNames:gmatch("[^|]+") do table.insert(dlcNames,name) end
@@ -57,32 +58,39 @@
     dlcDelay=dlcDelay+dt
     if dlcDelay<0.5 then return true end
     dlcDelay=0
-    local host=readDlc(Matchmaking.GetLocalID())
+    local host
     for id,v in pairs(dlcVisits) do
       if not v.done then
         local who=safe(player,v.pid)
-        local guest
-        if host and who and who.id==id and who.name~="" and
+        local guest,recent,nick
+        if who and who.id==id and who.name~="" and
            not (Network.IsPlayerHotJoining and Network.IsPlayerHotJoining(v.pid)) then
-          guest=readDlc(v.pid)
-        end
-        -- Empty lists mean no data yet. Require two stable, independent reads.
-        if guest and host==v.host and guest==v.guest then
-          local nick=clean(who.rawName:gsub("%[COLOR[^%]]*%]",""):gsub("%[ENDCOLOR%]",""))
-          if nick~="" then
-            local msg=dlcMessage(nick,host,guest)
-            if not msg then
-              v.done=true
-            elseif dlcGap==0 and enabled() and not Matchmaking.IsLaunchingGame() then
-              v.done=true
-              dlcGap=1.5
-              local ok,result=pcall(Network.SendChat,msg)
-              if not ok or result==false then print("HG_AUTO dlc=send-failed") end
-              return true
-            end
+          nick=clean(who.rawName:gsub("%[COLOR[^%]]*%]",""):gsub("%[ENDCOLOR%]",""))
+          recent=recordGuest(hgEntry(),id,who.name)
+          -- Keep observing the Steam name, without querying DLC on every tick.
+          if nick~="" and (recent.dlcSession~=session or recent.dlcNick~=nick) then
+            host=host or readDlc(Matchmaking.GetLocalID())
+            if host then guest=readDlc(v.pid) end
           end
         end
-        v.host,v.guest=host,guest
+        -- Recheck the new nickname and both DLC lists before announcing.
+        if guest and nick==v.nick and host==v.host and guest==v.guest then
+          local msg=dlcMessage(nick,host,guest)
+          if not msg then
+            v.done=true
+          elseif dlcGap==0 and enabled() and not Matchmaking.IsLaunchingGame() then
+            dlcGap=1.5
+            local ok,result=pcall(Network.SendChat,msg)
+            if ok and result~=false then
+              recent.dlcSession,recent.dlcNick=session,nick
+            else
+              v.done=true
+              print("HG_AUTO dlc=send-failed")
+            end
+            return true
+          end
+        end
+        v.host,v.guest,v.nick=host,guest,nick
       end
     end
     return true
