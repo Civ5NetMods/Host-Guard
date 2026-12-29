@@ -38,6 +38,7 @@ do
     local ui=full.overlay
     assert(full.writes==1 and full.orderWrites==1 and full.kicks==1 and not full.bans.Ban1025)
     assert(not ui.HGPanel.hidden and ui.HGNote.text:find("1024",1,true))
+    assert(ui.HGHeading.text:find(" · 1024$"))
     assert(ui.HGPage.text=="1 / 171" and ui.HGID1.text==id(1024))
     full.g.HostGuardFindProfile=function()
         return 1,"<profile><steamID64>"..id(1026).."</steamID64><steamID><![CDATA[Other]]></steamID></profile>",id(1026)

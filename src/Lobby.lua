@@ -345,7 +345,7 @@ do
         for _,v in ipairs(hgEntry().hgRecent or {}) do table.insert(list,v) end
       end
     end
-    Controls.HGHeading:SetText((mode=="bans" and uiText.banList or uiText.recent).."  ·  "..#list)
+    Controls.HGHeading:SetText((mode=="bans" and uiText.banList or uiText.recent).." · "..#list)
     local pages=math.max(1,math.ceil(#list/6))
     page=math.max(1,math.min(pages,n or 1))
     Controls.HGPage:SetText(page.." / "..pages)

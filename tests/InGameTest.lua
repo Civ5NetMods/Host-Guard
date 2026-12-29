@@ -159,6 +159,7 @@ do
         stack.created.HGOpen.click()
         local ui=r.overlay
         ui.HGToggle.click()
+        assert(ui.HGHeading.text==(ru and "Недавние игроки · 57" or "Recent players · 57"))
         for i=1,9 do ui.HGNext.click() end
         assert(ui.HGID3.text==one and ui.HGLeaver3.hidden==false)
         ui.HGSettingsOpen.click()
