@@ -37,9 +37,17 @@ if(!$panel.SelectSingleNode('./GridButton[@ID="HGSettingsOpen" and @Size="40,40"
    !$lobby.Contains('Controls.HGSettingsBackText:SetText(') -or !$lobby.Contains('Controls.HGSettingsBack:RegisterCallback(')){
  throw 'Missing lobby settings controls'
 }
-foreach($id in 'HGAskLeaver','HGShowBans','HGCheckDlc'){
+foreach($id in 'HGAskLeaver','HGShowBans','HGCheckDlc','HGWarnLeavers'){
  if(!$settings.SelectSingleNode("./CheckBox[@ID='$id' and @ConsumeMouse='1']") -or
     !$lobby.Contains("Controls.$id"+':GetTextButton():SetText(') -or !$lobby.Contains("bindOption(Controls.$id,")){throw "Missing check box $id"}
+}
+foreach($id in 'HGTabBans','HGTabRecent','HGTabLeavers'){
+ $button=$panel.SelectSingleNode("./Box[@ID='HGTabs']/Stack/Button[@ID='$id' and @ConsumeMouse='1']")
+ if(!$button -or !$button.SelectSingleNode("./Label[@ID='$($id)Text' and @ConsumeMouse='0']") -or
+    !$button.SelectSingleNode("./Grid[@ID='$($id)Highlight' and @Style='Grid9FrameTurns' and @ConsumeMouse='0']") -or
+    !$button.SelectSingleNode('./ShowOnMouseOver/AlphaAnim/Grid[@Style="Grid9FrameTurnsHL"]')){
+  throw "Invalid lobby tab $id"
+ }
 }
 if(!$panel.SelectSingleNode('./GridButton[@ID="HGClose" and @Anchor="R,T" and @Size="40,40"]/Label[@ID="HGCloseText" and @String="X" and @ConsumeMouse="0"]') -or
    !$lobby.Contains('Controls.HGClose:SetToolTipString(') -or !$lobby.Contains('Controls.HGClose:RegisterCallback(')){

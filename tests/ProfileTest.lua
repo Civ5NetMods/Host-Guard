@@ -29,7 +29,7 @@ do
     r.opened=nil
     ui.HGIDLink2.click()
     assert(not r.opened)
-    ui.HGToggle.click()
+    ui.HGTabRecent.click()
     for i=1,6 do click(i,"7656119796026590"..(8-i)) end
     ui.HGNext.click()
     local note=ui.HGNote.text

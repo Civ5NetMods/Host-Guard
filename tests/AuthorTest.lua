@@ -34,7 +34,7 @@ do
         assert(ui.HGOverlay.hidden)
         stack.created.HGOpen.click()
         assert(ui.HGID1.text=="76561197960265738" and ui.HGRow2.hidden)
-        ui.HGToggle.click()
+        ui.HGTabRecent.click()
         assert(ui.HGID1.text==id)
         opt.player="76561198157546800"
         ui.HGAction1.click()

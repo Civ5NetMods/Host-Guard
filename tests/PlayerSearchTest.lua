@@ -41,9 +41,9 @@ do
         end
         stack.created.HGOpen.click()
         assert(not c.HGAdd.hidden and c.HGAddText.text==(ru and "+ Добавить" or "+ Add"))
-        c.HGToggle.click()
+        c.HGTabRecent.click()
         assert(c.HGAdd.hidden)
-        c.HGToggle.click()
+        c.HGTabBans.click()
         c.HGAdd.click()
         assert(c.HGPanel.hidden and not c.HGSearch.hidden and c.HGSearchEdit.focus)
         assert(c.HGSearchTitle.text==(ru and "Добавить в чёрный список" or "Add to ban list"))

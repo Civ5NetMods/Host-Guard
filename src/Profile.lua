@@ -2,6 +2,54 @@
   -- Each entry is keyed by the exact SteamID64, never by a slot or nickname.
   local visits={}
   local profile,updating
+  -- Keep membership separate from the profile cache. A visitor can be
+  -- recognised without ever opening a Steam profile or checking their DLC.
+  local leaverVisits={}
+  local function clearLeaverNotices()
+    for _,v in pairs(leaverVisits) do v.pending=false end
+  end
+  local function trackLeaver(guest,pid)
+    if not guest.leaver then return end
+    local visit=leaverVisits[guest.id]
+    if visit then visit.pid=pid; return end
+    local pending=warnLeavers and type(Network.SendChat)=="function"
+    leaverVisits[guest.id]={pid=pid,pending=pending}
+    if pending then schedule() end
+  end
+  local function leaverTick()
+    if not warnLeavers or not next(leaverVisits) then return false end
+    if not enabled() or Matchmaking.IsLaunchingGame() then
+      clearLeaverNotices()
+      return false
+    end
+    local waiting=false
+    for id,v in pairs(leaverVisits) do
+      if v.pending then
+        local who=safe(player,v.pid)
+        local nick=who and who.id==id and
+          not (Network.IsPlayerHotJoining and Network.IsPlayerHotJoining(v.pid)) and chatName(who)
+        -- Require the same account and visible Steam name twice. A slot can
+        -- change hands between the two reads, or while a DLC message is sent.
+        if nick and nick~="" and nick==v.nick and chatGap==0 then
+          local fmt="[COLOR:255:215:100:255]"..uiText.leaverJoined.."[ENDCOLOR]"
+          local room=255-#string.format(fmt,"")
+          if #nick>room then
+            local cut=room-#"…"
+            while cut>0 and nick:byte(cut+1)>=128 and nick:byte(cut+1)<192 do cut=cut-1 end
+            nick=nick:sub(1,cut).."…"
+          end
+          -- A failed send must not retry on every refresh.
+          v.pending=false
+          local sent=sendWarning(string.format(fmt,nick))
+          if sent==false then print("HG_AUTO leaver=send-failed") end
+        else
+          v.nick=nick
+          waiting=true
+        end
+      end
+    end
+    return waiting
+  end
   local function stopProfile()
     if updating then
       updating=nil
@@ -11,6 +59,8 @@
   local function clearVisits()
     stopProfile()
     clearDlc()
+    chatGap=0
+    leaverVisits={}
     visits={}
   end
   local function closeProfile()
@@ -42,7 +92,8 @@
         if who then
           present[who.id]=pid
           if track and pid~=disconnected then
-            recordGuest(hgEntry(),who.id,who.name)
+            local guest=recordGuest(hgEntry(),who.id,who.name)
+            trackLeaver(guest,pid)
             ids[pid]=who.id
           end
         else unknown[pid]=true end
@@ -51,6 +102,11 @@
     -- Saved games skip beforeLaunch. Keep a plain snapshot without UI handles.
     if track and roster then hgEntry().hgMatch={roster=ids} end
     if track and roster then safe(trackDlc,present,unknown,disconnected) end
+    for id,v in pairs(leaverVisits) do
+      if v.pid==disconnected or (roster and not present[id] and not unknown[v.pid]) then
+        leaverVisits[id]=nil
+      end
+    end
     for id,v in pairs(visits) do
       local pid=present[id]
       if pid and pid~=disconnected then
@@ -127,7 +183,10 @@
       end
       -- Only one update callback can be installed on this context.
       if searchTick(elapsed) then pending=true end
+      chatGap=math.max(0,chatGap-elapsed)
+      if safe(leaverTick) then pending=true end
       if safe(dlcTick,elapsed) then pending=true end
+      if chatGap>0 then pending=true end
       elapsed=0
       if not pending and not watching then stopProfile() end
     end

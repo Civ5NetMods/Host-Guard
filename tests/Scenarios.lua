@@ -20,7 +20,7 @@ local function run(opt)
             if t==historyDB then r.nameWrites=r.nameWrites+1 end
             if t==bans then
                 if k=="BanOrder" then r.orderWrites=r.orderWrites+1
-                elseif k=="AskLeaver" or k=="ShowGameBans" or k=="CheckDlc" then r.optionWrites=(r.optionWrites or 0)+1
+                elseif k=="AskLeaver" or k=="ShowGameBans" or k=="CheckDlc" or k=="WarnLeavers" then r.optionWrites=(r.optionWrites or 0)+1
                 else r.writes=r.writes+1 end
             end
             if not opt.readonly then t[k]=v end
@@ -100,7 +100,7 @@ if kind=="Lobby" then
 end
 provider.HostGuardOpenProfile=function(id)r.opened=id;return opt.linkResult or 1 end
 if kind=="Lobby" then
-    for _,id in ipairs({"HGAskLeaver","HGShowBans","HGCheckDlc"}) do
+    for _,id in ipairs({"HGAskLeaver","HGShowBans","HGCheckDlc","HGWarnLeavers"}) do
         local cb=child.Controls[id]
         cb.GetTextButton=function(self)return self end
         cb.RegisterCheckHandler=function(self,f)self.change=f end
@@ -136,7 +136,7 @@ if kind=="Lobby" then
 end
         function child.ContextPtr:SetHide(flag)r.childHidden=flag end
         if kind=="Lobby" and opt.empty then return child.ContextPtr end
-        if kind=="Lobby" and opt.incomplete then child.Controls.HGToggle=nil end
+        if kind=="Lobby" and opt.incomplete then child.Controls.HGTabRecent=nil end
         function child.ContextPtr:BuildInstanceForControl(template,instance,root)
             r.created=r.created+1
             assert(root and not root.created)
@@ -218,6 +218,7 @@ end
 local lifetimeTest=...
 if lifetimeTest then return lifetimeTest(run,hostCode,panelCode,action,main) end
 -- @test DlcTest.lua
+-- @test LeaverTest.lua
 -- @test PlayerSearchTest.lua
 -- @test LanguageTest.lua
 -- @test AuthorTest.lua

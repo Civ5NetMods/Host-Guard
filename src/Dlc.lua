@@ -1,10 +1,10 @@
   -- Temporary samples belong to the visit. The last announcement belongs
   -- to the existing recent-player record, scoped by the lobby session.
-  local dlcVisits,dlcDelay,dlcGap={},0,0
+  local dlcVisits,dlcDelay={},0
   local dlcNames={}
   for name in uiText.dlcNames:gmatch("[^|]+") do table.insert(dlcNames,name) end
   local function clearDlc()
-    dlcVisits,dlcDelay,dlcGap={},0,0
+    dlcVisits,dlcDelay={},0
   end
   local function trackDlc(present,unknown,disconnected)
     if not checkDlc then return end
@@ -52,7 +52,6 @@
   end
   local function dlcTick(dt)
     if not checkDlc then return false end
-    dlcGap=math.max(0,dlcGap-dt)
     if not next(dlcVisits) then return false end
     local waiting=false
     for _,v in pairs(dlcVisits) do if not v.done then waiting=true end end
@@ -67,7 +66,7 @@
         local guest,recent,nick
         if who and who.id==id and who.name~="" and
            not (Network.IsPlayerHotJoining and Network.IsPlayerHotJoining(v.pid)) then
-          nick=clean(who.rawName:gsub("%[COLOR[^%]]*%]",""):gsub("%[ENDCOLOR%]",""))
+          nick=chatName(who)
           recent=recordGuest(hgEntry(),id,who.name)
           -- Keep observing the Steam name, without querying DLC on every tick.
           if nick~="" and (recent.dlcSession~=session or recent.dlcNick~=nick) then
@@ -80,12 +79,11 @@
           local msg=dlcMessage(nick,host,guest)
           if not msg then
             v.done=true
-          elseif dlcGap==0 and enabled() and not Matchmaking.IsLaunchingGame() then
-            dlcGap=1.5
-            local ok,result=pcall(Network.SendChat,msg)
-            if ok and result~=false then
+          elseif chatGap==0 then
+            local sent=sendWarning(msg)
+            if sent then
               recent.dlcSession,recent.dlcNick=session,nick
-            else
+            elseif sent==false then
               v.done=true
               print("HG_AUTO dlc=send-failed")
             end

@@ -45,15 +45,22 @@ function Get-ListRect($id,$anchor){
 }
 $gear=Get-ListRect 'HGSettingsOpen' 'L,T'
 $close=Get-ListRect 'HGClose' 'R,T'
-$toggle=Get-ListRect 'HGToggle' 'L,T'
+$tabs=Get-ListRect 'HGTabs' 'C,T'
+$notes=Get-ListRect 'HGNoteBar' 'C,T'
+$first=Get-ListRect 'HGRow1' 'L,T'
 $title=Get-ListRect 'HGHeaderTitle' 'C,T'
 $heading=$list.SelectSingleNode('./Container[@ID="HGHeaderTitle"]/Label[@ID="HGHeading" and @Anchor="C,C" and not(@Offset)]')
-if($gear.cx+$close.cx -ne $listWidth -or $gear.cy -ne $close.cy -or $toggle.cy -ne $gear.cy -or
-   $title.cy -ne $gear.cy -or $toggle.left-$gear.right -lt 8 -or $title.left-$toggle.right -lt 8 -or
+if($gear.cx+$close.cx -ne $listWidth -or $gear.cy -ne $close.cy -or
+   $title.cy -ne $gear.cy -or $title.left -le $gear.right -or $title.right -ge $close.left -or
    $title.cx -ne $listWidth/2 -or !$heading -or [int]$heading.TruncateWidth -gt $title.right-$title.left){throw 'List header alignment'}
+$buttons=$list.SelectNodes('./Box[@ID="HGTabs"]/Stack/Button')
+$tabWidth=0
+foreach($button in $buttons){$tabWidth+=[int]$button.Size.Split(',')[0]}
+if($list.SelectSingleNode('.//*[@ID="HGToggle"]') -or $buttons.Count -ne 3 -or $tabWidth -ne $tabs.right-$tabs.left -or
+   $tabs.top -le $title.bottom -or $notes.top -le $tabs.bottom+6 -or $first.top -le $notes.bottom){throw 'List tab alignment'}
 $last=Get-ListRect 'HGRow6' 'L,T'
 $add=Get-ListRect 'HGAdd' 'C,B'
-if($toggle.bottom-$toggle.top -ne 32 -or $add.bottom-$add.top -ne 32 -or
+if($add.bottom-$add.top -ne 32 -or
    $listHeight-$add.cy -ne [int]$list.SelectSingleNode('./Box[@ID="HGRecentDivider"]').Offset.Split(',')[1]){
  throw 'List button heights or add button alignment'
 }
@@ -62,7 +69,7 @@ $next=Get-ListRect 'HGNext' 'C,B'
 if($last.bottom -ge $add.top -or $add.cx -ne $listWidth/2 -or $add.bottom -ge $prev.top -or
    $prev.cy -ne $next.cy -or
    $prev.cx+$next.cx -ne $listWidth -or $next.left-$prev.right -lt 90){throw 'List footer alignment'}
-"PASS list header and footer, title centre $($title.cx) of $listWidth px, toggle gap $($title.left-$toggle.right) px"
+"PASS list header and footer, title centre $($title.cx) of $listWidth px, three tabs span $tabWidth px"
 $stack=$room.SelectSingleNode('//*[@ID="BackButton"]/..')
 $grid=$room.SelectSingleNode('//*[@ID="MainGrid"]')
 function Get-LobbyX([string]$pair){return [int]$pair.Split(',')[0]}

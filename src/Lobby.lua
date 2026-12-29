@@ -74,7 +74,7 @@ do
   -- @include Policy.lua
   local authorError=uiText.authorError
   local db, failed, entries, page, pending, tab
-  local checkDlc
+  local checkDlc,warnLeavers
   local list, visible = {}, {}
   local function hosting()
     return Matchmaking.IsHost() and PreGame.IsInternetGame() and not PreGame.IsHotSeatGame()
@@ -140,6 +140,7 @@ do
     db=Modding.OpenUserData("Civ5HostGuard",1)
     if not db then return false end
     checkDlc=readOption(db,"CheckDlc")
+    warnLeavers=readOption(db,"WarnLeavers")
     local fresh={}
     for i=1,BAN_CAPACITY do
       local row=db.GetValue(key(i))
@@ -173,6 +174,17 @@ do
   -- @include Aliases.lua
   -- @include NameHistory.lua
   local closeSearch,searchTick,schedule
+  -- Space both kinds of lobby warnings even when a guest triggers both.
+  local chatGap=0
+  local function chatName(who)
+    return clean((who.rawName or ""):gsub("%[COLOR[^%]]*%]",""):gsub("%[ENDCOLOR%]",""))
+  end
+  local function sendWarning(msg)
+    if chatGap>0 or not enabled() or Matchmaking.IsLaunchingGame() then return nil end
+    chatGap=1.5
+    local ok,result=pcall(Network.SendChat,msg)
+    return ok and result~=false
+  end
   -- @include Dlc.lua
   -- @include Profile.lua
   local function hide()
@@ -220,6 +232,7 @@ do
   end
   function HG.suspend()
     hide()
+    clearLeaverNotices()
     if session and not hosting() then HG.reset() end
   end
   local function backFromSettings()
@@ -317,12 +330,19 @@ do
     Controls.HGAskLeaver:GetTextButton():SetText(uiText.askLeaver)
     Controls.HGShowBans:GetTextButton():SetText(uiText.showBans)
     Controls.HGCheckDlc:GetTextButton():SetText(uiText.checkDlc)
+    Controls.HGWarnLeavers:GetTextButton():SetText(uiText.warnLeavers)
     setOption(Controls.HGAskLeaver,readOption(db,"AskLeaver"))
     setOption(Controls.HGShowBans,readOption(db,"ShowGameBans"))
     setOption(Controls.HGCheckDlc,checkDlc)
+    setOption(Controls.HGWarnLeavers,warnLeavers)
     Controls.HGPanel:SetHide(true)
     Controls.HGSettings:SetHide(false)
   end
+  local tabs={
+    bans={id="HGTabBans",title=uiText.banList,tip=uiText.savedBans,empty=uiText.noBans},
+    recent={id="HGTabRecent",title=uiText.recent,tip=uiText.recentTip,empty=uiText.noRecent},
+    leavers={id="HGTabLeavers",title=uiText.leavers,tip=uiText.leaversTip,empty=uiText.noLeavers}
+  }
   local panelNote
   local function panel(mode,n,note)
     if not enabled() then hide(); return end
@@ -336,26 +356,30 @@ do
     Controls.HGAdd:SetHide(mode~="bans")
     Controls.HGRecentDivider:SetHide(mode=="bans")
     Controls.HGAddText:SetText(uiText.add)
-    Controls.HGToggleText:SetText(mode=="bans" and uiText.recent or uiText.banList)
+    for key,item in pairs(tabs) do
+      Controls[item.id.."Text"]:SetText(item.title)
+      Controls[item.id.."Highlight"]:SetHide(key~=mode)
+    end
     list={}
     if entries then
       if mode=="bans" then
         for _,i in ipairs(banOrder) do table.insert(list,entries[i]) end
       else
-        for _,v in ipairs(hgEntry().hgRecent or {}) do table.insert(list,v) end
+        for _,v in ipairs(hgEntry().hgRecent or {}) do
+          if mode=="recent" or v.leaver then table.insert(list,v) end
+        end
       end
     end
-    Controls.HGHeading:SetText((mode=="bans" and uiText.banList or uiText.recent).." · "..#list)
+    Controls.HGHeading:SetText(tabs[mode].title.." · "..#list)
     local pages=math.max(1,math.ceil(#list/6))
     page=math.max(1,math.min(pages,n or 1))
     Controls.HGPage:SetText(page.." / "..pages)
     Controls.HGPrev:SetDisabled(page==1)
     Controls.HGNext:SetDisabled(page==pages)
-    panelNote=note or (not entries and uiText.loadFailed or
-      (mode=="bans" and uiText.savedBans or uiText.recentTip))
+    panelNote=note or (not entries and uiText.loadFailed or tabs[mode].tip)
     Controls.HGNote:SetText(panelNote)
     Controls.HGEmpty:SetHide(not entries or #list>0)
-    Controls.HGEmpty:SetText(mode=="bans" and uiText.noBans or uiText.noRecent)
+    Controls.HGEmpty:SetText(tabs[mode].empty)
     for i=1,6 do
       local v=list[(page-1)*6+i]
       visible[i]=v
@@ -363,7 +387,7 @@ do
       if v then
         Controls["HGName"..i]:SetText(v.name~="" and v.name or uiText.player)
         setSteamLink(Controls["HGID"..i],Controls["HGIDLink"..i],Controls["HGIDLine"..i],v.id)
-        Controls["HGLeaver"..i]:SetHide(mode~="recent" or not v.leaver)
+        Controls["HGLeaver"..i]:SetHide(mode=="bans" or not v.leaver)
         Controls["HGLeaverText"..i]:SetText(uiText.leaver)
         Controls["HGActionText"..i]:SetText(lookup(v.id) and uiText.unban or uiText.ban)
       end
@@ -474,7 +498,16 @@ do
     checkDlc=value
     if value then safe(reconcile) else clearDlc() end
   end)
-  Controls.HGToggle:RegisterCallback(Mouse.eLClick,function() panel(tab=="bans" and "recent" or "bans",1) end)
+  bindOption(Controls.HGWarnLeavers,"WarnLeavers",function(value)
+    warnLeavers=value
+    if not value then clearLeaverNotices() end
+  end)
+  for key,item in pairs(tabs) do
+    local mode=key
+    Controls[item.id]:RegisterCallback(Mouse.eLClick,function()
+      if mode~=tab then panel(mode,1) end
+    end)
+  end
   Controls.HGPrev:RegisterCallback(Mouse.eLClick,function() panel(tab,page-1) end)
   Controls.HGNext:RegisterCallback(Mouse.eLClick,function() panel(tab,page+1) end)
   Controls.HGClose:RegisterCallback(Mouse.eLClick,hide)
