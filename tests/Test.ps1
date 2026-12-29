@@ -31,7 +31,8 @@ foreach($name in 'Civ5HostGuard.dll','C5MLHostGuardSession.lua','C5MLHostGuardSe
 # Internet host with Back, Invite and Save visible. Leave one stock gap before Launch or Countdown.
 $room=[xml][IO.File]::ReadAllText("$Game\Assets\UI\FrontEnd\Multiplayer\StagingRoom.xml")
 $panel=[xml][IO.File]::ReadAllText("$hgPath\C5MLHostGuardLobby.xml")
-$list=$panel.SelectSingleNode('//Grid[@ID="HGPanel" and @Style="Grid9DetailFive140"]')
+$list=$panel.SelectSingleNode('//Box[@ID="HGPanel" and @Color="13,25,38,255"]')
+if(!$list -or !$list.SelectSingleNode('./Grid[@Style="Grid9Frame" and @Anchor="C,C" and @Size=../@Size]')){throw 'List frame must fit the panel'}
 $listWidth,$listHeight=$list.Size.Split(',') -as [int[]]
 function Get-ListRect($id,$anchor){
  $c=$list.SelectSingleNode("./*[@ID='$id' and @Anchor='$anchor']")

@@ -14,7 +14,8 @@
 </Instance>
 <Container ID="HGOverlay" Anchor="C,C" Size="Full,Full" Hidden="1">
   <Box ID="HGShade" Hidden="1" Anchor="C,C" Size="Full,Full" Color="0,0,0,168" ConsumeMouse="1" />
-  <Grid ID="HGPanel" Anchor="C,C" Size="706,592" Style="Grid9DetailFive140" Hidden="1" ConsumeMouse="1">
+  <Box ID="HGPanel" Anchor="C,C" Size="706,592" Color="13,25,38,255" Hidden="1" ConsumeMouse="1">
+    <Grid Style="Grid9Frame" Anchor="C,C" Size="706,592" />
     <Label ID="HGHeading" Style="MenuTitleCaption" TruncateWidth="542" String="" />
     <GridButton ID="HGSettingsOpen" Style="SmallButton" Anchor="L,T" Offset="26,20" Size="32,32">
       <Image ID="HGGear" Anchor="C,C" Size="24,24" ConsumeMouse="0" Hidden="1" />
@@ -120,7 +121,7 @@
       <Image ID="HGNextIcon" Anchor="C,C" Size="16,16" ConsumeMouse="0" Hidden="1" />
       <Label ID="HGNextFallback" Anchor="C,C" Offset="0,-3" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" ConsumeMouse="0" String="&gt;" />
     </GridButton>
-  </Grid>
+  </Box>
   <Box ID="HGSettings" Anchor="C,C" Size="620,240" Color="13,25,38,255" Hidden="1" ConsumeMouse="1">
     <Grid Style="Grid9Frame" Anchor="C,C" Size="620,240" />
     <Label ID="HGSettingsTitle" Anchor="C,T" Offset="0,18" Font="TwCenMT22" ColorSet="Gold_Medal" FontStyle="Shadow" String="" />
