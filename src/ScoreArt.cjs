@@ -63,10 +63,10 @@ function draw(left,top,size,pixel) {
 }
 draw(0,0,24,(x,y)=>sample(x,y,false));
 draw(32,0,24,(x,y)=>sample(x,y,true));
-draw(0,32,24,gear);
-draw(24,32,16,arrow);
-draw(40,32,16,(x,y)=>arrow(-x,y));
-draw(24,48,16,cross);
+draw(0,34,28,(x,y)=>gear(x/1.2,y/1.2));
+draw(28,32,16,arrow);
+draw(28,48,16,(x,y)=>arrow(-x,y));
+draw(44,38,20,(x,y)=>cross(x/1.25,y/1.25));
 const sha = crypto.createHash('sha256').update(sheet).digest('hex');
 const rows = [];
 for (let i=0; i<sheet.length; i+=32) rows.push([...sheet.subarray(i,i+32)].join(','));

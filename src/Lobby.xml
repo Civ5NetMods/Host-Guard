@@ -16,13 +16,18 @@
   <Box ID="HGShade" Hidden="1" Anchor="C,C" Size="Full,Full" Color="0,0,0,168" ConsumeMouse="1" />
   <Box ID="HGPanel" Anchor="C,C" Size="706,592" Color="13,25,38,255" Hidden="1" ConsumeMouse="1">
     <Grid Style="Grid9Frame" Anchor="C,C" Size="706,592" />
-    <Label ID="HGHeading" Style="MenuTitleCaption" TruncateWidth="542" String="" />
-    <GridButton ID="HGSettingsOpen" Style="SmallButton" Anchor="L,T" Offset="26,20" Size="32,32">
-      <Image ID="HGGear" Anchor="C,C" Size="24,24" ConsumeMouse="0" Hidden="1" />
+    <GridButton ID="HGSettingsOpen" Style="SmallButton" Anchor="L,T" Offset="26,14" Size="40,40">
+      <Image ID="HGGear" Anchor="C,C" Size="28,28" ConsumeMouse="0" Hidden="1" />
       <Label ID="HGGearFallback" Anchor="C,C" Offset="0,-4" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" ConsumeMouse="0" String="..." />
     </GridButton>
-    <GridButton ID="HGClose" Style="SmallButton" Anchor="R,T" Offset="26,20" Size="32,32">
-      <Image ID="HGCloseIcon" Anchor="C,C" Size="16,16" ConsumeMouse="0" Hidden="1" />
+    <GridButton ID="HGToggle" Style="SmallButton" Anchor="L,T" Offset="74,14" Size="206,40">
+      <Label ID="HGToggleText" Anchor="C,C" Font="TwCenMT20" String="" ConsumeMouse="0" />
+    </GridButton>
+    <Container ID="HGHeaderTitle" Anchor="L,T" Offset="296,14" Size="328,40" ConsumeMouse="0">
+      <Label ID="HGHeading" Anchor="C,C" Font="TwCenMT20" ColorSet="MenuTitleColors" FontStyle="SoftShadow" TruncateWidth="328" String="" />
+    </Container>
+    <GridButton ID="HGClose" Style="SmallButton" Anchor="R,T" Offset="26,14" Size="40,40">
+      <Image ID="HGCloseIcon" Anchor="C,C" Size="20,20" ConsumeMouse="0" Hidden="1" />
       <Label ID="HGCloseText" Anchor="C,C" Font="TwCenMT20" ColorSet="Gold_Medal" ConsumeMouse="0" String="X" />
     </GridButton>
     <Grid Anchor="C,T" Offset="0,60" Size="654,36" Style="GridBlackIndent8">
@@ -106,9 +111,6 @@
     <Box ID="HGRecentDivider" Anchor="C,B" Offset="0,98" Size="238,1" Color="222,191,119,164" ConsumeMouse="0" Hidden="1" />
     <GridButton ID="HGAdd" Style="SmallButton" Anchor="C,B" Offset="0,78" Size="206,40" Hidden="1">
       <Label ID="HGAddText" Anchor="C,C" Font="TwCenMT22" String="" ConsumeMouse="0" />
-    </GridButton>
-    <GridButton ID="HGToggle" Style="SmallButton" Anchor="L,B" Offset="26,26" Size="206,36">
-      <Label ID="HGToggleText" Anchor="C,C" Font="TwCenMT20" String="" ConsumeMouse="0" />
     </GridButton>
     <GridButton ID="HGPrev" Style="SmallButton" Anchor="C,B" Offset="-68,26" Size="40,36">
       <Image ID="HGPrevIcon" Anchor="C,C" Size="16,16" ConsumeMouse="0" Hidden="1" />

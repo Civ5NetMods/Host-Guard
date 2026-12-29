@@ -19,14 +19,14 @@ do
         assert(ui.HGSettingsOpen.tip==(ru and "Настройки Host Guard" or "Host Guard settings"))
         assert(ui.HGClose.tip==(ru and "Закрыть" or "Close"))
         assert(not ui.HGCloseIcon.hidden and ui.HGCloseText.hidden and ui.HGCloseIcon.texture)
-        assert(ui.HGCloseIcon.x==24 and ui.HGCloseIcon.y==48)
+        assert(ui.HGCloseIcon.x==44 and ui.HGCloseIcon.y==38)
         ui.HGToggle.click()
         assert(ui.HGAdd.hidden and not ui.HGRecentDivider.hidden and ui.HGToggleText.text==stack.created.HGTitle.text)
         ui.HGToggle.click()
         assert(not ui.HGAdd.hidden and ui.HGRecentDivider.hidden and not ui.HGPanel.hidden and ui.HGEmpty.hidden)
-        for id,x in pairs({HGGear=0,HGPrevIcon=24,HGNextIcon=40}) do
+        for id,pos in pairs({HGGear={0,34},HGPrevIcon={28,32},HGNextIcon={28,48}}) do
             local icon=ui[id]
-            assert(not icon.hidden and icon.texture and icon.y==32 and icon.x==x)
+            assert(not icon.hidden and icon.texture and icon.x==pos[1] and icon.y==pos[2])
         end
         ui.HGSettingsOpen.click()
         assert(ui.HGPanel.hidden and not ui.HGSettings.hidden and ui.HGSettingsTitle.text==ui.HGSettingsOpen.tip)

@@ -275,14 +275,14 @@ do
   local function panelIcons()
     if iconsReady then return end
     local function draw(icon,fallback,x,y)
-      local loaded=setImage(icon,x,y or 32)
+      local loaded=setImage(icon,x,y)
       icon:SetHide(not loaded)
       fallback:SetHide(loaded)
     end
-    draw(Controls.HGGear,Controls.HGGearFallback,0)
-    draw(Controls.HGCloseIcon,Controls.HGCloseText,24,48)
-    draw(Controls.HGPrevIcon,Controls.HGPrevFallback,24)
-    draw(Controls.HGNextIcon,Controls.HGNextFallback,40)
+    draw(Controls.HGGear,Controls.HGGearFallback,0,34)
+    draw(Controls.HGCloseIcon,Controls.HGCloseText,44,38)
+    draw(Controls.HGPrevIcon,Controls.HGPrevFallback,28,32)
+    draw(Controls.HGNextIcon,Controls.HGNextFallback,28,48)
     Controls.HGSettingsOpen:SetToolTipString(uiText.settings)
     Controls.HGClose:SetToolTipString(uiText.close)
     iconsReady=true
