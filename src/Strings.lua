@@ -42,6 +42,7 @@ local uiText={
     settings=localized("Настройки Host Guard","Host Guard settings"),
     askLeaver=localized("Предлагать пометить первого ливнувшего, как ливера","Ask whether to mark the first player to leave as a leaver"),
     showBans=localized("Отображать кнопки бана в самой игре","Show ban buttons in the game"),
+    checkDlc=localized("Проверять гостей на наличие всех DLC","Check whether guests have all DLC"),
     settingsError=localized("Не удалось сохранить настройку.","Could not save this setting."),
     back=localized("Назад","Back"),
     recent=localized("Недавние игроки","Recent players"),

@@ -31,10 +31,11 @@ do
         ui.HGSettingsOpen.click()
         assert(ui.HGPanel.hidden and not ui.HGSettings.hidden and ui.HGSettingsTitle.text==ui.HGSettingsOpen.tip)
         assert(ui.HGSettingsBackText.text==(ru and "Назад" or "Back"))
-        assert(ui.HGAskLeaver.checked and ui.HGShowBans.checked)
+        assert(ui.HGAskLeaver.checked and ui.HGShowBans.checked and ui.HGCheckDlc.checked)
+        assert(ui.HGCheckDlc.text==(ru and "Проверять гостей на наличие всех DLC" or "Check whether guests have all DLC"))
         assert(ui.HGAskLeaver.text==(ru and "Предлагать пометить первого ливнувшего, как ливера" or "Ask whether to mark the first player to leave as a leaver"))
         assert(ui.HGShowBans.text==(ru and "Отображать кнопки бана в самой игре" or "Show ban buttons in the game"))
-        assert(not r.bans.AskLeaver and not r.bans.ShowGameBans and not r.optionWrites)
+        assert(not r.bans.AskLeaver and not r.bans.ShowGameBans and not r.bans.CheckDlc and not r.optionWrites)
         opt.readonly=true
         ui.HGAskLeaver:SetCheck(false)
         assert(ui.HGAskLeaver.checked and ui.HGSettingsError.text~="" and r.optionWrites==1)

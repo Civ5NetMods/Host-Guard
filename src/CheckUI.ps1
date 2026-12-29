@@ -37,7 +37,7 @@ if(!$panel.SelectSingleNode('./GridButton[@ID="HGSettingsOpen" and @Size="40,40"
    !$lobby.Contains('Controls.HGSettingsBackText:SetText(') -or !$lobby.Contains('Controls.HGSettingsBack:RegisterCallback(')){
  throw 'Missing lobby settings controls'
 }
-foreach($id in 'HGAskLeaver','HGShowBans'){
+foreach($id in 'HGAskLeaver','HGShowBans','HGCheckDlc'){
  if(!$settings.SelectSingleNode("./CheckBox[@ID='$id' and @ConsumeMouse='1']") -or
     !$lobby.Contains("Controls.$id"+':GetTextButton():SetText(') -or !$lobby.Contains("bindOption(Controls.$id,")){throw "Missing check box $id"}
 }

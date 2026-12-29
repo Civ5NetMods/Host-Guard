@@ -124,13 +124,14 @@
       <Label ID="HGNextFallback" Anchor="C,C" Offset="0,-3" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" ConsumeMouse="0" String="&gt;" />
     </GridButton>
   </Box>
-  <Box ID="HGSettings" Anchor="C,C" Size="620,240" Color="13,25,38,255" Hidden="1" ConsumeMouse="1">
-    <Grid Style="Grid9Frame" Anchor="C,C" Size="620,240" />
+  <Box ID="HGSettings" Anchor="C,C" Size="620,284" Color="13,25,38,255" Hidden="1" ConsumeMouse="1">
+    <Grid Style="Grid9Frame" Anchor="C,C" Size="620,284" />
     <Label ID="HGSettingsTitle" Anchor="C,T" Offset="0,18" Font="TwCenMT22" ColorSet="Gold_Medal" FontStyle="Shadow" String="" />
     <Image Anchor="C,T" Offset="0,52" Texture="HorizontalTrim.dds" Size="580,5" ConsumeMouse="0" />
     <CheckBox ID="HGAskLeaver" Anchor="L,T" Offset="28,72" ButtonTexture="assets/UI/Art/Controls/CheckBox2TheBox.dds" Font="TwCenMT20" TextAnchorSide="Right" TextOffset="40,0" IsChecked="1" ConsumeMouse="1" />
     <CheckBox ID="HGShowBans" Anchor="L,T" Offset="28,116" ButtonTexture="assets/UI/Art/Controls/CheckBox2TheBox.dds" Font="TwCenMT20" TextAnchorSide="Right" TextOffset="40,0" IsChecked="1" ConsumeMouse="1" />
-    <Label ID="HGSettingsError" Anchor="C,T" Offset="0,158" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" String="" />
+    <CheckBox ID="HGCheckDlc" Anchor="L,T" Offset="28,160" ButtonTexture="assets/UI/Art/Controls/CheckBox2TheBox.dds" Font="TwCenMT20" TextAnchorSide="Right" TextOffset="40,0" IsChecked="1" ConsumeMouse="1" />
+    <Label ID="HGSettingsError" Anchor="C,T" Offset="0,202" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" String="" />
     <GridButton ID="HGSettingsBack" Style="SmallButton" Anchor="L,B" Offset="20,18" Size="146,32">
       <Label ID="HGSettingsBackText" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" />
     </GridButton>

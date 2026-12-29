@@ -74,6 +74,7 @@ do
   -- @include Policy.lua
   local authorError=uiText.authorError
   local db, failed, entries, page, pending, tab
+  local checkDlc
   local list, visible = {}, {}
   local function hosting()
     return Matchmaking.IsHost() and PreGame.IsInternetGame() and not PreGame.IsHotSeatGame()
@@ -138,6 +139,7 @@ do
     provider.lobby=session
     db=Modding.OpenUserData("Civ5HostGuard",1)
     if not db then return false end
+    checkDlc=readOption(db,"CheckDlc")
     local fresh={}
     for i=1,BAN_CAPACITY do
       local row=db.GetValue(key(i))
@@ -293,7 +295,7 @@ do
     control:SetCheck(value)
     updating=false
   end
-  local function bindOption(control,key)
+  local function bindOption(control,key,onSaved)
     control:RegisterCheckHandler(function(value)
       if updating or Controls.HGSettings:IsHidden() or not enabled() then return end
       local before=readOption(db,key)
@@ -302,7 +304,8 @@ do
         db.SetValue(key,tostring(target))
         assert(tonumber(db.GetValue(key))==target)
       end)
-      if not ok then setOption(control,before) end
+      if not ok then setOption(control,before)
+      elseif onSaved then onSaved(target==1) end
       Controls.HGSettingsError:SetText(ok and "" or uiText.settingsError)
     end)
   end
@@ -313,8 +316,10 @@ do
     Controls.HGSettingsError:SetText("")
     Controls.HGAskLeaver:GetTextButton():SetText(uiText.askLeaver)
     Controls.HGShowBans:GetTextButton():SetText(uiText.showBans)
+    Controls.HGCheckDlc:GetTextButton():SetText(uiText.checkDlc)
     setOption(Controls.HGAskLeaver,readOption(db,"AskLeaver"))
     setOption(Controls.HGShowBans,readOption(db,"ShowGameBans"))
+    setOption(Controls.HGCheckDlc,checkDlc)
     Controls.HGPanel:SetHide(true)
     Controls.HGSettings:SetHide(false)
   end
@@ -465,6 +470,10 @@ do
   Controls.HGSettingsBack:RegisterCallback(Mouse.eLClick,backFromSettings)
   bindOption(Controls.HGAskLeaver,"AskLeaver")
   bindOption(Controls.HGShowBans,"ShowGameBans")
+  bindOption(Controls.HGCheckDlc,"CheckDlc",function(value)
+    checkDlc=value
+    if value then safe(reconcile) else clearDlc() end
+  end)
   Controls.HGToggle:RegisterCallback(Mouse.eLClick,function() panel(tab=="bans" and "recent" or "bans",1) end)
   Controls.HGPrev:RegisterCallback(Mouse.eLClick,function() panel(tab,page-1) end)
   Controls.HGNext:RegisterCallback(Mouse.eLClick,function() panel(tab,page+1) end)

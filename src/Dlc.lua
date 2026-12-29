@@ -7,6 +7,7 @@
     dlcVisits,dlcDelay,dlcGap={},0,0
   end
   local function trackDlc(present,unknown,disconnected)
+    if not checkDlc then return end
     if type(provider.HostGuardDlcMask)~="function" or type(Network.SendChat)~="function" then return end
     for id,v in pairs(dlcVisits) do
       if not present[id] and (v.pid==disconnected or not unknown[v.pid]) then dlcVisits[id]=nil end
@@ -50,6 +51,7 @@
     if type(mask)=="number" and mask>0 and mask<2^#dlcNames and mask%1==0 then return mask end
   end
   local function dlcTick(dt)
+    if not checkDlc then return false end
     dlcGap=math.max(0,dlcGap-dt)
     if not next(dlcVisits) then return false end
     local waiting=false

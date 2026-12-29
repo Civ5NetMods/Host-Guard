@@ -20,7 +20,52 @@ do
         local function refresh() dispatch("refresh",stack,rows,function(i)return i end) end
         local function tick(n)for _=1,n do if r.update then r.update(0.55) end end end
         refresh()
-        return r,opt,sent,mask,refresh,tick,dispatch
+        local function settings()
+            stack.created.HGOpen.click()
+            r.overlay.HGSettingsOpen.click()
+            return r.overlay.HGCheckDlc
+        end
+        return r,opt,sent,mask,refresh,tick,dispatch,settings
+    end
+    do
+        local r,opt,sent,mask,refresh,tick,dispatch,settings=room("ru_RU")
+        mask[0],mask[1]=8191,1
+        tick(1) -- Disable between the two matching samples.
+        local reads=r.dlcReads
+        assert(reads>0 and #sent==0)
+        local box=settings()
+        box:SetCheck(false)
+        refresh()
+        tick(4)
+        assert(r.bans.CheckDlc=="0" and r.dlcReads==reads and #sent==0)
+        box:SetCheck(true)
+        tick(1)
+        assert(r.dlcReads>reads and #sent==0)
+        tick(1)
+        assert(#sent==1)
+        box:SetCheck(false)
+        box:SetCheck(true)
+        tick(4)
+        assert(#sent==1) -- A toggle must not repeat a sent warning.
+        box:SetCheck(false)
+        dispatch("leave")
+        reads=r.dlcReads
+        assert(r.load(hostCode)("next room",8))
+        refresh()
+        tick(4)
+        box=settings()
+        assert(not box.checked and r.dlcReads==reads and #sent==1)
+        opt.readonly=true
+        box:SetCheck(true)
+        tick(4)
+        assert(not box.checked and r.dlcReads==reads and #sent==1)
+        opt.readonly=false
+        box:SetCheck(true)
+        tick(3)
+        assert(r.bans.CheckDlc=="1" and #sent==2 and r.kicks==0)
+        assert(not r.bans.AskLeaver and not r.bans.ShowGameBans)
+        dispatch("leave")
+        print("PASS DLC setting, pending cancellation, fresh samples, deduplication, persistence and failed writes")
     end
     local r,opt,sent,mask,refresh,tick,dispatch=room("ru_RU")
     tick(2)
