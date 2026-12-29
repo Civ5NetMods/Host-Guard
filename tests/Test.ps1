@@ -52,6 +52,10 @@ if($gear.cx+$close.cx -ne $listWidth -or $gear.cy -ne $close.cy -or $toggle.cy -
    $title.left-$toggle.right -ne $close.left-$title.right){throw 'List header alignment'}
 $last=Get-ListRect 'HGRow6' 'L,T'
 $add=Get-ListRect 'HGAdd' 'C,B'
+if($toggle.bottom-$toggle.top -ne 32 -or $add.bottom-$add.top -ne 32 -or
+   $listHeight-$add.cy -ne [int]$list.SelectSingleNode('./Box[@ID="HGRecentDivider"]').Offset.Split(',')[1]){
+ throw 'List button heights or add button alignment'
+}
 $prev=Get-ListRect 'HGPrev' 'C,B'
 $next=Get-ListRect 'HGNext' 'C,B'
 if($last.bottom -ge $add.top -or $add.cx -ne $listWidth/2 -or $add.bottom -ge $prev.top -or

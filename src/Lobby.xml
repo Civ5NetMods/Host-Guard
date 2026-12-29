@@ -20,7 +20,7 @@
       <Image ID="HGGear" Anchor="C,C" Size="28,28" ConsumeMouse="0" Hidden="1" />
       <Label ID="HGGearFallback" Anchor="C,C" Offset="0,-4" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" ConsumeMouse="0" String="..." />
     </GridButton>
-    <GridButton ID="HGToggle" Style="SmallButton" Anchor="L,T" Offset="74,14" Size="206,40">
+    <GridButton ID="HGToggle" Style="SmallButton" Anchor="L,T" Offset="74,18" Size="206,32">
       <Label ID="HGToggleText" Anchor="C,C" Font="TwCenMT20" String="" ConsumeMouse="0" />
     </GridButton>
     <Container ID="HGHeaderTitle" Anchor="L,T" Offset="296,14" Size="328,40" ConsumeMouse="0">
@@ -109,7 +109,7 @@
     <Box Anchor="L,B" Offset="42,98" Size="192,1" Color="222,191,119,164" ConsumeMouse="0" />
     <Box Anchor="R,B" Offset="42,98" Size="192,1" Color="222,191,119,164" ConsumeMouse="0" />
     <Box ID="HGRecentDivider" Anchor="C,B" Offset="0,98" Size="238,1" Color="222,191,119,164" ConsumeMouse="0" Hidden="1" />
-    <GridButton ID="HGAdd" Style="SmallButton" Anchor="C,B" Offset="0,78" Size="206,40" Hidden="1">
+    <GridButton ID="HGAdd" Style="SmallButton" Anchor="C,B" Offset="0,82" Size="206,32" Hidden="1">
       <Label ID="HGAddText" Anchor="C,C" Font="TwCenMT22" String="" ConsumeMouse="0" />
     </GridButton>
     <GridButton ID="HGPrev" Style="SmallButton" Anchor="C,B" Offset="-68,26" Size="40,36">
