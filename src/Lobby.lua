@@ -342,9 +342,9 @@ do
     Controls.HGSettings:SetHide(false)
   end
   local tabs={
-    bans={id="HGTabBans",title=uiText.banList,tip=uiText.savedBans,empty=uiText.noBans},
-    recent={id="HGTabRecent",title=uiText.recent,tip=uiText.recentTip,empty=uiText.noRecent},
-    leavers={id="HGTabLeavers",title=uiText.leavers,tip=uiText.leaversTip,empty=uiText.noLeavers}
+    bans={id="HGTabBans",title=uiText.banList,empty=uiText.noBans},
+    recent={id="HGTabRecent",title=uiText.recent,empty=uiText.noRecent},
+    leavers={id="HGTabLeavers",title=uiText.leavers,empty=uiText.noLeavers}
   }
   local panelNote
   local function panel(mode,n,note)
@@ -384,7 +384,7 @@ do
     Controls.HGPrev:SetDisabled(page==1)
     Controls.HGNext:SetDisabled(page==pages)
     local unavailable=mode=="leavers" and not leavers
-    panelNote=note or (not entries and uiText.loadFailed or unavailable and uiText.leaverLoadFailed or tabs[mode].tip)
+    panelNote=note or (not entries and uiText.loadFailed or unavailable and uiText.leaverLoadFailed or "")
     Controls.HGNote:SetText(panelNote)
     Controls.HGEmpty:SetHide(not entries or unavailable or #list>0)
     Controls.HGEmpty:SetText(tabs[mode].empty)

@@ -46,7 +46,7 @@ function Get-ListRect($id,$anchor){
 $gear=Get-ListRect 'HGSettingsOpen' 'L,T'
 $close=Get-ListRect 'HGClose' 'R,T'
 $tabs=Get-ListRect 'HGTabs' 'C,T'
-$notes=Get-ListRect 'HGNoteBar' 'C,T'
+$status=Get-ListRect 'HGStatus' 'C,B'
 $first=Get-ListRect 'HGRow1' 'L,T'
 $title=Get-ListRect 'HGHeaderTitle' 'C,T'
 $heading=$list.SelectSingleNode('./Container[@ID="HGHeaderTitle"]/Label[@ID="HGHeading" and @Anchor="C,C" and not(@Offset)]')
@@ -57,7 +57,8 @@ $buttons=$list.SelectNodes('./Box[@ID="HGTabs"]/Stack/Button')
 $tabWidth=0
 foreach($button in $buttons){$tabWidth+=[int]$button.Size.Split(',')[0]}
 if($list.SelectSingleNode('.//*[@ID="HGToggle"]') -or $buttons.Count -ne 3 -or $tabWidth -ne $tabs.right-$tabs.left -or
-   $tabs.top -le $title.bottom -or $notes.top -le $tabs.bottom+6 -or $first.top -le $notes.bottom){throw 'List tab alignment'}
+   $tabs.top -le $title.bottom -or $list.SelectSingleNode('.//*[@ID="HGNoteBar"]') -or
+   $first.top-$tabs.bottom-6 -ne 9){throw 'List tab alignment'}
 $last=Get-ListRect 'HGRow6' 'L,T'
 $add=Get-ListRect 'HGAdd' 'C,B'
 if($add.bottom-$add.top -ne 32 -or
@@ -66,7 +67,7 @@ if($add.bottom-$add.top -ne 32 -or
 }
 $prev=Get-ListRect 'HGPrev' 'C,B'
 $next=Get-ListRect 'HGNext' 'C,B'
-if($last.bottom -ge $add.top -or $add.cx -ne $listWidth/2 -or $add.bottom -ge $prev.top -or
+if($last.bottom -gt $status.top -or $status.bottom -gt $add.top -or $add.cx -ne $listWidth/2 -or $add.bottom -ge $prev.top -or
    $prev.cy -ne $next.cy -or
    $prev.cx+$next.cx -ne $listWidth -or $next.left-$prev.right -lt 90){throw 'List footer alignment'}
 "PASS list header and footer, title centre $($title.cx) of $listWidth px, three tabs span $tabWidth px"

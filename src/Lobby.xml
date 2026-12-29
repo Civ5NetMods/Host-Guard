@@ -14,8 +14,8 @@
 </Instance>
 <Container ID="HGOverlay" Anchor="C,C" Size="Full,Full" Hidden="1">
   <Box ID="HGShade" Hidden="1" Anchor="C,C" Size="Full,Full" Color="0,0,0,168" ConsumeMouse="1" />
-  <Box ID="HGPanel" Anchor="C,C" Size="706,632" Color="13,25,38,255" Hidden="1" ConsumeMouse="1">
-    <Grid Style="Grid9Frame" Anchor="C,C" Size="706,632" />
+  <Box ID="HGPanel" Anchor="C,C" Size="706,604" Color="13,25,38,255" Hidden="1" ConsumeMouse="1">
+    <Grid Style="Grid9Frame" Anchor="C,C" Size="706,604" />
     <GridButton ID="HGSettingsOpen" Style="SmallButton" Anchor="L,T" Offset="26,14" Size="40,40">
       <Image ID="HGGear" Anchor="C,C" Size="28,28" ConsumeMouse="0" Hidden="1" />
       <Label ID="HGGearFallback" Anchor="C,C" Offset="0,-4" Font="TwCenMT20" ColorSet="Beige_Black_Alpha" ConsumeMouse="0" String="..." />
@@ -59,11 +59,8 @@
       </Stack>
       <Image Anchor="C,B" Offset="0,-6" Texture="HorizontalTrim.dds" Size="654,5" ConsumeMouse="0" />
     </Box>
-    <Grid ID="HGNoteBar" Anchor="C,T" Offset="0,100" Size="654,36" Style="GridBlackIndent8">
-      <Label ID="HGNote" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="624" String="" />
-    </Grid>
-    <Label ID="HGEmpty" Anchor="C,T" Offset="0,306" Font="TwCenMT22" ColorSet="Gold_Medal" Hidden="1" String="" />
-    <Grid ID="HGRow1" Anchor="L,T" Offset="26,142" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+    <Label ID="HGEmpty" Anchor="C,T" Offset="0,268" Font="TwCenMT22" ColorSet="Gold_Medal" Hidden="1" String="" />
+    <Grid ID="HGRow1" Anchor="L,T" Offset="26,104" Size="654,56" Style="GridBlackIndent8" Hidden="1">
       <Label ID="HGName1" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
       <Box ID="HGLeaver1" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
         <Label ID="HGLeaverText1" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
@@ -78,7 +75,7 @@
         <Label ID="HGActionText1" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>
     </Grid>
-    <Grid ID="HGRow2" Anchor="L,T" Offset="26,202" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+    <Grid ID="HGRow2" Anchor="L,T" Offset="26,164" Size="654,56" Style="GridBlackIndent8" Hidden="1">
       <Label ID="HGName2" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
       <Box ID="HGLeaver2" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
         <Label ID="HGLeaverText2" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
@@ -93,7 +90,7 @@
         <Label ID="HGActionText2" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>
     </Grid>
-    <Grid ID="HGRow3" Anchor="L,T" Offset="26,262" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+    <Grid ID="HGRow3" Anchor="L,T" Offset="26,224" Size="654,56" Style="GridBlackIndent8" Hidden="1">
       <Label ID="HGName3" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
       <Box ID="HGLeaver3" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
         <Label ID="HGLeaverText3" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
@@ -108,7 +105,7 @@
         <Label ID="HGActionText3" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>
     </Grid>
-    <Grid ID="HGRow4" Anchor="L,T" Offset="26,322" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+    <Grid ID="HGRow4" Anchor="L,T" Offset="26,284" Size="654,56" Style="GridBlackIndent8" Hidden="1">
       <Label ID="HGName4" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
       <Box ID="HGLeaver4" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
         <Label ID="HGLeaverText4" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
@@ -123,7 +120,7 @@
         <Label ID="HGActionText4" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>
     </Grid>
-    <Grid ID="HGRow5" Anchor="L,T" Offset="26,382" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+    <Grid ID="HGRow5" Anchor="L,T" Offset="26,344" Size="654,56" Style="GridBlackIndent8" Hidden="1">
       <Label ID="HGName5" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
       <Box ID="HGLeaver5" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
         <Label ID="HGLeaverText5" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
@@ -138,7 +135,7 @@
         <Label ID="HGActionText5" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>
     </Grid>
-    <Grid ID="HGRow6" Anchor="L,T" Offset="26,442" Size="654,56" Style="GridBlackIndent8" Hidden="1">
+    <Grid ID="HGRow6" Anchor="L,T" Offset="26,404" Size="654,56" Style="GridBlackIndent8" Hidden="1">
       <Label ID="HGName6" Anchor="L,T" Offset="16,4" Font="TwCenMT22" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="354" String="" />
       <Box ID="HGLeaver6" Anchor="L,C" Offset="382,0" Size="90,24" Color="244,195,66,255" Hidden="1" ConsumeMouse="0">
         <Label ID="HGLeaverText6" Anchor="C,C" Font="TwCenMT16" Color0="38,29,8,255" Color1="38,29,8,255" String="" ConsumeMouse="0" />
@@ -153,6 +150,9 @@
         <Label ID="HGActionText6" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" String="" ConsumeMouse="0" />
       </GridButton>
     </Grid>
+    <Container ID="HGStatus" Anchor="C,B" Offset="0,114" Size="654,30" ConsumeMouse="0">
+      <Label ID="HGNote" Anchor="C,C" Font="TwCenMT18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow" TruncateWidth="624" String="" ConsumeMouse="0" />
+    </Container>
     <Box Anchor="L,B" Offset="42,98" Size="192,1" Color="222,191,119,164" ConsumeMouse="0" />
     <Box Anchor="R,B" Offset="42,98" Size="192,1" Color="222,191,119,164" ConsumeMouse="0" />
     <Box ID="HGRecentDivider" Anchor="C,B" Offset="0,98" Size="238,1" Color="222,191,119,164" ConsumeMouse="0" Hidden="1" />
