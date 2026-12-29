@@ -13,14 +13,15 @@ function mix(a, b, t) {
 }
 function sample(x, y, hot) {
     const r = Math.hypot(x, y);
-    if (r >= 12) return [0, 0, 0, 0];
-    if (r >= 10) return hot ? [255, 197, 76, 195 * (12-r)/2] : [0, 0, 0, 0];
+    if (r >= 11) return [0, 0, 0, 0];
+    if (r >= 10) return hot ? [255, 197, 76, 195 * (11-r)] : [0, 0, 0, 0];
     const light = (10 - y) / 20;
     let c;
     if (r >= 9.5) c = hot ? [255, 234, 151] : [50, 36, 20];
     else if (r >= 8.15) c = mix(hot ? [249, 167, 49] : [137, 95, 42],
                                  hot ? [255, 255, 222] : [250, 227, 165], light);
-    else if (r >= 7.4) c = hot ? [240, 178, 69] : [67, 45, 28];
+    // Keep the dark inner bevel so it doesn't merge with the glow on hover.
+    else if (r >= 7.4) c = [67, 45, 28];
     else {
         // A single inset disc and a bevelled bar, both inside the same radius.
         c = mix(hot ? [100, 43, 26] : [54, 35, 37],
