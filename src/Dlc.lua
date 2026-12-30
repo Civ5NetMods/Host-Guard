@@ -59,9 +59,16 @@
     local brief=start..string.format(uiText.dlcBrief,nick)..stop
     if #brief<=255 then return brief end
   end
+  -- Keep the native bit positions. The Complete scenario and the three map
+  -- packs must not affect either sample stability or the missing DLC count.
+  local ignoredDlc={2^6,2^8,2^9,2^10}
   local function readDlc(pid)
     local mask=safe(provider.HostGuardDlcMask,pid,session)
-    if type(mask)=="number" and mask>0 and mask<2^#dlcNames and mask%1==0 then return mask end
+    if type(mask)~="number" or mask<=0 or mask>=2^#dlcNames or mask%1~=0 then return end
+    for _,flag in ipairs(ignoredDlc) do
+      if mask%(flag*2)>=flag then mask=mask-flag end
+    end
+    if mask>0 then return mask end
   end
   local function dlcTick(dt)
     if not checkDlc then return false end

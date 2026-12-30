@@ -28,7 +28,25 @@ do
         return r,opt,sent,mask,refresh,tick,dispatch,settings
     end
     do
-        -- Returning player takes a slot still reporting the previous guest's maps.
+        local ignored=64+256+512+1024
+        for _,missing in ipairs({64,256,512,1024,ignored}) do
+            local r,_,sent,mask,_,tick,dispatch=room("ru_RU")
+            mask[0],mask[1]=8191,8191-missing
+            tick(3)
+            assert(#sent==0 and not r.update)
+            dispatch("leave")
+        end
+        local r,_,sent,mask,_,tick,dispatch=room("ru_RU")
+        mask[0],mask[1]=8191,8191-128
+        tick(1)
+        mask[1]=8191-ignored-128
+        tick(1)
+        assert(#sent==1 and sent[1]:find("Не хватает Вавилон.",1,true))
+        dispatch("leave")
+        print("PASS DLC ignores all map packs and Complete, including mixed missing content")
+    end
+    do
+        -- Returning player takes a slot still reporting the previous guest's expansions.
         local r,opt,sent,mask,refresh,tick,dispatch=room("en_US")
         mask[0],mask[1]=8191,8191
         tick(2)
@@ -36,7 +54,7 @@ do
         r.disconnected(1)
         opt.roster={{playerID=2}}
         opt.player,opt.playerName="76561197960265750","First"
-        mask[2]=8191-512-1024
+        mask[2]=8191-2048-4096
         refresh()
         tick(2)
         assert(#sent==1 and sent[1]:find("First"))
