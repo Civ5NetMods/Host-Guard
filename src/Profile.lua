@@ -167,7 +167,8 @@
       local watching=HG.pollPaste()
       elapsed=elapsed+dt
       if elapsed<0.15 then return end
-      local pending=false
+      local pending=HG.retry(elapsed)
+      if updating~=tick then return end
       for id,v in pairs(visits) do
         if v.wait then
           v.wait=v.wait+elapsed

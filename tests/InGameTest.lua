@@ -73,14 +73,22 @@ do
                 PreGame={IsInternetGame=function()return true end},
                 Network={IsPlayerKicked=function()return kicked end,IsDedicatedServer=function()return false end,
                     IsPlayerConnected=function(pid)return human[pid] end},
-                Steam={GetPlayerSteamID=function(pid)if not noSteam then return {ID=opt.players[pid]} end end},
+                Steam={GetPlayerSteamID=function(pid)
+                    if noSteam~=true and noSteam~=pid then return {ID=opt.players[pid]} end
+                end},
                 GameInfo={Civilizations={[1]={ShortDescription="Greece"},[2]={ShortDescription="India"}}},
                 Events={MultiplayerGamePlayerDisconnected=disconnected,MultiplayerGamePlayerUpdated=update,
                     GameplayAlertMessage=function(text)alerts[#alerts+1]=text end},
                 Modding={OpenUserData=function(db,v)
                     assert(db=="Civ5HostGuard" and v==1)
-                    return {GetValue=function(k)return r.bans[k]end,
-                        SetValue=function(k,value)if not opt.readonly then r.bans[k]=value end end}
+                    return {GetValue=function(k)
+                            if opt.readFail==k then opt.readFail=nil;error("test read") end
+                            return r.bans[k]
+                        end,
+                        SetValue=function(k,value)
+                            if not opt.readonly then r.bans[k]=value end
+                            if opt.afterWrite==k then opt.afterWrite=nil;opt.readFail=k end
+                        end}
                 end},Players={}}
             for i=1,2 do
                 local pid=i
@@ -94,7 +102,7 @@ do
             end
             r.load(session,setmetatable(env,{__index=_G}))
             link.events.loaded()
-            assert(reads==(r.bans.ShowGameBans=="0" and 0 or 1))
+            assert(not hosting or reads==(r.bans.ShowGameBans=="0" and 0 or 1))
             return link.events,ui,score
         end
         noSteam=true
@@ -232,6 +240,40 @@ do
         assert(s[2].HostBox.banButton.HGScoreBan.hidden and disconnected.empty())
         ev.unload()
         hosting=true
+        -- A missed disconnect invalidates the slot even when the name matches.
+        lobby,stack,rows=lobbyScreen()
+        lobby("beforeLaunch",noop);lobby("leave")
+        ev,c,s=play()
+        hosting=false;ev.hostChanged()
+        noSteam=1;opt.players[1]="76561197960265741"
+        hosting=true;ev.hostChanged()
+        local old=s[1].HostBox.banButton
+        assert(old.HGScoreBan.hidden and not s[2].HostBox.banButton.HGScoreBan.hidden)
+        old.HGScoreBan.click();c.HGRight.click()
+        assert(r.bans.Ban2=="")
+        noSteam=false;update.send()
+        assert(not old.HGScoreBan.hidden)
+        opt.afterWrite="Ban2"
+        old.HGScoreBan.click();c.HGRight.click()
+        assert(r.bans.Ban2=="" and r.kicks==0)
+        opt.readFail="BanOrder"
+        old.HGScoreBan.click();c.HGRight.click()
+        assert(r.bans.Ban2==opt.players[1].." Guest")
+        disconnected.send(2)
+        assert(c.HGPrompt.hidden==false)
+        ev.unload()
+        ev,c,s=play()
+        assert(c.HGPrompt.hidden==false and c.HGPromptPlayer.text=="Guest  ·  India")
+        ev.unload()
+        -- The next world is entered as a guest, without a host lobby.
+        hosting=false
+        ev,c,s=play()
+        hosting=true;ev.hostChanged()
+        assert(not c.HGPromptTitle.text)
+        c.HGLeft.click()
+        assert(r.bans.Leavers=="HG1\n"..one.." Guest\n")
+        ev.unload()
+        opt.players[1]=one
         for _,flags in ipairs({{false,true},{true,false},{false,false},{true,true}}) do
             local ask,buttons=flags[1],flags[2]
             lobby,stack,rows=lobbyScreen()

@@ -16,7 +16,10 @@ local function run(opt)
     local bans={Ban1="76561197960265738 Blocked"}
     local ui=setmetatable({},{__index=function(t,id)local c=control();t[id]=c;return c end})
     local function db(t)
-        return {GetValue=function(k)return t[k] end,SetValue=function(k,v)
+        return {GetValue=function(k)
+            if t==bans and opt.readFail==k then opt.readFail=nil;error("test read") end
+            return t[k]
+        end,SetValue=function(k,v)
             if t==historyDB then r.nameWrites=r.nameWrites+1 end
             if t==bans then
                 if k=="Leavers" then r.markWrites=(r.markWrites or 0)+1
@@ -24,7 +27,12 @@ local function run(opt)
                 elseif k=="AskLeaver" or k=="ShowGameBans" or k=="CheckDlc" or k=="WarnLeavers" then r.optionWrites=(r.optionWrites or 0)+1
                 else r.writes=r.writes+1 end
             end
+            if t==bans and opt.rollbackFail==k then opt.rollbackFail=nil;error("test rollback") end
             if not opt.readonly then t[k]=v end
+            if t==bans and opt.afterWrite==k then
+                opt.afterWrite=nil;opt.readFail=k
+                if opt.refuseRollback then opt.rollbackFail=k end
+            end
         end}
     end
     local ready,seq=false,0
@@ -53,7 +61,11 @@ local function run(opt)
         PreGame={IsHotSeatGame=function()return false end,IsInternetGame=function()return true end,GameStarted=function()return false end},
         Matchmaking={IsHost=function()return true end,GetLocalID=function()return 0 end,
             GetPlayerList=function()return opt.roster or {{playerID=1}} end,IsLaunchingGame=function()return false end,
-            KickPlayer=function(i)assert(i==1);r.kicks=r.kicks+1 end,
+            KickPlayer=function(i)
+                assert(i==1);r.kicks=r.kicks+1
+                if opt.kickError then error("test kick") end
+                if opt.kickRejected then return false end
+            end,
             HostInternetGame=function() r.published=r.slots[0]==10 and r.slots[255]==0; r.hosts=r.hosts+1;return not opt.failHost,2 end},
         GetPlayerIDBySelectionIndex=function(i)return i end,
         Steam={SetOverlayNotificationPosition=noop,GetPlayerSteamID=function(pid)
@@ -68,6 +80,18 @@ env.assert=assert
     r.children=0
     r.created=0
     r.priority=priority
+    if opt.liveList then
+        local real=assert(package.loadlib(dll,"BaseGuardTable"))()
+        provider.HostGuardBegin=real.HostGuardBegin
+        provider.HostGuardReady=real.HostGuardReady
+        provider.HostGuardEnd=real.HostGuardEnd
+        provider.HostGuardSlot=function(a,i,t)
+            local pos=real.HostGuardSlot(a,i,t)
+            if pos==i then r.slots[i]=a end
+            if opt.slotError==i then opt.slotError=nil;error("test slot") end
+            return pos
+        end
+    end
     r.g=provider
     r.network=env.Network
     r.matchmaking=env.Matchmaking
@@ -225,6 +249,7 @@ if lifetimeTest then return lifetimeTest(run,hostCode,panelCode,action,main) end
 -- @test LanguageTest.lua
 -- @test AuthorTest.lua
 -- @test BanCapacityTest.lua
+-- @test BanRecoveryTest.lua
 -- @test ProfileTest.lua
 -- @test NameHistoryTest.lua
 -- @test ResidentLobbyTest.lua

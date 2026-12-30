@@ -48,18 +48,13 @@ local function saveBan(v)
     end
     if not free then return uiText.full..BAN_CAPACITY.."." end
     local key,value="Ban"..free,v.id.." "..v.name
-    local order=db.GetValue("BanOrder")
+    local ordered,order=pcall(db.GetValue,"BanOrder")
     local previous=db.GetValue(key) or ""
     if previous~="" then return uiText.saveFailed end
-    local ok=pcall(function()
-        db.SetValue(key,value)
-        assert(db.GetValue(key)==value)
-    end)
-    if not ok then
-        pcall(db.SetValue,key,previous)
-        return uiText.saveFailed
-    end
-    pcall(db.SetValue,"BanOrder","slots:"..free..","..tostring(order or ""):gsub("^slots:",""))
+    local saved=saveSlot(db,key,previous,value)
+    if saved=="uncertain" then return uiText.saveUnknown end
+    if not saved then return uiText.saveFailed end
+    if ordered then pcall(db.SetValue,"BanOrder","slots:"..free..","..tostring(order or ""):gsub("^slots:","")) end
     return uiText.futureSaved
 end
 local function show(v,leave)
@@ -132,7 +127,7 @@ local function scoreBan(pid,parent)
     return b
 end
 local function refresh()
-    if not active() or not (askLeaver or showBans) then return end
+    if not active() or not match or not (askLeaver or showBans) then return end
     local rows=showBans and request.playerRows and request.playerRows() or {}
     for pid=0,GameDefines.MAX_MAJOR_CIVS-1 do
         local v=getGuest(pid)
@@ -171,11 +166,22 @@ local function stop()
     for _,b in pairs(buttons) do pcall(hideButton,b) end
     pending=nil
     Controls.HGPrompt:SetHide(true)
-    if entry.hgWorld==screen then entry.hgWorld=nil end
+    if entry.hgWorld==screen then
+        entry.hgWorld=nil
+        -- No disconnects are observed while this screen is detached. A
+        -- pending question belongs to an account, but seats can be reused.
+        if match then match.roster,match.guests={},{} end
+    end
+    match=nil
 end
 local function start()
     entry.hgWorld=screen
-    if not active() then return end
+    if not active() then
+        -- A guest enters without a Host Guard lobby context. Never adopt
+        -- the previous host's snapshot or question on a later migration.
+        entry.hgMatch=nil
+        return
+    end
     local ok,db=pcall(Modding.OpenUserData,"Civ5HostGuard",1)
     askLeaver=readOption(ok and db,"AskLeaver")
     showBans=readOption(ok and db,"ShowGameBans")
@@ -193,4 +199,9 @@ local function start()
     listen(Events.MultiplayerHotJoinCompleted,refresh)
     refresh()
 end
-request.events={loaded=start,turn=refresh,hostChanged=function() stop();start() end,unload=stop}
+local function hostChanged()
+    stop()
+    entry.hgMatch=nil
+    start()
+end
+request.events={loaded=start,turn=refresh,hostChanged=hostChanged,unload=stop}

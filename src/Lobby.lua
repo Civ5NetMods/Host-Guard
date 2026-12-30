@@ -53,6 +53,7 @@ local function attach(stack,slots,resolve)
     for i,slot in ipairs(slots) do
         if slot.Root and not rows[slot.Root] then
             local row={}
+            row.index=i
             ContextPtr:BuildInstanceForControl("HGBanButton",row,slot.Root)
             assert(row.HGBan and row.HGBanText,"row button")
             row.HGBan:SetVoid1(i)
@@ -73,7 +74,7 @@ end
 do
   -- @include Policy.lua
   local authorError=uiText.authorError
-  local db, failed, entries, leavers, page, pending, tab
+  local db, retry, entries, leavers, page, pending, tab
   local checkDlc,warnLeavers
   local list, visible = {}, {}
   local function hosting()
@@ -86,7 +87,8 @@ do
     return g and type(g.HostGuardSlot)=="function" and type(Steam.GetPlayerSteamID)=="function"
   end
   local function ready()
-    return session and provider and provider==hgModule() and provider.HostGuardReady(session)==1
+    return session and provider and provider==hgModule() and provider.lobby==session
+      and provider.HostGuardReady(session)==1
   end
   local function enabled()
     return hosting() and available() and ready()
@@ -105,8 +107,8 @@ do
   local function restoreOrder()
     banOrder={}
     local seen={}
-    local saved=db.GetValue("BanOrder")
-    if type(saved)=="string" then
+    local ok,saved=pcall(db.GetValue,"BanOrder")
+    if ok and type(saved)=="string" then
       for token in saved:gmatch("%d+") do
         local i=tonumber(token)
         if entries[i] and not seen[i] then
@@ -125,18 +127,21 @@ do
   end
   local function load()
     if entries then return true end
-    provider=hgModule()
-    if not provider then return false end
-    local pending=provider.pending
-    provider.pending=nil
-    if pending and provider.HostGuardReady(pending)==1 then
-      session=pending
-    else
-      session=provider.HostGuardBegin()
+    if not session then
+      provider=hgModule()
+      if not provider then return false end
+      local token=provider.pending
+      provider.pending=nil
+      if token and provider.HostGuardReady(token)==1 then
+        session=token
+      else
+        session=provider.HostGuardBegin()
+      end
+      if type(session)~="number" or session<1 then session=nil;return false end
+      finish=provider.HostGuardEnd
+      provider.lobby=session
+      hgEntry().hgMatch=nil
     end
-    if type(session)~="number" or session<1 then return false end
-    finish=provider.HostGuardEnd
-    provider.lobby=session
     db=Modding.OpenUserData("Civ5HostGuard",1)
     if not db then return false end
     checkDlc=readOption(db,"CheckDlc")
@@ -157,7 +162,6 @@ do
     end
     if not ready() then return false end
     entries=fresh
-    hgEntry().hgMatch=nil
     restoreOrder()
     print("HG_AUTO lobby=list-ready")
     return true
@@ -214,7 +218,7 @@ do
     entries=nil
     leavers=nil
     db=nil
-    failed=false
+    retry=nil
   end
   -- Civ V can reuse this screen. A disabled module receives no subsequent
   -- refresh, so release all of its visible controls while leaving the room.
@@ -249,6 +253,41 @@ do
     hide()
     return true
   end
+  local function listStatus()
+    local active=retry and safe(ready)
+    action.HGOpen:SetToolTipString(retry and (active and uiText.listRetry or uiText.listError) or uiText.filterReady)
+    action.HGTitle:SetText(retry and (active and uiText.listActive or uiText.bansOff) or uiText.banList)
+  end
+  local function reloadList()
+    if session and not safe(ready) then release() end
+    if safe(load) then
+      retry=nil
+    else
+      -- A failed read must not release this room's already published filter.
+      if not safe(ready) then release() end
+      if not retry then print("HG_AUTO lobby=list-retry") end
+      retry=2
+      schedule()
+    end
+  end
+  function HG.retry(dt)
+    if not retry then return false end
+    local g=hgModule()
+    if not g or g.pending or g.lobby~=session or not hosting() then
+      HG.reset()
+      return false
+    end
+    retry=retry-dt
+    if retry<=0 then
+      reloadList()
+      listStatus()
+      if entries then
+        safe(reconcile)
+        for _,row in pairs(rows) do HG.slot(row,safe(playerAt,row.index)) end
+      end
+    end
+    return retry~=nil
+  end
   function HG.refresh()
     local entry=hgEntry()
     local on=hosting() and not (entry and entry.state=="off")
@@ -263,20 +302,10 @@ do
       action.HGOpen:SetToolTipString(uiText.filterMissing)
       return
     end
-    if entries and not ready() then
-      hide()
-      release()
-      entries=nil
-      failed=true
-    end
-    if not failed and not entries then
-      failed=not safe(load)
-      if failed then release() end
-    end
+    if entries and not ready() then HG.reset() end
+    if not entries and not retry then reloadList() end
     if entries then safe(reconcile) end
-    action.HGOpen:SetDisabled(failed)
-    action.HGOpen:SetToolTipString(failed and uiText.listError or uiText.filterReady)
-    action.HGTitle:SetText(failed and uiText.unavailable or uiText.banList)
+    listStatus()
   end
   function HG.slot(slot,pid)
     local who=entries and enabled() and safe(player,pid)
@@ -449,11 +478,15 @@ do
     if not i then return "full" end
     local nextValue=v.remove and "" or v.id.." "..v.name
     local previous=db.GetValue(key(i)) or ""
-    db.SetValue(key(i),nextValue)
-    if (db.GetValue(key(i)) or "")~=nextValue or not safe(native,i,v.remove and 0 or account(v.id)) then
-      db.SetValue(key(i),previous)
-      return false
-    end
+    local old=entries[i]
+    if old then
+      if type(previous)~="string" or previous:match("^(%d+) ")~=old.id then return "uncertain" end
+    elseif previous~="" and not authorRow(previous) then return "uncertain" end
+    local saved=saveSlot(db,key(i),previous,nextValue,function(row)
+      local id=row:match("^(%d+) ")
+      return ready() and native(i,not authorRow(row) and account(id) or 0)
+    end)
+    if saved~=true then return saved end
     for pos,slot in ipairs(banOrder) do
       if slot==i then table.remove(banOrder,pos);break end
     end
@@ -485,6 +518,13 @@ do
       return
     end
     local result=safe(commit,v)
+    if result=="uncertain" then
+      entries=nil
+      reloadList()
+      listStatus()
+      if entries then panel("bans",1,uiText.saveUnknown) end
+      return
+    end
     if result~=true then
       panel("bans",1,result=="full" and (uiText.full..BAN_CAPACITY..".") or uiText.saveFailed)
       return
@@ -492,10 +532,13 @@ do
     -- Resolve the account again after saving. Never kick the current occupant
     -- of a stale row. A player who left needs no kick at all.
     if not v.remove and enabled() then
-      for _,info in ipairs(Matchmaking.GetPlayerList() or {}) do
+      local ok,roster=pcall(Matchmaking.GetPlayerList)
+      if not ok or not roster then panel("bans",1,uiText.kickFailed);return end
+      for _,info in ipairs(roster) do
         local current=safe(player,info.playerID)
         if current and current.id==v.id and enabled() then
-          Matchmaking.KickPlayer(current.pid)
+          local sent,result=pcall(Matchmaking.KickPlayer,current.pid)
+          if not sent or result==false then panel("bans",1,uiText.kickFailed);return end
           break
         end
       end
@@ -507,7 +550,12 @@ do
   -- @include PlayerSearch.lua
   function HG.bind()
     bindSearch()
-    action.HGOpen:RegisterCallback(Mouse.eLClick,function() print("HG_AUTO documents=open"); panel("bans",1) end)
+    action.HGOpen:RegisterCallback(Mouse.eLClick,function()
+      if retry then HG.retry(retry) end
+      if not entries then return end
+      print("HG_AUTO documents=open")
+      panel("bans",1)
+    end)
   end
   request.stage="callbacks"
   Controls.HGSettingsOpen:RegisterCallback(Mouse.eLClick,openSettings)
