@@ -17,6 +17,29 @@ WIN void *__stdcall MapViewOfFileEx(void *,U,U,U,U,void *);
 WIN int __stdcall UnmapViewOfFile(void *);
 WIN int __stdcall CloseHandle(void *);
 #define CHECK(x) if(!(x))ExitProcess(__LINE__)
+static U now;
+#define GetTickCount() now
+#define LOAD(x) (x)
+#include "../src/native/RoomHold.h"
+#undef LOAD
+#undef GetTickCount
+static void checkReload(void){
+    void *session[3]={0,(void *)7,(void *)8}, *net[3]={0}, *room[4]={0};
+    Request r={net,room,session,0};
+    now=~0u-1000;
+    holdRoom(&r,3);
+    now+=12000;
+    CHECK(sameRoom(&r,3));
+    session[1]=(void *)9;
+    CHECK(!sameRoom(&r,3));
+    session[1]=(void *)7;
+    r.room=net;
+    CHECK(!sameRoom(&r,3));
+    r.room=room;
+    now+=600000;
+    CHECK(!sameRoom(&r,3));
+    CHECK(sameRoom(&r,5));
+}
 static W name[1024];
 static W *path(const W *var){
     U n=GetEnvironmentVariableW(var,name,1024);
@@ -141,6 +164,8 @@ static void exercise(void *lua,void *dll,const C5MLHooks *h){
     int (*type)(void *,int)=GetProcAddress(lua,"lua_type");
     get(L,1,"HostGuardUIAtlas");
     CHECK(type && type(L,-1)==6); // LUA_TFUNCTION, no cache writes in the profile test
+    get(L,1,"HostGuardDetach");
+    CHECK(type(L,-1)==6 && !call(L,0,1,0) && !number(L,-1));
     get(L,1,"HostGuardBegin");
     CHECK(!call(L,0,1,0) && number(L,-1)>0);
     get(L,1,"C5MLCanToggle");
@@ -153,6 +178,7 @@ static void exercise(void *lua,void *dll,const C5MLHooks *h){
     CHECK(VirtualProtect(slot,4,old,&old));
 }
 void start(void){
+    checkReload();
     checkDlc();
     void *file=CreateFileW(path(L"HG_PROFILE"),0x80000000,1,0,3,0,0);
     CHECK(file!=(void*)-1);

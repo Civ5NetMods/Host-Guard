@@ -22,7 +22,7 @@ try{
         $env:HG_PROFILE="$Game\$exe"
         & .\Binding.exe
         if($LASTEXITCODE){throw "$exe failed check at Binding.c line $LASTEXITCODE"}
-        "PASS $exe non-executable image, Host Guard DLL profile, ABI 1/2, shared admission, Lua, lobby lock and three reloads"
+        "PASS $exe non-executable image, Host Guard DLL profile, ABI 1/2, shared admission, Lua, room continuity, lobby lock and three reloads"
         'PASS BNW DLC reader, moved image, damaged SDK methods and per-player GUID queries'
     }
 }finally{

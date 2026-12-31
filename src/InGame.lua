@@ -221,7 +221,13 @@ local function disconnected(pid)
     match.question=v
     show(v,true)
 end
-local function stop()
+local function stop(reloading)
+    -- A resync destroys the view while the host still accepts requests.
+    -- Only the native module can tie the published list to the live room.
+    if reloading and token and entry.hgWorld==screen and type(api.HostGuardDetach)=="function" then
+        local ok,kept=pcall(api.HostGuardDetach,token)
+        if ok and kept==1 then token=nil end
+    end
     release()
     checked={}
     for _,pair in ipairs(subscriptions) do pcall(pair[1].Remove,pair[2]) end
@@ -273,4 +279,4 @@ local function turn()
     if active() and match then pcall(publish) end
     refresh()
 end
-request.events={loaded=start,turn=turn,hostChanged=hostChanged,unload=stop}
+request.events={loaded=start,turn=turn,hostChanged=hostChanged,unload=function()stop(true)end}

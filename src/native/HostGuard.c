@@ -32,7 +32,7 @@ int _fltused=0;
 
 // Only the UI thread manages this session. A stale UI must not close or
 // overwrite a newer lobby. No VM pointers are retained.
-static HG_U32 sessionCounter, owner;
+static HG_U32 sessionCounter, owner, detached;
 
 void HG_InitFilter(void) {
     // Publishing a ban list still requires an explicit lobby and all configured slots.
@@ -81,10 +81,20 @@ static int finish(lua_State *L) {
     owner=0;
     return result(L,1);
 }
-// The menu can pause dispatch only between sessions. A partial list also
-// belongs to a live session, even though HG_Ready() is still false.
+#ifdef HG_HOOKS
+extern int HG_HoldRoom(void);
+static int detach(lua_State *L){
+    if(lua_gettop(L)!=1 || !owns(L,1) || !HG_Ready() || !HG_HoldRoom())return result(L,0);
+    // The old UI must neither edit nor end the inherited list.
+    detached=HG_LobbyGeneration();
+    owner=0;
+    return result(L,1);
+}
+#endif
+// A detached view has no active editor. A partial list still belongs to
+// the current UI even though HG_Ready() is false.
 static int canToggle(lua_State *L) {
-    return result(L,lua_gettop(L)==0 && !owner && !HG_Ready());
+    return result(L,lua_gettop(L)==0 && !owner && (!HG_Ready() || detached==HG_LobbyGeneration()));
 }
 static int ready(lua_State *L) {
     return result(L,lua_gettop(L)==1 && owns(L,1) && HG_Ready());
@@ -138,6 +148,9 @@ int __cdecl luaopen_Civ5HostGuard(lua_State *L) {
     lua_createtable(L,0,1+(int)(sizeof api/sizeof api[0]));
     publish(L);
 #ifdef HG_HOOKS
+    lua_pushstring(L,"HostGuardDetach");
+    lua_pushcclosure(L,detach,0);
+    lua_rawset(L,-3);
     lua_pushstring(L,"HostGuardUIAtlas");
     lua_pushcclosure(L,scoreIcon,0);
     lua_rawset(L,-3);

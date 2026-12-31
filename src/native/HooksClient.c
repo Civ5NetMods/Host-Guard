@@ -13,6 +13,7 @@ _Static_assert(sizeof(void*)==4 && sizeof(int)==4,"Windows x86 required");
 #define WIN __declspec(dllimport)
 typedef struct {void *base,*allocation; U initial,size,state,protect,type;} Page;
 WIN U __stdcall VirtualQuery(const void *,Page *,U);
+WIN U __stdcall GetTickCount(void);
 #define LOAD(x) __atomic_load_n(&(x),__ATOMIC_ACQUIRE)
 #define COUNT(x) __atomic_fetch_add(&(x),1u,__ATOMIC_RELAXED)
 static U seen,resolved,declined;
@@ -22,14 +23,31 @@ static void **sessionClass;
 static Role host;
 static Identity identity;
 static Admission bridge;
-typedef struct {void **owner; void *room; void **game; void *peer;} Request;
+#include "RoomHold.h"
 static int current(void *ctx){
     Request *r=ctx;
     if(LOAD(*manager)!=r->owner || r->owner[2]!=r->room ||
        r->owner[0]!=r->game || r->game[0]!=sessionClass ||
        ((U*)r->room)[2]!=2 || ((U*)r->room)[3]!=((U*)r->game)[1] ||
        ((U*)r->game)[2]!=((U*)r->room)[1])return 0;
-    return host(r->game)==1;
+    return sameRoom(r,HG_LobbyGeneration()) && host(r->game)==1;
+}
+static int liveWords(void *p,U count){
+    Page m;
+    if(!p || ((U)p&3) || VirtualQuery(p,&m,sizeof m)!=sizeof m ||
+       m.state!=0x1000 || (m.protect&0x100) || !(m.protect&0xee))return 0;
+    return m.size>=count*4 && (U)p-(U)m.base<=m.size-count*4;
+}
+int HG_HoldRoom(void){
+    if(!manager || !bridge || LOAD(*entry)!=bridge)return 0;
+    void **net=LOAD(*manager);
+    if(!liveWords(net,3) || !liveWords(net[0],3) || !liveWords(net[2],4))return 0;
+    Request r={net,net[2],net[0],0};
+    if(r.game[0]!=sessionClass ||
+       ((U*)r.room)[0]!=(U)entry-20 || ((U*)r.room)[2]!=2 ||
+       ((U*)r.room)[3]!=((U*)r.game)[1] || ((U*)r.game)[2]!=((U*)r.room)[1])return 0;
+    holdRoom(&r,HG_LobbyGeneration());
+    return 1;
 }
 static int readAccount(void *ctx,U *low,U *high){
     Request *r=ctx;

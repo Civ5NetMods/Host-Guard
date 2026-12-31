@@ -347,6 +347,15 @@ do
         assert(#removed==3)
         hot[2]=nil;hosting=true;ev.hostChanged()
         assert(began==3 and r.g.HostGuardReady(lastToken)==1)
+        local held
+        r.g.HostGuardDetach=function(t)held=t;return 1 end
+        ev.unload()
+        assert(held==lastToken and ended==2 and joining.empty())
+        local previous=ev
+        ev,c,s=play()
+        previous.unload()
+        assert(began==4 and lastToken~=held and r.g.HostGuardReady(lastToken)==1)
+        r.g.HostGuardDetach=function()return 0 end
         ev.unload()
         assert(ended==3 and r.g.HostGuardReady(lastToken)==0 and joining.empty())
     end
