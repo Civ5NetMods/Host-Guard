@@ -34,18 +34,51 @@ local function getGuest(pid)
     return {pid=pid,id=id,name=guest.name,nation=nation}
 end
 
--- The next beforeHost reads this same store. Do not edit the live filter
--- or issue a matchmaking command while playing.
-local function saveBan(v)
-    if v.id==AUTHOR_ID then return uiText.authorError end
-    local db=Modding.OpenUserData("Civ5HostGuard",1)
+-- The lobby releases its token on the way into the world. Own a separate
+-- publication here, including when both optional UI features are disabled.
+local token
+local function ready()
+    return token and api.HostGuardReady(token)==1 and api.HostGuardNetwork()==6
+end
+local function release()
+    local old=token
+    token=nil
+    if old then pcall(api.HostGuardEnd,old) end
+end
+local function publish()
+    if ready() then return true end
+    release()
+    token=hgPrepare(api,Modding)
+    return token~=nil
+end
+local function applyBan(id,slot)
+    if ready() and api.HostGuardSlot(account(id),slot-1,token)==slot-1 and ready() then return true end
+    release()
+    return publish()
+end
+local function applySavedBan(id,slot,message)
+    -- Never undo a verified ban because a temporary filter update failed.
+    local ok,applied=pcall(applyBan,id,slot)
+    if ok and applied then return message end
+    release()
+    return uiText.filterPending
+end
+local function banSlot(db,id)
     local free
     for i=1,BAN_CAPACITY do
         local row=db.GetValue("Ban"..i)
         if not row or row=="" then free=free or i
-        elseif type(row)~="string" then return uiText.saveFailed
-        elseif row:match("^(%d+) ")==v.id then return uiText.duplicateBan end
+        elseif type(row)~="string" then return nil,nil,true
+        elseif row:match("^(%d+) ")==id then return i end
     end
+    return nil,free
+end
+local function saveBan(v)
+    if v.id==AUTHOR_ID then return uiText.authorError end
+    local db=Modding.OpenUserData("Civ5HostGuard",1)
+    local existing,free,invalid=banSlot(db,v.id)
+    if invalid then return uiText.saveFailed end
+    if existing then return applySavedBan(v.id,existing,uiText.duplicateBan) end
     if not free then return uiText.full..BAN_CAPACITY.."." end
     local key,value="Ban"..free,v.id.." "..v.name
     local ordered,order=pcall(db.GetValue,"BanOrder")
@@ -55,7 +88,7 @@ local function saveBan(v)
     if saved=="uncertain" then return uiText.saveUnknown end
     if not saved then return uiText.saveFailed end
     if ordered then pcall(db.SetValue,"BanOrder","slots:"..free..","..tostring(order or ""):gsub("^slots:","")) end
-    return uiText.futureSaved
+    return applySavedBan(v.id,free,uiText.futureSaved)
 end
 local function show(v,leave)
     if pending or not active() then return end
@@ -126,8 +159,35 @@ local function scoreBan(pid,parent)
     buttons[pid]=b
     return b
 end
+-- Some connections can already be past admission. Only a fresh Steam ID
+-- during the game's actual hot join may trigger a kick. Never use hgMatch,
+-- a cached name or the previous owner of a slot as proof of identity.
+local checked={}
+local function joiningID(pid)
+    if pid==Game.GetActivePlayer() or pid==Matchmaking.GetHostID()
+        or not Network.IsPlayerHotJoining(pid) then return end
+    local info=Steam.GetPlayerSteamID(pid)
+    local id=type(info)=="table" and info.ID
+    if id~=AUTHOR_ID and account(id) then return id end
+end
+local function checkJoin(pid)
+    local id=joiningID(pid)
+    if not id then checked[pid]=nil;return end
+    if checked[pid]==id then return end
+    local banned,_,invalid=banSlot(Modding.OpenUserData("Civ5HostGuard",1),id)
+    if invalid or not active() or joiningID(pid)~=id then return end
+    checked[pid]=id
+    if banned then
+        local ok,result=pcall(Matchmaking.KickPlayer,pid)
+        if not ok or result==false then notify(uiText.joinKickFailed) end
+    end
+end
 local function refresh()
-    if not active() or not match or not (askLeaver or showBans) then return end
+    if not active() or not match then return end
+    if Network.IsPlayerHotJoining then
+        for pid=0,GameDefines.MAX_MAJOR_CIVS-1 do pcall(checkJoin,pid) end
+    end
+    if not (askLeaver or showBans) then return end
     local rows=showBans and request.playerRows and request.playerRows() or {}
     for pid=0,GameDefines.MAX_MAJOR_CIVS-1 do
         local v=getGuest(pid)
@@ -152,6 +212,7 @@ local function refresh()
 end
 local function disconnected(pid)
     if not active() or not pid then return end
+    checked[pid]=nil
     local v=match.guests[pid]
     match.guests[pid],match.roster[pid]=nil,nil
     if buttons[pid] then hideButton(buttons[pid]) end
@@ -161,6 +222,8 @@ local function disconnected(pid)
     show(v,true)
 end
 local function stop()
+    release()
+    checked={}
     for _,pair in ipairs(subscriptions) do pcall(pair[1].Remove,pair[2]) end
     subscriptions={}
     for _,b in pairs(buttons) do pcall(hideButton,b) end
@@ -185,7 +248,8 @@ local function start()
     local ok,db=pcall(Modding.OpenUserData,"Civ5HostGuard",1)
     askLeaver=readOption(ok and db,"AskLeaver")
     showBans=readOption(ok and db,"ShowGameBans")
-    if not (askLeaver or showBans) then return end
+    local loaded,enabled=pcall(publish)
+    if not loaded or not enabled then print("HG_AUTO in-game=list-unavailable") end
     match=entry.hgMatch or {roster={}}
     entry.hgMatch=match
     match.guests=match.guests or {}
@@ -196,6 +260,7 @@ local function start()
     end
     listen(Events.MultiplayerGamePlayerDisconnected,disconnected)
     listen(Events.MultiplayerGamePlayerUpdated,refresh)
+    listen(Events.MultiplayerHotJoinStarted,refresh)
     listen(Events.MultiplayerHotJoinCompleted,refresh)
     refresh()
 end
@@ -204,4 +269,8 @@ local function hostChanged()
     entry.hgMatch=nil
     start()
 end
-request.events={loaded=start,turn=refresh,hostChanged=hostChanged,unload=stop}
+local function turn()
+    if active() and match then pcall(publish) end
+    refresh()
+end
+request.events={loaded=start,turn=turn,hostChanged=hostChanged,unload=stop}

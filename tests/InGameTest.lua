@@ -7,6 +7,7 @@ do
     for _,ru in ipairs({true,false}) do
         local one,two="76561197960265739","76561197960265740"
         local opt={lang=ru and "ru_RU" or "en_US",players={[1]=one,[2]=two},roster={{playerID=1},{playerID=2}}}
+        opt.liveList=true
         local r=run(opt)
         local entry=r.slot.items.HostGuard
         local host=r.load(hostCode)
@@ -34,7 +35,8 @@ do
         lobby("leave")
         local human={[0]=true,[1]=true,[2]=true}
         local kicked,hosting,noSteam=false,true,false
-        local disconnected,update=signal(),signal()
+        local disconnected,update,joining,joined=signal(),signal(),signal(),signal()
+        local hot,removed,swap={},{}
         local alerts={}
         local function play(failTexture)
             local ctx,ui,score={},{},{}
@@ -69,15 +71,21 @@ do
                 Locale={GetCurrentLanguage=function()return opt.lang end,ConvertTextKey=function(t)return t end},
                 Game={IsNetworkMultiPlayer=function()return true end,GetActivePlayer=function()return 0 end},
                 Matchmaking={IsHost=function()return hosting end,GetHostID=function()return 0 end,
-                    KickPlayer=function()error("must not kick")end},
+                    KickPlayer=function(pid)
+                        removed[#removed+1]=pid
+                        return not opt.refuseKick
+                    end},
                 PreGame={IsInternetGame=function()return true end},
                 Network={IsPlayerKicked=function()return kicked end,IsDedicatedServer=function()return false end,
-                    IsPlayerConnected=function(pid)return human[pid] end},
+                    IsPlayerConnected=function(pid)return human[pid] end,
+                    IsPlayerHotJoining=function(pid)return hot[pid] end},
                 Steam={GetPlayerSteamID=function(pid)
+                    if swap and pid==1 then local old=opt.players[pid];opt.players[pid]=swap;swap=nil;return {ID=old} end
                     if noSteam~=true and noSteam~=pid then return {ID=opt.players[pid]} end
                 end},
                 GameInfo={Civilizations={[1]={ShortDescription="Greece"},[2]={ShortDescription="India"}}},
                 Events={MultiplayerGamePlayerDisconnected=disconnected,MultiplayerGamePlayerUpdated=update,
+                    MultiplayerHotJoinStarted=joining,MultiplayerHotJoinCompleted=joined,
                     GameplayAlertMessage=function(text)alerts[#alerts+1]=text end},
                 Modding={OpenUserData=function(db,v)
                     assert(db=="Civ5HostGuard" and v==1)
@@ -135,7 +143,9 @@ do
         opt.readonly=false
         b.HGScoreBan.click()
         c.HGRight.click()
-        assert(r.bans.Ban2==one.." Guest" and r.slots[1]==0 and r.kicks==0)
+        assert(r.bans.Ban2==one.." Guest" and r.slots[1]==11 and r.kicks==0)
+        update.send()
+        assert(#removed==0)
         b.HGScoreBan.click()
         c.HGRight.click()
         assert(not r.bans.Ban3)
@@ -150,7 +160,7 @@ do
         c.HGLeft.click()
         assert(r.bans.Leavers=="HG1\n"..one.." Guest\n")
         ev.unload()
-        assert(disconnected.empty() and update.empty())
+        assert(disconnected.empty() and update.empty() and joining.empty() and joined.empty())
         -- New loader, fresh recent list, only the saved user data carried over.
         do
             local opts={lang=opt.lang,roster={},player=one,playerName="Renamed"}
@@ -299,6 +309,46 @@ do
             ev.unload()
         end
         assert(not run().slot.items.HostGuard.hgRecent)
+        -- Reconnects into a running game. Never use the launch roster or a
+        -- former occupant. Check with both user interface features disabled.
+        r.bans.AskLeaver,r.bans.ShowGameBans="0","0"
+        r.bans.Ban31=one.." Previous name"
+        local began,ended,lastToken=0,0
+        local begin,finish=r.g.HostGuardBegin,r.g.HostGuardEnd
+        r.g.HostGuardBegin=function()began=began+1;lastToken=begin();return lastToken end
+        r.g.HostGuardEnd=function(t)ended=ended+1;return finish(t)end
+        opt.readFail="Ban31"
+        ev,c,s=play()
+        assert(began==1 and ended==1 and r.g.HostGuardReady(lastToken)==0)
+        ev.turn()
+        assert(began==2 and r.slots[30]==11 and r.g.HostGuardReady(lastToken)==1)
+        ev.turn()
+        assert(began==2 and #removed==0)
+        hot[1]=true
+        noSteam=1;joining.send()
+        assert(#removed==0)
+        noSteam=false;swap=two;update.send()
+        assert(opt.players[1]==two and #removed==0)
+        update.send()
+        assert(#removed==0)
+        opt.players[1]=one
+        update.send();joining.send();ev.turn()
+        assert(#removed==1 and removed[1]==1)
+        disconnected.send(1);joining.send()
+        assert(#removed==2 and removed[2]==1)
+        hot[1]=nil;joined.send()
+        opt.players[2]=one;hot[2]=true
+        opt.refuseKick=true;local n=#alerts
+        joining.send();update.send()
+        assert(#removed==3 and removed[3]==2 and #alerts==n+1)
+        hosting=false;ev.hostChanged()
+        assert(ended==2 and r.g.HostGuardReady(lastToken)==0 and joining.empty())
+        joining.send();ev.turn()
+        assert(#removed==3)
+        hot[2]=nil;hosting=true;ev.hostChanged()
+        assert(began==3 and r.g.HostGuardReady(lastToken)==1)
+        ev.unload()
+        assert(ended==3 and r.g.HostGuardReady(lastToken)==0 and joining.empty())
     end
-    print("PASS session history, score hover and fallback, future ban without kick, reconnect safety, first leaver, migration, all four settings combinations, RU/EN")
+    print("PASS session history, live bans, hot join and slot reuse, first leaver, migration, all four settings combinations, RU/EN")
 end

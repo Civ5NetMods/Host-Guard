@@ -9,7 +9,7 @@
 ### Возможности
 
 - **В лобби.** Нажмите «Забанить» рядом с ником и подтвердите бан. Мод сразу кикнет игрока.
-- **В партии.** Нажмите на знак запрета рядом с ником в таблице счёта справа и подтвердите бан. Игрок сможет доиграть, но в новое лобби уже не зайдёт.
+- **В партии.** Нажмите на знак запрета рядом с ником в таблице счёта справа и подтвердите бан. Игрок останется в партии. Если он выйдет или вы его исключите, Host Guard заблокирует повторный вход в эту партию и вход в ваши следующие лобби до разбана.
 - **Чёрный список.** Нажмите «+ Добавить» для бана по SteamID64 или ссылке на профиль Steam. Для снятия бана нажмите «Разбанить». Лимит — 1 024 игрока. Автора мода можно кикнуть, но нельзя забанить.
 - **Недавние игроки.** Все, кто заходил в ваши лобби и партии с момента запуска игры. Можно забанить и тех, кто уже вышел.
 - **Ливеры.** Когда из партии выходит первый гость, мод предлагает пометить его как ливера. Решать вам — у игрока могла пропасть связь. Метка не блокирует вход. Когда этот игрок заходит в лобби, все видят предупреждение в чате, даже если он сменил ник. Чтобы убрать игрока из списка, нажмите «Снять метку».
@@ -57,7 +57,7 @@ Requires Windows, the Brave New World expansion and [Net Mod Loader](https://git
 ### Features
 
 - **In the lobby.** Click Ban next to a player’s name and confirm. Host Guard kicks them immediately.
-- **In a game.** Click the no-entry sign on the scoreboard and confirm. The player can finish the game but can’t join your next lobby.
+- **In a game.** Click the no-entry sign on the scoreboard and confirm. The player stays in the game. If they leave or you kick them, Host Guard blocks them from rejoining this game or joining your future lobbies until you unban them.
 - **Ban list.** Click “+ Add” to ban someone by SteamID64 or Steam profile link. Click Unban to lift a ban. The list holds 1,024 players. You can kick the mod author but can’t ban them.
 - **Recent players.** Everyone who joined your lobbies and games since launch. You can ban players here even after they leave.
 - **Leavers.** When the first guest leaves a game, Host Guard asks if you want to mark them as a leaver. They may have lost their connection. Marked players can still join. When they do, everyone sees a warning in chat, even if the player changed names. Click Unmark to remove the label.

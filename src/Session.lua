@@ -1,11 +1,6 @@
 local request=PopupPriority["__Civ5ModLoader_12b7b28e_4384_4337_bdca_855387c8b75e_attach"]
 if not request then return end
 -- @include Policy.lua
-if request.kind=="InGame" then
-    -- @include InGame.lua
-    return
-end
-if request.kind~="Session" then return end
 local function hgEntry() return request.entry end
 local function hgModule()
     local entry=hgEntry()
@@ -34,7 +29,7 @@ local function hgLeave()
 end
 local hgPrepare=(function()
 -- Call from a context that owns both the private module and the Civ V user
--- database, before hosting. A returned token means the list was published.
+-- database, before hosting or on entry to a running game.
 -- The result does not certify delivery of any request by Steam.
 local function account(row)
     if authorRow(row) then return 0 end
@@ -75,6 +70,11 @@ return function(g,modding)
     return token
 end
 end)()
+if request.kind=="InGame" then
+    -- @include InGame.lua
+    return
+end
+if request.kind~="Session" then return end
 local function beforeHost()
     local function prepare()
         hgLeave()
